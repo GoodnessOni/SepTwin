@@ -1,0 +1,19 @@
+# Prepared for a later Render deploy. This file is not live.
+# Do not apply this Blueprint until Goodness approves a public demo.
+services:
+  - type: web
+    name: septwin
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn septwin.demo.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/scenarios
+    autoDeployTrigger: commit
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"

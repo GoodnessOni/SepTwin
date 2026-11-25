@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920, height=1080">
+<title>SepTwin</title>
+<style>
+
+
+:root {
+  --bg: #b7b7b7;
+  --chrome: #a3a3a3;
+  --panel: #d2d2d2;
+  --panel-hi: #dedede;
+  --inset: #c6c6c6;
+  --line: #737373;
+  --soft: #8e8e8e;
+  --text: #1a1a1a;
+  --muted: #3f3f3f;
+  --amber: #b57a00;
+  --amber-fill: #c9a02a;
+  --amber-soft: #dcc57a;
+  --amber-ink: #2a1c00;
+}
+* { box-sizing: border-box; }
+html, body {
+  width: 1920px; height: 1080px; margin: 0; padding: 0; overflow: hidden;
+  background: var(--bg); color: var(--text);
+  font-family: "Liberation Sans", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+  font-size: 14px; line-height: 1.3;
+}
+body { display: flex; flex-direction: column; }
+button, input, select { font-family: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+header.app {
+  height: 50px; flex: 0 0 50px;
+  display: flex; align-items: center; gap: 18px;
+  padding: 0 18px; background: var(--chrome);
+  border-bottom: 1px solid #7a7a7a;
+}
+.brand { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
+.brand span { font-weight: 400; letter-spacing: 0; margin-left: 10px; font-size: 15px; }
+.hdr-item { color: var(--muted); font-size: 13px; }
+.hdr-item b { color: var(--text); font-weight: 600; }
+.spacer { flex: 1; }
+.sim-tag {
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--muted); border: 1px solid #7a7a7a; padding: 3px 8px; background: #b4b4b4;
+}
+.status-pill {
+  background: var(--amber-fill); color: var(--amber-ink);
+  font-weight: 700; letter-spacing: 0.08em; font-size: 13px;
+  padding: 5px 12px; border: 1px solid #8a6500;
+}
+.banner {
+  height: 46px; flex: 0 0 46px;
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 18px; background: var(--amber-fill); color: var(--amber-ink);
+  border-bottom: 1px solid #8a6500;
+}
+.banner .prio {
+  font-weight: 700; letter-spacing: 0.08em; font-size: 13px;
+  border: 1px solid var(--amber-ink); padding: 2px 8px; background: #e0c25a;
+}
+.banner .aid { font-weight: 700; font-size: 16px; }
+.banner .msg { flex: 1; font-size: 15px; }
+.banner .count { font-size: 13px; font-weight: 700; }
+nav.tabs {
+  height: 38px; flex: 0 0 38px;
+  display: flex; align-items: stretch; gap: 0;
+  background: #9d9d9d; border-bottom: 1px solid #6a6a6a; padding: 0 12px;
+}
+.tab {
+  appearance: none; background: transparent; border: 0;
+  padding: 0 18px; color: #222; font-size: 14px; cursor: pointer;
+  border-right: 1px solid #8a8a8a;
+}
+.tab:first-child { border-left: 1px solid #8a8a8a; }
+.tab[aria-selected="true"] {
+  background: var(--bg); font-weight: 700; border-bottom: 2px solid var(--text);
+}
+.tab .lvl { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 6px; }
+main { flex: 1 1 auto; height: 886px; padding: 10px 16px 8px; overflow: hidden; }
+footer.app {
+  height: 24px; flex: 0 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 18px; background: var(--chrome); border-top: 1px solid #7a7a7a;
+  font-size: 11px; color: var(--muted);
+}
+.screen { height: 100%; }
+.screen[hidden] { display: none !important; }
+.panel {
+  background: var(--panel); border: 1px solid var(--line);
+  padding: 10px 12px;
+}
+.panel h2 {
+  margin: 0 0 8px; font-size: 13px; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
+}
+.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 8px; }
+.kpi { background: var(--panel); border: 1px solid var(--line); padding: 8px 10px; }
+.kpi .tag { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
+.kpi .val { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; margin: 2px 0; }
+.kpi .unit { font-size: 13px; font-weight: 400; color: var(--muted); margin-left: 4px; }
+.kpi .note { font-size: 11px; color: var(--muted); }
+.kpi.abn { border-color: var(--amber); background: var(--amber-soft); }
+.kpi.abn .val { color: var(--amber-ink); }
+.kpi.est .val { font-style: italic; }
+.est-flag {
+  display: inline-block; font-style: normal; font-size: 10px; letter-spacing: 0.06em;
+  border: 1px dashed #555; padding: 0 4px; margin-right: 4px; color: var(--muted); vertical-align: middle;
+}
+.grid-ov {
+  display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px;
+  height: calc(100% - 102px);
+}
+.grid-ov .panel { overflow: hidden; }
+.advisory-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.advisory-table th {
+  text-align: left; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--muted); font-weight: 700; padding: 4px 8px; border-bottom: 1px solid var(--line);
+}
+.advisory-table td { padding: 6px 8px; border-bottom: 1px solid #b5b5b5; vertical-align: top; }
+.advisory-table tr.hi { background: var(--amber-soft); }
+.badge {
+  display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
+  padding: 1px 6px; border: 1px solid #555;
+}
+.badge.high, .badge.unack { background: var(--amber-fill); border-color: #8a6500; color: var(--amber-ink); }
+.badge.medium, .badge.low { background: #cfcfcf; }
+.soft-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.face {
+  background: var(--panel-hi); border: 1px solid var(--soft); padding: 8px 10px;
+}
+.face .tag { font-size: 11px; color: var(--muted); }
+.face .val { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.face .val.abn { color: var(--amber-ink); }
+.face .sub { font-size: 11px; color: var(--muted); }
+.legend-line { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.legend-line i { font-style: italic; }
+.grid-sep {
+  display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; height: 100%;
+}
+.faces { display: flex; flex-direction: column; gap: 8px; }
+.faces .panel { flex: 1; }
+.val-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 5px 0; border-bottom: 1px solid #c0c0c0;
+}
+.val-row .name { color: var(--muted); font-size: 13px; }
+.val-row .v { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.val-row .v.abn { color: var(--amber-ink); }
+.val-row .v.est { font-style: italic; }
+.bar { height: 10px; background: #b0b0b0; border: 1px solid #666; position: relative; margin-top: 4px; }
+.bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: #6a6a6a; }
+.bar.abn > span { background: var(--amber); }
+.note-local { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.grid-tr { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.tr-top { flex: 0 0 auto; }
+.tr-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.chart-wrap { background: var(--panel); border: 1px solid var(--line); padding: 4px 6px 2px; }
+.chart { display: block; width: 100%; height: auto; }
+.grid-why {
+  display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 8px; height: 100%;
+}
+.why-head {
+  background: var(--amber-soft); border: 1px solid var(--amber);
+  padding: 12px 14px; margin-bottom: 8px;
+}
+.why-head .ids { font-size: 13px; letter-spacing: 0.06em; font-weight: 700; }
+.why-head h3 { margin: 4px 0 0; font-size: 22px; font-weight: 700; }
+.ttl-box {
+  display: flex; gap: 10px; margin: 10px 0;
+}
+.ttl-box .big {
+  flex: 1; background: var(--amber-fill); border: 1px solid #8a6500;
+  padding: 8px 12px; color: var(--amber-ink);
+}
+.ttl-box .big .n { font-size: 36px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.ttl-box .big .l, .ttl-box .side .l { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.ttl-box .side {
+  width: 180px; background: var(--panel-hi); border: 1px solid var(--line); padding: 8px 12px;
+}
+.ttl-box .side .n { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.block { margin: 10px 0; }
+.block h4 {
+  margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+.block p { margin: 0; font-size: 15px; }
+.actions { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.btn {
+  appearance: none; background: #c8c8c8; color: var(--text);
+  border: 1px solid #555; padding: 8px 16px; font-size: 14px; cursor: pointer;
+}
+.btn:hover { background: #d8d8d8; }
+.btn-ack { background: var(--amber-fill); border-color: #8a6500; font-weight: 700; }
+.action-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.grid-what {
+  display: grid; grid-template-columns: 320px 1fr; gap: 8px; height: 100%;
+}
+.lever { margin-bottom: 12px; }
+.lever label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.lever input, .lever select {
+  width: 100%; background: var(--panel-hi); border: 1px solid var(--line);
+  padding: 6px 8px; font-size: 16px; font-variant-numeric: tabular-nums;
+}
+.presets { display: flex; flex-direction: column; gap: 6px; }
+.cmp { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cmp th, .cmp td { border: 1px solid var(--line); padding: 12px 14px; text-align: left; vertical-align: top; }
+.cmp th { background: #c4c4c4; font-size: 13px; }
+.cmp td.num, .cmp th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.cmp .best { background: var(--panel-hi); }
+.interp { font-size: 14px; margin-top: 10px; }
+.warn-write {
+  background: var(--panel-hi); border: 1px dashed #555; padding: 8px 10px; font-size: 13px; margin-bottom: 10px;
+}
+.grid-diag {
+  display: grid; grid-template-columns: 1.15fr 0.85fr; grid-template-rows: 1fr 1fr;
+  gap: 8px; height: 100%;
+}
+.tag-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tag-table th {
+  text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+  color: var(--muted); padding: 4px 8px; border-bottom: 1px solid var(--line);
+}
+.tag-table td { padding: 5px 8px; border-bottom: 1px solid #c0c0c0; font-variant-numeric: tabular-nums; }
+.ok { color: var(--text); }
+.dot { display: inline-block; width: 8px; height: 8px; background: #5a5a5a; margin-right: 6px; }
+.mini-ves { width: 100%; height: auto; }
+.footnote { font-size: 11px; color: var(--muted); margin-top: 8px; }
+.ov-wrap {
+  display: grid;
+  grid-template-columns: 1.35fr 0.65fr;
+  grid-template-rows: 1fr auto;
+  gap: 8px;
+  height: calc(100% - 102px);
+}
+.ov-wrap .graphic { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
+.ov-wrap .estimates { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
+.ov-wrap .advisories { grid-column: 1 / 3; grid-row: 2; }
+.ov-wrap .mini-ves { width: 100%; height: auto; flex: 1 1 auto; min-height: 0; }
+.sep-caption { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.bars { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
+.bars h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.hbar { display: grid; grid-template-columns: 160px 1fr 70px; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
+.hbar .track { height: 14px; background: #b8b8b8; border: 1px solid #666; position: relative; }
+.hbar .track > span { position: absolute; left: 0; top: 0; bottom: 0; background: #6a6a6a; }
+.hbar .track > span.best { background: #6a5a20; }
+.hbar .lab.best { font-weight: 700; }
+
+
+.controls {
+  height: 36px; flex: 0 0 36px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 16px; background: #9d9d9d; border-bottom: 1px solid #6a6a6a;
+  font-size: 13px; color: var(--text);
+}
+.controls label { color: var(--muted); }
+.controls select, .controls input[type="number"] {
+  background: var(--panel-hi); border: 1px solid #555; color: var(--text);
+  padding: 2px 6px; font-size: 13px; height: 26px;
+}
+.controls .btn { padding: 3px 12px; font-size: 13px; }
+.controls .btn[disabled] { opacity: 0.55; cursor: default; }
+.speed-group { display: flex; gap: 0; }
+.speed-group .btn { border-radius: 0; }
+.speed-group .btn[aria-pressed="true"] { background: var(--panel-hi); font-weight: 700; }
+.banner.idle {
+  background: #b0b0b0; color: var(--text); border-bottom: 1px solid #7a7a7a;
+}
+.banner.idle .prio { background: #cfcfcf; border-color: #666; color: var(--text); }
+.why-head.idle { background: var(--panel-hi); border-color: var(--line); }
+.busy { font-size: 13px; color: var(--muted); }
+
+</style>
+</head>
+<body>
+<header class="app">
+  <div class="brand">SepTwin<span>V-101 three-phase separator</span></div>
+  <div class="hdr-item">Station: <b>older onshore flow station</b></div>
+  <div class="hdr-item">Configuration: <b>B (DPT-101 fitted)</b></div>
+  <div class="hdr-item">Scenario: <b id="hdr-scenario">Inflow surge</b></div>
+  <div class="spacer"></div>
+  <div class="hdr-item">Plant time <b class="num" id="hdr-time">00:00:01</b>  (<span id="hdr-th">0.00</span> h)</div>
+  <div class="status-pill" id="status-pill">QUIET</div>
+  <div class="sim-tag">All values simulated</div>
+</header>
+<div class="banner idle" id="alarm-banner">
+  <span class="prio" id="banner-state">NORMAL</span>
+  <span class="prio" id="banner-prio">-</span>
+  <span class="aid" id="banner-id"></span>
+  <span class="msg" id="banner-msg">No active advisories.</span>
+  <span class="count" id="banner-count"></span>
+</div>
+<nav class="tabs" role="tablist" aria-label="Displays">
+  <button class="tab" role="tab" data-screen="overview" aria-selected="true">Overview <span class="lvl">L1</span></button>
+  <button class="tab" role="tab" data-screen="separator" aria-selected="false">Separator <span class="lvl">L2</span></button>
+  <button class="tab" role="tab" data-screen="trends" aria-selected="false">Trends <span class="lvl">L3</span></button>
+  <button class="tab" role="tab" data-screen="why-it-flagged" aria-selected="false">Why it flagged</button>
+  <button class="tab" role="tab" data-screen="what-if" aria-selected="false">What-if</button>
+  <button class="tab" role="tab" data-screen="diagnostics" aria-selected="false">Diagnostics <span class="lvl">L4</span></button>
+</nav>
+<div class="controls" aria-label="Demo controls">
+  <label for="sel-scenario">Scenario</label>
+  <select id="sel-scenario"></select>
+  <button class="btn" type="button" id="btn-reset">Reset</button>
+  <span style="width:8px"></span>
+  <button class="btn btn-ack" type="button" id="btn-start">Start</button>
+  <button class="btn" type="button" id="btn-pause">Pause</button>
+  <span style="width:8px"></span>
+  <span>Speed</span>
+  <div class="speed-group" id="speed-group">
+    <button class="btn" type="button" data-speed="1">1x</button>
+    <button class="btn" type="button" data-speed="10">10x</button>
+    <button class="btn" type="button" data-speed="60" aria-pressed="true">60x</button>
+  </div>
+  <span class="spacer"></span>
+  <span class="busy" id="clock-state">Paused</span>
+</div>
+<main>
+<section class="screen" id="screen-overview" role="tabpanel">
+  <div class="kpis">
+    <div class="kpi" id="kpi-pt"><div class="tag">PT-101 pressure</div><div class="val num" id="ov-pt">-</div><div class="note">Setpoint 1101 kPa (10.0 barg)</div></div>
+    <div class="kpi" id="kpi-tt"><div class="tag">TT-101 temperature</div><div class="val num" id="ov-tt">-</div><div class="note">Normal operating value</div></div>
+    <div class="kpi" id="kpi-lt"><div class="tag">LT-101 total liquid level</div><div class="val num" id="ov-lt">-</div><div class="note" id="ov-lt-note">Setpoint 1.40 m</div></div>
+    <div class="kpi" id="kpi-fto"><div class="tag">FT-101O oil outlet</div><div class="val num" id="ov-fto">-</div><div class="note" id="ov-lic-note">LIC-101 oil valve</div></div>
+    <div class="kpi" id="kpi-ftw"><div class="tag">FT-101W water outlet</div><div class="val num" id="ov-ftw">-</div><div class="note" id="ov-ftw-note">Dump capacity 80 m3/h</div></div>
+    <div class="kpi" id="kpi-ftg"><div class="tag">FT-101G gas outlet</div><div class="val num" id="ov-ftg">-</div><div class="note" id="ov-pic-note">PIC-101 gas valve</div></div>
+  </div>
+  <div class="ov-wrap">
+    <div class="panel graphic">
+      <h2>V-101 as the installed instruments show it</h2>
+      <div id="ov-vessel"></div>
+      <p class="sep-caption" id="ov-caption">Solid line: measured total level. Dashed amber line: estimated interface, which the station does not transmit.</p>
+    </div>
+    <div class="panel estimates">
+      <h2>Twin estimates (not transmitted by the plant)</h2>
+      <div class="soft-row">
+        <div class="face" id="ov-hi-face">
+          <div class="tag"><span class="est-flag">EST</span> Oil-water interface</div>
+          <div class="val num" id="ov-hi">-</div>
+          <div class="sub" id="ov-hi-sub"></div>
+        </div>
+        <div class="face" id="ov-ttl-face">
+          <div class="tag"><span class="est-flag">EST</span> Time to 2% water in oil</div>
+          <div class="val num" id="ov-ttl">-</div>
+          <div class="sub">If the present rate holds</div>
+        </div>
+        <div class="face">
+          <div class="tag"><span class="est-flag">EST</span> Inlet flow / water cut</div>
+          <div class="val num" id="ov-qin">-</div>
+          <div class="sub" id="ov-qin-sub">Normal about 100 m3/h, 40%</div>
+        </div>
+        <div class="face">
+          <div class="tag"><span class="est-flag">EST</span> Water in oil outlet</div>
+          <div class="val num" id="ov-wio">-</div>
+          <div class="sub">Assumed off-spec limit 2%.</div>
+        </div>
+      </div>
+      <p class="legend-line">Colour is used only for the abnormal state. Measured totals can look near their setpoints while the hidden rise is the interface.</p>
+      <p class="legend-line" id="ov-conf">Model confidence: -</p>
+    </div>
+    <div class="panel advisories">
+      <h2>Active advisories</h2>
+      <table class="advisory-table" id="ov-alarms">
+        <thead><tr><th>ID</th><th>State</th><th>Priority</th><th>Title</th><th>Raised</th><th>Summary</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<section class="screen" id="screen-separator" role="tabpanel" hidden>
+  <div class="grid-sep">
+    <div class="panel" style="display:flex;flex-direction:column;">
+      <h2>Separator V-101  ·  side-on vessel  ·  estimated interface with confidence band</h2>
+      <div id="sep-vessel" style="flex:1;min-height:0;"></div>
+      <p class="sep-caption">Side view of V-101 (2.4 m diameter by 7.5 m). Length is compressed. The hatched band is the interface estimate confidence range. The dump valve is local and is not shown as a transmitted tag.</p>
+    </div>
+    <div class="faces">
+      <div class="panel">
+        <h2>Measured (published tags)</h2>
+        <div class="val-row"><span class="name">PT-101</span><span class="v num" id="sep-pt">-</span></div>
+        <div class="val-row"><span class="name">TT-101</span><span class="v num" id="sep-tt">-</span></div>
+        <div class="val-row"><span class="name">LT-101 total level</span><span class="v num" id="sep-lt">-</span></div>
+        <div class="val-row"><span class="name">DPT-101 (config B)</span><span class="v num" id="sep-dpt">-</span></div>
+        <div class="val-row"><span class="name">FT-101O</span><span class="v num" id="sep-fto">-</span></div>
+        <div class="val-row"><span class="name">FT-101W</span><span class="v num" id="sep-ftw">-</span></div>
+        <div class="val-row"><span class="name">FT-101G</span><span class="v num" id="sep-ftg">-</span></div>
+      </div>
+      <div class="panel">
+        <h2>Estimated (twin, read only)</h2>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Interface</span><span class="v num est" id="sep-hi">-</span></div>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Rise rate</span><span class="v num est" id="sep-rate">-</span></div>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Inlet flow</span><span class="v num est" id="sep-qin">-</span></div>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Inlet water cut</span><span class="v num est" id="sep-wc">-</span></div>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Water in oil</span><span class="v num est" id="sep-wio">-</span></div>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Time to 2% limit</span><span class="v num est" id="sep-ttl">-</span></div>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Oil in water</span><span class="v num est" id="sep-oiw">-</span></div>
+        <div class="val-row"><span class="name"><span class="est-flag">EST</span> Blow-by index</span><span class="v num est" id="sep-bb">-</span></div>
+      </div>
+      <div class="panel">
+        <h2>Valve positions (indicators only)</h2>
+        <div class="val-row"><span class="name">LIC-101.OP oil valve</span><span class="v num" id="sep-lic">-</span></div>
+        <div class="bar" id="bar-lic"><span style="width:0%"></span></div>
+        <div class="val-row"><span class="name">PIC-101.OP gas valve</span><span class="v num" id="sep-pic">-</span></div>
+        <div class="bar" id="bar-pic"><span style="width:0%"></span></div>
+        <div class="val-row"><span class="name">Water dump valve</span><span class="v num" id="sep-dump">not transmitted</span></div>
+        <div class="bar" id="bar-dump"><span style="width:0%"></span></div>
+        <p class="note-local">The dump valve is local and is not transmitted. "At limit" is inferred from FT-101W sitting at the 80 m3/h capacity, together with ADV-103 when it is raised. There is no control here that can write to the plant.</p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="screen-trends" role="tabpanel" hidden>
+  <div class="grid-tr">
+    <div class="chart-wrap tr-top" id="chart-levels"></div>
+    <div class="tr-mid">
+      <div class="chart-wrap" id="chart-wio"></div>
+      <div class="chart-wrap" id="chart-bb"></div>
+    </div>
+    <div class="chart-wrap" id="chart-flow"></div>
+  </div>
+</section>
+<section class="screen" id="screen-why-it-flagged" role="tabpanel" hidden>
+  <div class="grid-why">
+    <div class="panel" style="overflow:auto;">
+      <div class="why-head idle" id="why-head">
+        <div class="ids" id="why-ids">No active advisory</div>
+        <h3 id="why-title">The twin has not flagged a condition</h3>
+      </div>
+      <div class="ttl-box">
+        <div class="big" id="why-ttl-box">
+          <div class="l">Time to 2% water-in-oil limit</div>
+          <div class="n num" id="why-ttl">-</div>
+        </div>
+        <div class="side">
+          <div class="l">Max. time to respond</div>
+          <div class="n num" id="why-max">-</div>
+        </div>
+      </div>
+      <div class="block">
+        <h4>Why it flagged (plain language)</h4>
+        <p id="why-cause">When an advisory is raised, the cause, the residuals and the suggested action will appear here.</p>
+      </div>
+      <div class="block">
+        <h4>Consequence</h4>
+        <p id="why-cons">-</p>
+      </div>
+      <div class="block">
+        <h4>Suggested first actions (the operator stays in charge)</h4>
+        <p id="why-action">-</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-ack" type="button" id="btn-ack" disabled>Acknowledge</button>
+        <button class="btn" type="button" id="btn-hold" disabled>Hold for 30 min</button>
+        <button class="btn" type="button" id="btn-dismiss" disabled>Dismiss</button>
+      </div>
+      <p class="action-note">Acknowledge, Hold and Dismiss change only the advisory state on this twin. They do not write to the plant, change any setpoint, or move any valve.</p>
+      <div class="block">
+        <h4>Related advisories</h4>
+        <table class="advisory-table" id="why-related">
+          <thead><tr><th>ID</th><th>Priority</th><th>Title</th><th>Raised</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="panel" style="display:flex;flex-direction:column;">
+      <h2>Contributing residuals</h2>
+      <div class="chart-wrap" id="chart-res" style="flex:1;min-height:0;"></div>
+      <p class="footnote" id="why-resid-note">Residuals will appear here once the twin has data.</p>
+    </div>
+  </div>
+</section>
+<section class="screen" id="screen-what-if" role="tabpanel" hidden>
+  <div class="grid-what">
+    <div class="panel">
+      <h2>Model comparison levers</h2>
+      <div class="warn-write">This panel runs a model comparison only. It does not write to the plant, the safety system, or any setpoint. The operator would carry out a chosen action in the field or on the DCS.</div>
+      <div class="lever">
+        <label>Inlet flow now estimated (m3/h)</label>
+        <input id="wf-qin" type="text" readonly>
+      </div>
+      <div class="lever">
+        <label>Inlet water cut now estimated (%)</label>
+        <input id="wf-wc" type="text" readonly>
+      </div>
+      <div class="lever">
+        <label>Local interface setpoint (m)</label>
+        <input id="wf-sp" type="text" value="0.60" readonly>
+      </div>
+      <p class="footnote">The comparison forks a copy of the simulated plant from the current plant time and steps it forward. The live station is not changed.</p>
+      <div class="presets">
+        <button class="btn btn-ack" type="button" id="btn-whatif">Run simulated comparison</button>
+      </div>
+      <p class="busy" id="wf-status"></p>
+    </div>
+    <div class="panel">
+      <h2>Comparison from this plant time (<span id="wf-from">-</span>)</h2>
+      <table class="cmp" id="wf-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Do nothing (this simulated run)</th>
+            <th>Choke inflow by about 20%</th>
+            <th>Lower local interface setpoint to 0.45 m</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Peak interface (estimated)</td><td class="num" id="wf-hi-0">-</td><td class="num" id="wf-hi-1">-</td><td class="num" id="wf-hi-2">-</td></tr>
+          <tr><td>Minutes above 2% water in oil</td><td class="num" id="wf-wio-0">-</td><td class="num" id="wf-wio-1">-</td><td class="num" id="wf-wio-2">-</td></tr>
+          <tr><td>Further minutes with dump at limit</td><td class="num" id="wf-sat-0">-</td><td class="num" id="wf-sat-1">-</td><td class="num" id="wf-sat-2">-</td></tr>
+          <tr><td>Peak water in oil (estimated)</td><td class="num" id="wf-pw-0">-</td><td class="num" id="wf-pw-1">-</td><td class="num" id="wf-pw-2">-</td></tr>
+        </tbody>
+      </table>
+      <p class="interp" id="wf-note">Press "Run simulated comparison" to fork the plant and compare the three options. All figures are simulated.</p>
+      <div class="bars" id="wf-bars" hidden>
+        <div>
+          <h3>Peak estimated interface (m)</h3>
+          <div class="hbar"><span id="wf-hi-lab-0">Do nothing</span><div class="track"><span id="wf-hi-bar-0"></span></div><span class="num" id="wf-hi-n-0">-</span></div>
+          <div class="hbar"><span id="wf-hi-lab-1">Choke 20%</span><div class="track"><span id="wf-hi-bar-1"></span></div><span class="num" id="wf-hi-n-1">-</span></div>
+          <div class="hbar"><span id="wf-hi-lab-2">Lower SP 0.45 m</span><div class="track"><span id="wf-hi-bar-2"></span></div><span class="num" id="wf-hi-n-2">-</span></div>
+        </div>
+        <div>
+          <h3>Minutes above 2% water in oil</h3>
+          <div class="hbar"><span id="wf-wio-lab-0">Do nothing</span><div class="track"><span id="wf-wio-bar-0"></span></div><span class="num" id="wf-wio-n-0">-</span></div>
+          <div class="hbar"><span id="wf-wio-lab-1">Choke 20%</span><div class="track"><span id="wf-wio-bar-1"></span></div><span class="num" id="wf-wio-n-1">-</span></div>
+          <div class="hbar"><span id="wf-wio-lab-2">Lower SP 0.45 m</span><div class="track"><span id="wf-wio-bar-2"></span></div><span class="num" id="wf-wio-n-2">-</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="screen" id="screen-diagnostics" role="tabpanel" hidden>
+  <div class="grid-diag">
+    <div class="panel">
+      <h2>Instrument health and data freshness</h2>
+      <table class="tag-table" id="diag-tags">
+        <thead>
+          <tr><th>Tag</th><th>Role</th><th>Value</th><th>Quality</th><th>Age</th><th>Status</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p class="footnote">Scan and twin step are 1 s. A tag is stale if its timestamp is more than 5 s old, or flat-lined if a noisy value freezes. There is no published oil-water interface, no online water-cut analyser, and no oil-in-water meter.</p>
+    </div>
+    <div class="panel">
+      <h2>Model health</h2>
+      <div class="val-row"><span class="name">Twin confidence</span><span class="v" id="dg-conf">-</span></div>
+      <div class="val-row"><span class="name">Interface available</span><span class="v" id="dg-avail">-</span></div>
+      <div class="val-row"><span class="name">LT-101 residual (15 min)</span><span class="v num" id="dg-rlt">-</span></div>
+      <div class="val-row"><span class="name">DPT-101 residual (15 min)</span><span class="v num" id="dg-rdp">-</span></div>
+      <div class="val-row"><span class="name">Gas consistency residual</span><span class="v num" id="dg-rgas">-</span></div>
+      <div class="val-row"><span class="name">LT noise ratio</span><span class="v num" id="dg-noise">-</span></div>
+      <div class="val-row"><span class="name">Health limit</span><span class="v num">+/- 1.0</span></div>
+      <p class="footnote" id="dg-reasons">Residuals are smoothed normalised innovations. Values inside +/- 1.0 mean the model and the transmitters still agree. Gas consistency is logged and is not used to raise or suppress advisories.</p>
+    </div>
+    <div class="panel">
+      <h2>Twin configuration</h2>
+      <div class="val-row"><span class="name">Configuration</span><span class="v">B, DPT-101 fitted</span></div>
+      <div class="val-row"><span class="name">Assumed water density in the twin</span><span class="v num">1010 kg/m3</span></div>
+      <div class="val-row"><span class="name">Interface band includes</span><span class="v">2-sigma plus density uncertainty</span></div>
+      <div class="val-row"><span class="name">Water-in-oil index</span><span class="v" id="dg-wio-src">ML regressor (selected)</span></div>
+      <div class="val-row"><span class="name">Oil-in-water index</span><span class="v" id="dg-oiw-src">ML regressor (selected)</span></div>
+      <div class="val-row"><span class="name">ML layer</span><span class="v" id="dg-ml">-</span></div>
+      <div class="val-row"><span class="name">Advisory set</span><span class="v">ADV-101 to ADV-106, ISA-18.2 states</span></div>
+      <p class="footnote">The twin is read only. It consumes published measurements and never writes to the plant or the safety system. Low confidence withholds model-based advisories (ADV-101, ADV-102) and raises ADV-106 instead.</p>
+    </div>
+    <div class="panel">
+      <h2>This run</h2>
+      <div class="val-row"><span class="name">Scenario</span><span class="v" id="dg-scen">-</span></div>
+      <div class="val-row"><span class="name">Plant time</span><span class="v num" id="dg-time">-</span></div>
+      <div class="val-row"><span class="name">Seed</span><span class="v num" id="dg-seed">-</span></div>
+      <div class="val-row"><span class="name">Speed</span><span class="v num" id="dg-speed">-</span></div>
+      <div class="val-row"><span class="name">Projected time to 2% limit</span><span class="v num" id="dg-ttl">-</span></div>
+      <div class="val-row"><span class="name">Active advisories</span><span class="v num" id="dg-nalarm">-</span></div>
+      <p class="footnote">All numbers on these screens are simulated. No field data or company partnership is claimed.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="app">
+  <div>SepTwin advisory twin  ·  read only  ·  does not write to the plant or the safety system</div>
+  <div>ISA-101 style  ·  all values simulated  ·  config B, ML on</div>
+</footer>
+<script>
+
+(function () {
+  var FONT = "Liberation Sans, Arial, sans-serif";
+  var state = null;
+  var featuredId = null;
+  var scenarios = [];
+
+  function $(id) { return document.getElementById(id); }
+  function finite(x) { return typeof x === "number" && isFinite(x); }
+  function fmt(x, d) {
+    if (!finite(x)) return "-";
+    return Number(x).toFixed(d);
+  }
+  function plantT(t) {
+    t = Math.max(0, Math.round(t || 0));
+    var h = Math.floor(t / 3600), r = t % 3600, m = Math.floor(r / 60), s = r % 60;
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function htmlEscape(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function setText(id, v) { var el = $(id); if (el) el.textContent = v; }
+  function setHtml(id, v) { var el = $(id); if (el) el.innerHTML = v; }
+  function pct(x) { return finite(x) ? Math.round(100 * x) + "%" : "-"; }
+  function hasAlarm(s, id) {
+    return (s.alarms || []).some(function (a) { return a.id === id; });
+  }
+  function dumpAtLimit(s) { return !!(s && s.dump_at_limit); }
+  function interfaceAbn(s) {
+    if (!s || !s.twin) return false;
+    if (hasAlarm(s, "ADV-102") || hasAlarm(s, "ADV-101")) return true;
+    return s.twin.h_i >= 0.85;
+  }
+  function ttlAbn(s) {
+    if (!s || !s.twin) return false;
+    if (hasAlarm(s, "ADV-102")) return true;
+    var t = s.twin.time_to_limit_shown;
+    return finite(t) && t < 35;
+  }
+
+  var tabs = document.querySelectorAll(".tab");
+  var screens = document.querySelectorAll(".screen");
+  function show(id) {
+    if (!id) id = "overview";
+    var known = false;
+    screens.forEach(function (sc) {
+      var match = sc.id === "screen-" + id;
+      if (match) known = true;
+      sc.hidden = !match;
+    });
+    if (!known) { id = "overview"; $("screen-overview").hidden = false; }
+    tabs.forEach(function (t) {
+      t.setAttribute("aria-selected", t.getAttribute("data-screen") === id ? "true" : "false");
+    });
+    document.body.setAttribute("data-screen", id);
+    if (state) drawCharts(state);
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      var id = t.getAttribute("data-screen");
+      if (location.hash !== "#" + id) location.hash = id;
+      else show(id);
+    });
+  });
+  window.addEventListener("hashchange", function () {
+    show((location.hash || "#overview").replace(/^#/, ""));
+  });
+
+  function chartSvg(width, height, xmin, xmax, ymin, ymax, xlabel, ylabel, yticks, xticks, layers, markers, ylines, title) {
+    var l = 58, r = 18, t = title ? 22 : 12, b = 30;
+    var x = l, y = t, w = width - l - r, h = height - t - b;
+    function X(a) { return x + ((a - xmin) / (xmax - xmin || 1)) * w; }
+    function Y(v) { return y + (1 - (v - ymin) / (ymax - ymin || 1)) * h; }
+    var parts = [];
+    parts.push('<svg class="chart" viewBox="0 0 ' + width + ' ' + height + '" width="' + width + '" height="' + height + '" xmlns="http://www.w3.org/2000/svg" role="img">');
+    parts.push('<rect x="0" y="0" width="' + width + '" height="' + height + '" fill="#cfcfcf"/>');
+    parts.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#c8c8c8" stroke="#8a8a8a" stroke-width="1"/>');
+    if (title) {
+      parts.push('<text x="' + x + '" y="15" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + htmlEscape(title) + "</text>");
+    }
+    yticks.forEach(function (tk) {
+      var py = Y(tk[0]);
+      parts.push('<line x1="' + x + '" y1="' + py.toFixed(1) + '" x2="' + (x + w) + '" y2="' + py.toFixed(1) + '" stroke="#b3b3b3" stroke-width="1"/>');
+      parts.push('<text x="' + (x - 8) + '" y="' + (py + 4).toFixed(1) + '" text-anchor="end" fill="#333" font-size="11" font-family="' + FONT + '">' + htmlEscape(tk[1]) + "</text>");
+    });
+    xticks.forEach(function (tk) {
+      var px = X(tk[0]);
+      parts.push('<line x1="' + px.toFixed(1) + '" y1="' + y + '" x2="' + px.toFixed(1) + '" y2="' + (y + h) + '" stroke="#b3b3b3" stroke-width="1"/>');
+      parts.push('<text x="' + px.toFixed(1) + '" y="' + (y + h + 16) + '" text-anchor="middle" fill="#333" font-size="11" font-family="' + FONT + '">' + htmlEscape(tk[1]) + "</text>");
+    });
+    parts.push('<text x="14" y="' + (y + h / 2).toFixed(1) + '" fill="#333" font-size="11" text-anchor="middle" font-family="' + FONT + '" transform="rotate(-90 14 ' + (y + h / 2).toFixed(1) + ')">' + htmlEscape(ylabel) + "</text>");
+    parts.push('<text x="' + (x + w / 2).toFixed(1) + '" y="' + (height - 4) + '" text-anchor="middle" fill="#333" font-size="11" font-family="' + FONT + '">' + htmlEscape(xlabel) + "</text>");
+    function ptsOf(xs, ys) {
+      var out = [];
+      for (var i = 0; i < xs.length; i++) {
+        var a = xs[i], b = ys[i];
+        if (!finite(a) || !finite(b) || a < xmin || a > xmax) continue;
+        out.push(X(a).toFixed(1) + "," + Y(b).toFixed(1));
+      }
+      return out.join(" ");
+    }
+    layers.forEach(function (layer) {
+      var xs = layer.xs;
+      if (layer.kind === "band") {
+        var top = [], bot = [];
+        for (var i = 0; i < xs.length; i++) {
+          if (!finite(xs[i]) || !finite(layer.hi[i]) || !finite(layer.lo[i])) continue;
+          if (xs[i] < xmin || xs[i] > xmax) continue;
+          top.push(X(xs[i]).toFixed(1) + " " + Y(layer.hi[i]).toFixed(1));
+          bot.push(X(xs[i]).toFixed(1) + " " + Y(layer.lo[i]).toFixed(1));
+        }
+        if (top.length) {
+          parts.push('<path d="M ' + top.join(" L ") + " L " + bot.reverse().join(" L ") + ' Z" fill="rgba(30,30,30,0.14)" stroke="none"/>');
+        }
+      } else {
+        var pts = ptsOf(xs, layer.ys);
+        if (pts) {
+          var dash = layer.dash ? ' stroke-dasharray="' + layer.dash + '"' : "";
+          parts.push('<polyline points="' + pts + '" fill="none" stroke="' + (layer.color || "#1a1a1a") + '" stroke-width="' + (layer.sw || 1.7) + '"' + dash + ' stroke-linejoin="round" stroke-linecap="round"/>');
+        }
+      }
+    });
+    (ylines || []).forEach(function (yl) {
+      if (!finite(yl.y) || yl.y < ymin || yl.y > ymax) return;
+      var py = Y(yl.y);
+      var col = yl.color || "#b57a00";
+      parts.push('<line x1="' + x + '" y1="' + py.toFixed(1) + '" x2="' + (x + w) + '" y2="' + py.toFixed(1) + '" stroke="' + col + '" stroke-width="1.2" stroke-dasharray="5 3"/>');
+      parts.push('<text x="' + (x + 6) + '" y="' + (py - 4).toFixed(1) + '" text-anchor="start" fill="' + col + '" font-size="11" font-family="' + FONT + '">' + htmlEscape(yl.label) + "</text>");
+    });
+    (markers || []).forEach(function (m) {
+      if (!finite(m.x) || m.x < xmin || m.x > xmax) return;
+      var px = X(m.x);
+      var col = m.color || "#555";
+      var dash = m.dash === "0" || m.dash === 0 ? "" : ' stroke-dasharray="' + (m.dash || "3 3") + '"';
+      parts.push('<line x1="' + px.toFixed(1) + '" y1="' + y + '" x2="' + px.toFixed(1) + '" y2="' + (y + h) + '" stroke="' + col + '" stroke-width="1.3"' + dash + "/>");
+      var anchor = m.anchor || "start";
+      var dx = m.dx != null ? m.dx : (anchor === "start" ? 5 : -5);
+      var ly = m.ly === "bottom" ? (h - 6) : (m.ly || 12);
+      parts.push('<text x="' + (px + dx).toFixed(1) + '" y="' + (y + ly).toFixed(1) + '" text-anchor="' + anchor + '" fill="' + col + '" font-size="11" font-family="' + FONT + '">' + htmlEscape(m.label) + "</text>");
+    });
+    var lx = x + 8, ly = y + 14;
+    layers.forEach(function (layer) {
+      if (!layer.name) return;
+      if (layer.kind === "band") {
+        parts.push('<rect x="' + lx + '" y="' + (ly - 8) + '" width="18" height="10" fill="rgba(30,30,30,0.22)" stroke="#555" stroke-width="0.6"/>');
+      } else {
+        var dash = layer.dash ? ' stroke-dasharray="' + layer.dash + '"' : "";
+        parts.push('<line x1="' + lx + '" y1="' + (ly - 3) + '" x2="' + (lx + 18) + '" y2="' + (ly - 3) + '" stroke="' + (layer.color || "#1a1a1a") + '" stroke-width="2"' + dash + "/>");
+      }
+      parts.push('<text x="' + (lx + 24) + '" y="' + ly + '" fill="#1a1a1a" font-size="11" font-family="' + FONT + '">' + htmlEscape(layer.name) + "</text>");
+      lx += 24 + layer.name.length * 6.4 + 16;
+    });
+    parts.push("</svg>");
+    return parts.join("");
+  }
+
+  function drawCharts(s) {
+    var hist = s.history || {};
+    var xs = hist.t || [];
+    if (!xs.length) return;
+    var nowH = s.t_h;
+    var xmin = xs[0];
+    var xmax = Math.max(nowH + 0.05, xmin + 0.5);
+    var xt = [];
+    var step = xmax - xmin > 2 ? 0.5 : 0.25;
+    if (xmax - xmin > 4) step = 1;
+    var t0 = Math.floor(xmin / step) * step;
+    for (var tv = t0; tv <= xmax + 1e-9; tv += step) xt.push([tv, tv.toFixed(1)]);
+    var markers = [
+      { x: nowH, label: "Now", color: "#1a1a1a", dash: "0", anchor: "start", dx: 5, ly: "bottom" }
+    ];
+    if (s.scenario === "surge" && 1.5 <= xmax) {
+      markers.unshift({ x: 1.5, label: "Surge starts", color: "#444", dash: "2 3", anchor: "end", dx: -5, ly: 12 });
+    }
+    (s.alarms || []).forEach(function (a) {
+      if (a.id === "ADV-102" && finite(a.raised_at)) {
+        markers.push({ x: a.raised_at / 3600, label: "ADV-102", color: "#b57a00", dash: "4 3", anchor: "end", dx: -5, ly: 26 });
+      }
+    });
+    var lim = (s.setpoints && s.setpoints.hi_limit_m) || 0.985;
+    var screen = document.body.getAttribute("data-screen");
+
+    if (screen === "trends" || !screen) {
+      $("chart-levels").innerHTML = chartSvg(
+        1856, 260, xmin, xmax, 0.40, 1.80, "Plant time (h)", "Level (m)",
+        [[0.4, "0.40"], [0.6, "0.60"], [1.0, "1.00"], [1.4, "1.40"], [1.8, "1.80"]],
+        xt,
+        [
+          { kind: "band", xs: xs, lo: hist.lo, hi: hist.hi_b, name: "Interface confidence band (est. +/- 2 sigma)" },
+          { kind: "line", xs: xs, ys: hist.lt, name: "LT-101 total level (measured)", color: "#1a1a1a", sw: 2 },
+          { kind: "line", xs: xs, ys: hist.hi, name: "Interface (estimated)", color: "#1a1a1a", dash: "7 4", sw: 2 }
+        ],
+        markers,
+        [
+          { y: 0.60, label: "Interface SP 0.60 m", color: "#444" },
+          { y: lim, label: "2% limit " + fmt(lim, 2) + " m", color: "#b57a00" },
+          { y: 1.40, label: "Total level SP 1.40 m", color: "#444" }
+        ],
+        "Measured total level against estimated oil-water interface"
+      );
+      $("chart-wio").innerHTML = chartSvg(
+        916, 230, xmin, xmax, 0, 2.4, "Plant time (h)", "Water in oil (%)",
+        [[0, "0.0"], [0.5, "0.5"], [1, "1.0"], [1.5, "1.5"], [2, "2.0"], [2.4, "2.4"]],
+        xt,
+        [{ kind: "line", xs: xs, ys: hist.wio, name: "Water in oil (estimated)", color: "#1a1a1a", dash: "7 4", sw: 2 }],
+        markers,
+        [{ y: 2.0, label: "Assumed off-spec limit 2%", color: "#b57a00" }],
+        "Estimated water in the oil outlet"
+      );
+      $("chart-bb").innerHTML = chartSvg(
+        916, 230, xmin, xmax, 0, 1.0, "Plant time (h)", "Blow-by index",
+        [[0, "0.0"], [0.5, "0.5"], [1.0, "1.0"]],
+        xt,
+        [{ kind: "line", xs: xs, ys: hist.bb, name: "Gas blow-by risk (estimated)", color: "#1a1a1a", dash: "7 4", sw: 2 }],
+        markers, [],
+        "Gas blow-by risk"
+      );
+      $("chart-flow").innerHTML = chartSvg(
+        1856, 200, xmin, xmax, 0, 180, "Plant time (h)", "Flow (m3/h)",
+        [[0, "0"], [40, "40"], [80, "80"], [120, "120"], [160, "160"]],
+        xt,
+        [
+          { kind: "line", xs: xs, ys: hist.qin, name: "Inlet flow (estimated)", color: "#1a1a1a", dash: "7 4", sw: 2 },
+          { kind: "line", xs: xs, ys: hist.ftw, name: "FT-101W water outlet (measured)", color: "#1a1a1a", sw: 2 },
+          { kind: "line", xs: xs, ys: hist.fto, name: "FT-101O oil outlet (measured)", color: "#444", sw: 1.4 }
+        ],
+        markers,
+        [{ y: 80, label: "Dump capacity 80 m3/h", color: "#b57a00" }],
+        "Inlet and outlet flows"
+      );
+    }
+    if (screen === "why-it-flagged" || !screen) {
+      $("chart-res").innerHTML = chartSvg(
+        880, 420, xmin, xmax, -1.5, 1.5, "Plant time (h)", "Smoothed residual",
+        [[-1.5, "-1.5"], [-1.0, "-1.0"], [-0.5, "-0.5"], [0, "0"], [0.5, "0.5"], [1.0, "1.0"], [1.5, "1.5"]],
+        xt,
+        [
+          { kind: "line", xs: xs, ys: hist.rlt, name: "LT-101", color: "#1a1a1a", sw: 2 },
+          { kind: "line", xs: xs, ys: hist.rdp, name: "DPT-101", color: "#1a1a1a", dash: "7 4", sw: 2 },
+          { kind: "line", xs: xs, ys: hist.rgas, name: "Gas consistency (logged only)", color: "#555", dash: "2 3", sw: 1.4 }
+        ],
+        markers,
+        [
+          { y: 1.0, label: "Health limit +1.0", color: "#b57a00" },
+          { y: -1.0, label: "Health limit -1.0", color: "#b57a00" }
+        ],
+        "15 min smoothed residuals (normalised)"
+      );
+    }
+  }
+
+  function ymFactory(TY, TH) {
+    var Y0 = TY + TH, ppm = TH / 2.4;
+    return function (h) { return Y0 - h * ppm; };
+  }
+  function drawMiniVessel(s) {
+    var tw = s.twin, m = s.meas || {};
+    var hl = m["LT-101"], hi = tw.h_i, band = tw.h_i_band || 0;
+    var TY = 40, TH = 200, TX = 210, TW = 560;
+    var y = ymFactory(TY, TH);
+    var ylt = y(finite(hl) ? hl : 1.4);
+    var yi = y(finite(hi) ? hi : 0.6);
+    var ylo = y((hi || 0.6) - band), yhi = y((hi || 0.6) + band);
+    var qin = fmt(tw.q_in_m3h, 0);
+    var html = '<svg class="mini-ves" viewBox="0 0 1040 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Overview of V-101">';
+    html += '<defs><clipPath id="miniClip"><rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" rx="100" ry="100"/></clipPath>';
+    html += '<pattern id="hatch2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2a2a2a" stroke-width="1.1" opacity="0.28"/></pattern></defs>';
+    html += '<line x1="16" y1="90" x2="' + (TX + 10) + '" y2="90" stroke="#555" stroke-width="7"/>';
+    html += '<text x="16" y="58" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Inlet (est.)</text>';
+    html += '<text x="16" y="76" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + qin + " m3/h</text>";
+    html += '<line x1="' + (TX + TW * 0.75) + '" y1="' + TY + '" x2="' + (TX + TW * 0.75) + '" y2="16" stroke="#555" stroke-width="7"/>';
+    html += '<line x1="' + (TX + TW * 0.75) + '" y1="16" x2="980" y2="16" stroke="#555" stroke-width="7"/>';
+    html += '<text x="' + (TX + TW * 0.75 + 10) + '" y="34" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">FT-101G  ' + fmt(m["FT-101G"], 0) + " sm3/h</text>";
+    var yoil = (ylt + yi) / 2;
+    html += '<line x1="' + (TX + TW - 4) + '" y1="' + yoil + '" x2="980" y2="' + yoil + '" stroke="#555" stroke-width="7"/>';
+    html += '<text x="' + (TX + TW + 10) + '" y="' + (yoil - 10) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">FT-101O  ' + fmt(m["FT-101O"], 1) + " m3/h</text>";
+    html += '<line x1="' + (TX + TW * 0.55) + '" y1="' + (TY + TH) + '" x2="' + (TX + TW * 0.55) + '" y2="270" stroke="#555" stroke-width="7"/>';
+    html += '<line x1="' + (TX + TW * 0.55) + '" y1="270" x2="980" y2="270" stroke="#555" stroke-width="7"/>';
+    html += '<text x="' + (TX + TW * 0.55 + 10) + '" y="262" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">FT-101W  ' + fmt(m["FT-101W"], 1) + " m3/h</text>";
+    html += '<g clip-path="url(#miniClip)">';
+    html += '<rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" fill="#d6d6d6"/>';
+    html += '<rect x="' + TX + '" y="' + ylt + '" width="' + TW + '" height="' + (TY + TH - ylt) + '" fill="#b9b3a6"/>';
+    html += '<rect x="' + TX + '" y="' + yi + '" width="' + TW + '" height="' + (TY + TH - yi) + '" fill="#8e9398"/>';
+    if (ylo > yhi) html += '<rect x="' + TX + '" y="' + yhi + '" width="' + TW + '" height="' + (ylo - yhi) + '" fill="url(#hatch2)"/>';
+    html += "</g>";
+    html += '<rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" rx="100" ry="100" fill="none" stroke="#333" stroke-width="2.2"/>';
+    html += '<line x1="' + (TX + 30) + '" y1="' + ylt + '" x2="' + (TX + TW - 30) + '" y2="' + ylt + '" stroke="#1a1a1a" stroke-width="2"/>';
+    html += '<line x1="' + (TX + 30) + '" y1="' + yi + '" x2="' + (TX + TW - 30) + '" y2="' + yi + '" stroke="#b57a00" stroke-width="2.2" stroke-dasharray="7 4"/>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((TY + ylt) / 2 + 5) + '" text-anchor="middle" fill="#333" font-size="13" font-family="' + FONT + '">GAS</text>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((ylt + yi) / 2 + 5) + '" text-anchor="middle" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">OIL</text>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((yi + TY + TH) / 2 + 5) + '" text-anchor="middle" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">WATER</text>';
+    html += "</svg>";
+    $("ov-vessel").innerHTML = html;
+  }
+
+  function drawSepVessel(s) {
+    var tw = s.twin, m = s.meas || {}, sp = s.setpoints || {};
+    var TX = 250, TY = 42, TW = 500, TH = 380, RX = 72;
+    var y = ymFactory(TY, TH);
+    var Y0 = TY + TH;
+    var hi = finite(tw.h_i) ? tw.h_i : 0.6;
+    var band = finite(tw.h_i_band) ? tw.h_i_band : 0.1;
+    var hl = finite(m["LT-101"]) ? m["LT-101"] : (finite(tw.h_l) ? tw.h_l : 1.4);
+    var yi = y(hi), ylt = y(hl), ylo = y(hi - band), yhiB = y(hi + band);
+    var yoil = (ylt + yi) / 2;
+    var yin = y(2.05);
+    var sx = TX + TW + 86;
+    var cap = "M " + (TX + RX).toFixed(1) + " " + TY.toFixed(1) +
+      " L " + (TX + TW - RX).toFixed(1) + " " + TY.toFixed(1) +
+      " A " + RX + " " + (TH / 2) + " 0 0 1 " + (TX + TW - RX).toFixed(1) + " " + (TY + TH).toFixed(1) +
+      " L " + (TX + RX).toFixed(1) + " " + (TY + TH).toFixed(1) +
+      " A " + RX + " " + (TH / 2) + " 0 0 1 " + (TX + RX).toFixed(1) + " " + TY.toFixed(1) + " Z";
+    var html = '<svg class="vessel" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Side view of separator V-101" style="width:100%;height:auto;">';
+    html += '<defs><clipPath id="tankClip"><path d="' + cap + '"/></clipPath>';
+    html += '<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2a2a2a" stroke-width="1.1" opacity="0.28"/></pattern></defs>';
+    html += '<line x1="28" y1="' + yin.toFixed(1) + '" x2="' + (TX + 36) + '" y2="' + yin.toFixed(1) + '" stroke="#555" stroke-width="8"/>';
+    html += '<polygon points="28,' + (yin - 11).toFixed(1) + ' 28,' + (yin + 11).toFixed(1) + ' 46,' + yin.toFixed(1) + '" fill="#555"/>';
+    html += '<text x="28" y="' + (yin - 16).toFixed(1) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Inlet (not metered)</text>';
+    html += '<text x="52" y="' + (yin + 22).toFixed(1) + '" fill="#1a1a1a" font-size="12" font-family="' + FONT + '">est. ' + fmt(tw.q_in_m3h, 0) + " m3/h, " + fmt(100 * tw.wc, 0) + "% water</text>";
+    var gasx = TX + TW * 0.70;
+    html += '<line x1="' + gasx + '" y1="' + TY + '" x2="' + gasx + '" y2="10" stroke="#555" stroke-width="8"/>';
+    html += '<line x1="' + gasx + '" y1="10" x2="980" y2="10" stroke="#555" stroke-width="8"/>';
+    html += '<text x="' + (gasx + 12) + '" y="32" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Gas  FT-101G  ' + fmt(m["FT-101G"], 0) + " sm3/h</text>";
+    html += '<line x1="' + (TX + TW - 6) + '" y1="' + yoil.toFixed(1) + '" x2="' + (TX + TW + 54) + '" y2="' + yoil.toFixed(1) + '" stroke="#555" stroke-width="8"/>';
+    var wx = TX + TW * 0.62;
+    html += '<line x1="' + wx + '" y1="' + Y0 + '" x2="' + wx + '" y2="470" stroke="#555" stroke-width="8"/>';
+    html += '<line x1="' + wx + '" y1="470" x2="980" y2="470" stroke="#555" stroke-width="8"/>';
+    html += '<text x="' + (wx + 12) + '" y="462" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Water  FT-101W  ' + fmt(m["FT-101W"], 1) + " m3/h</text>";
+    var dumpCol = dumpAtLimit(s) ? "#b57a00" : "#1a1a1a";
+    html += '<text x="' + (wx + 12) + '" y="492" fill="' + dumpCol + '" font-size="13" font-family="' + FONT + '">Dump capacity 80 m3/h' + (dumpAtLimit(s) ? ", at limit" : "") + "</text>";
+    html += '<g clip-path="url(#tankClip)">';
+    html += '<rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" fill="#d6d6d6"/>';
+    html += '<rect x="' + TX + '" y="' + ylt.toFixed(1) + '" width="' + TW + '" height="' + (Y0 - ylt).toFixed(1) + '" fill="#b9b3a6"/>';
+    html += '<rect x="' + TX + '" y="' + yi.toFixed(1) + '" width="' + TW + '" height="' + (Y0 - yi).toFixed(1) + '" fill="#8e9398"/>';
+    if (ylo > yhiB) html += '<rect x="' + TX + '" y="' + yhiB.toFixed(1) + '" width="' + TW + '" height="' + (ylo - yhiB).toFixed(1) + '" fill="url(#hatch)"/>';
+    html += "</g>";
+    html += '<path d="' + cap + '" fill="none" stroke="#333" stroke-width="2.4"/>';
+    html += '<line x1="' + (TX + 20) + '" y1="' + yi.toFixed(1) + '" x2="' + (TX + TW - 20) + '" y2="' + yi.toFixed(1) + '" stroke="#b57a00" stroke-width="2.4" stroke-dasharray="8 5"/>';
+    html += '<line x1="' + (TX + 20) + '" y1="' + ylt.toFixed(1) + '" x2="' + (TX + TW - 20) + '" y2="' + ylt.toFixed(1) + '" stroke="#1a1a1a" stroke-width="2"/>';
+    html += '<text x="' + (TX + TW - 16) + '" y="' + (yoil - 12).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Oil  FT-101O  ' + fmt(m["FT-101O"], 1) + " m3/h</text>";
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((TY + ylt) / 2 + 5).toFixed(1) + '" text-anchor="middle" fill="#333" font-size="14" font-family="' + FONT + '">GAS</text>';
+    html += '<text x="' + (TX + 120) + '" y="' + ((ylt + yi) / 2 + 5).toFixed(1) + '" fill="#1a1a1a" font-size="14" font-family="' + FONT + '">OIL</text>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((yi + Y0) / 2 + 5).toFixed(1) + '" text-anchor="middle" fill="#1a1a1a" font-size="14" font-family="' + FONT + '">WATER</text>';
+    html += '<rect x="' + (TX - 34) + '" y="' + (TY - 2) + '" width="12" height="' + (TH + 4) + '" fill="none" stroke="#444" stroke-width="2"/>';
+    html += '<line x1="' + (TX - 28) + '" y1="' + TY + '" x2="' + (TX + 8) + '" y2="' + TY + '" stroke="#444" stroke-width="1.5"/>';
+    html += '<line x1="' + (TX - 28) + '" y1="' + Y0 + '" x2="' + (TX + 8) + '" y2="' + Y0 + '" stroke="#444" stroke-width="1.5"/>';
+    html += '<line x1="' + (TX - 34) + '" y1="' + ylt.toFixed(1) + '" x2="' + (TX - 58) + '" y2="' + ylt.toFixed(1) + '" stroke="#1a1a1a" stroke-width="2"/>';
+    html += '<circle cx="' + (TX - 70) + '" cy="' + ylt.toFixed(1) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
+    html += '<text x="' + (TX - 70) + '" y="' + (ylt + 4).toFixed(1) + '" text-anchor="middle" fill="#1a1a1a" font-size="9" font-family="' + FONT + '">LT</text>';
+    html += '<text x="' + (TX - 86) + '" y="' + (ylt - 14).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">LT-101</text>';
+    html += '<text x="' + (TX - 86) + '" y="' + (ylt + 4).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + fmt(hl, 2) + " m</text>";
+    html += '<circle cx="' + (TX - 70) + '" cy="' + (Y0 + 22) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
+    html += '<line x1="' + (TX - 70) + '" y1="' + Y0 + '" x2="' + (TX - 70) + '" y2="' + (Y0 + 11) + '" stroke="#444" stroke-width="1.5"/>';
+    html += '<text x="' + (TX - 70) + '" y="' + (Y0 + 26) + '" text-anchor="middle" fill="#1a1a1a" font-size="8" font-family="' + FONT + '">DP</text>';
+    html += '<text x="' + (TX - 86) + '" y="' + (Y0 + 20) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">DPT-101</text>';
+    var dptk = finite(m["DPT-101"]) ? m["DPT-101"] / 1000 : NaN;
+    html += '<text x="' + (TX - 86) + '" y="' + (Y0 + 36) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + fmt(dptk, 2) + " kPa</text>";
+    html += '<circle cx="' + (TX + 90) + '" cy="' + (TY - 2) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
+    html += '<line x1="' + (TX + 90) + '" y1="' + TY + '" x2="' + (TX + 90) + '" y2="' + (TY + 8) + '" stroke="#444" stroke-width="1.5"/>';
+    html += '<text x="' + (TX + 90) + '" y="' + (TY + 3) + '" text-anchor="middle" fill="#1a1a1a" font-size="8" font-family="' + FONT + '">PT</text>';
+    html += '<text x="' + (TX + 104) + '" y="' + (TY - 10) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">PT-101  ' + fmt(m["PT-101"], 0) + " kPa</text>";
+    html += '<circle cx="' + (TX + 250) + '" cy="' + (TY - 2) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
+    html += '<line x1="' + (TX + 250) + '" y1="' + TY + '" x2="' + (TX + 250) + '" y2="' + (TY + 8) + '" stroke="#444" stroke-width="1.5"/>';
+    html += '<text x="' + (TX + 250) + '" y="' + (TY + 3) + '" text-anchor="middle" fill="#1a1a1a" font-size="8" font-family="' + FONT + '">TT</text>';
+    html += '<text x="' + (TX + 264) + '" y="' + (TY - 10) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">TT-101  ' + fmt(m["TT-101"], 1) + " C</text>";
+    html += '<line x1="' + sx + '" y1="' + TY + '" x2="' + sx + '" y2="' + Y0 + '" stroke="#333" stroke-width="1.4"/>';
+    html += '<text x="' + sx + '" y="' + (TY - 8) + '" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="' + FONT + '">m</text>';
+    function tick(hv, lab, col) {
+      var yy = y(hv);
+      html += '<line x1="' + (sx - 5) + '" y1="' + yy.toFixed(1) + '" x2="' + (sx + 5) + '" y2="' + yy.toFixed(1) + '" stroke="' + col + '" stroke-width="1.4"/>';
+      html += '<text x="' + (sx + 10) + '" y="' + (yy + 4).toFixed(1) + '" fill="' + col + '" font-size="12" font-family="' + FONT + '">' + htmlEscape(lab) + "</text>";
+    }
+    tick(2.40, "2.40", "#1a1a1a");
+    tick(1.40, "1.40 SP", "#1a1a1a");
+    tick(sp.hi_limit_m || 0.985, fmt(sp.hi_limit_m || 0.985, 2) + "  2% lim.", "#b57a00");
+    tick(hi, fmt(hi, 2) + " est.", "#b57a00");
+    tick(0.60, "0.60 SP", "#1a1a1a");
+    tick(0.00, "0.00", "#1a1a1a");
+    html += '<line x1="' + (sx - 12) + '" y1="' + ylo.toFixed(1) + '" x2="' + (sx - 12) + '" y2="' + yhiB.toFixed(1) + '" stroke="#555" stroke-width="4"/>';
+    html += '<text x="' + (sx - 18) + '" y="' + ((ylo + yhiB) / 2 + 4).toFixed(1) + '" text-anchor="end" fill="#333" font-size="11" font-family="' + FONT + '">band</text>';
+    html += "</svg>";
+    $("sep-vessel").innerHTML = html;
+  }
+
+  function badge(text, cls) {
+    return '<span class="badge ' + cls + '">' + htmlEscape(text) + "</span>";
+  }
+  function alarmRows(alarms, related, featured) {
+    return (alarms || []).filter(function (a) { return !related || a.id !== featured; }).map(function (a) {
+      var raised = finite(a.raised_at) ? plantT(a.raised_at) : "";
+      var pri = (a.priority || "").toUpperCase();
+      var pcls = a.priority === "high" ? "high" : (a.priority === "medium" ? "medium" : "low");
+      var rowCls = a.priority === "high" ? ' class="hi"' : "";
+      var priLabel = pri === "MEDIUM" ? "Medium" : (pri ? pri.charAt(0) + pri.slice(1).toLowerCase() : "");
+      if (related) {
+        return "<tr" + rowCls + "><td>" + htmlEscape(a.id) + "</td><td>" + htmlEscape(priLabel) + "</td><td>" + htmlEscape(a.title) + (a.cause ? ". " + htmlEscape(a.cause) : "") + "</td><td class=\"num\">" + raised + "</td></tr>";
+      }
+      return "<tr" + rowCls + "><td>" + htmlEscape(a.id) + "</td><td>" + badge(a.state, a.state === "UNACK" ? "unack" : "") + "</td><td>" + badge(pri === "MEDIUM" ? "MED" : pri, pcls) + "</td><td>" + htmlEscape(a.title) + "</td><td class=\"num\">" + raised + "</td><td>" + htmlEscape(a.cause || "") + "</td></tr>";
+    }).join("");
+  }
+
+  function render(s) {
+    if (!s || !s.ready) return;
+    state = s;
+    var tw = s.twin, m = s.meas || {}, alarms = s.alarms || [];
+    setText("hdr-scenario", s.scenario_title || s.scenario);
+    setText("hdr-time", s.t_label);
+    setText("hdr-th", finite(s.t_h) ? s.t_h.toFixed(2) : "0.00");
+    $("clock-state").textContent = s.running ? ("Running at " + s.speed + "x") : "Paused";
+    $("btn-start").disabled = !!s.running;
+    $("btn-pause").disabled = !s.running;
+    document.querySelectorAll("#speed-group .btn").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(Number(b.getAttribute("data-speed")) === s.speed));
+    });
+    if ($("sel-scenario").value !== s.scenario) $("sel-scenario").value = s.scenario;
+
+    var unack = alarms.filter(function (a) { return a.state === "UNACK"; });
+    var top = alarms[0];
+    var banner = $("alarm-banner");
+    if (top) {
+      banner.classList.remove("idle");
+      $("status-pill").textContent = "ADVISORY";
+      setText("banner-state", top.state);
+      setText("banner-prio", (top.priority || "").toUpperCase());
+      setText("banner-id", top.id);
+      setText("banner-msg", top.title + ". " + (top.cause || ""));
+      setText("banner-count", unack.length + " unacknowledged");
+    } else {
+      banner.classList.add("idle");
+      $("status-pill").textContent = (tw.confidence === "low") ? "LOW CONF." : "QUIET";
+      setText("banner-state", "NORMAL");
+      setText("banner-prio", "-");
+      setText("banner-id", "");
+      setText("banner-msg", "No active advisories.");
+      setText("banner-count", "");
+    }
+
+    setHtml("ov-pt", fmt(m["PT-101"], 0) + '<span class="unit">kPa</span>');
+    setHtml("ov-tt", fmt(m["TT-101"], 1) + '<span class="unit">C</span>');
+    setHtml("ov-lt", fmt(m["LT-101"], 2) + '<span class="unit">m</span>');
+    setText("ov-lt-note", "Setpoint 1.40 m" + (finite(m["LT-101"]) && Math.abs(m["LT-101"] - 1.4) < 0.05 ? ", looks near target" : ""));
+    setHtml("ov-fto", fmt(m["FT-101O"], 1) + '<span class="unit">m3/h</span>');
+    setText("ov-lic-note", "LIC-101 oil valve " + pct(m["LIC-101.OP"]));
+    setHtml("ov-ftw", fmt(m["FT-101W"], 1) + '<span class="unit">m3/h</span>');
+    $("kpi-ftw").classList.toggle("abn", dumpAtLimit(s));
+    setText("ov-ftw-note", "Dump capacity 80 m3/h" + (dumpAtLimit(s) ? ", at limit" : ""));
+    setHtml("ov-ftg", fmt(m["FT-101G"], 0) + '<span class="unit">sm3/h</span>');
+    setText("ov-pic-note", "PIC-101 gas valve " + pct(m["PIC-101.OP"]));
+
+    var hiAbn = interfaceAbn(s), tAbn = ttlAbn(s);
+    $("ov-hi-face").style.background = hiAbn ? "#dcc57a" : "";
+    $("ov-hi-face").style.borderColor = hiAbn ? "#8a6500" : "";
+    $("ov-ttl-face").style.background = tAbn ? "#dcc57a" : "";
+    $("ov-ttl-face").style.borderColor = tAbn ? "#8a6500" : "";
+    $("ov-hi").classList.toggle("abn", hiAbn);
+    $("ov-ttl").classList.toggle("abn", tAbn);
+    setText("ov-hi", fmt(tw.h_i, 2) + " m");
+    setText("ov-hi-sub", "+/- " + fmt(tw.h_i_band, 2) + " m  ·  setpoint 0.60 m  ·  rising " + fmt(100 * tw.rate_hi_m_per_min, 1) + " cm/min");
+    var ttl = tw.time_to_limit_shown;
+    setText("ov-ttl", finite(ttl) ? (ttl <= 0 ? "now" : Math.round(ttl) + " min") : tw.time_to_limit_text || "not projected");
+    setText("ov-qin", fmt(tw.q_in_m3h, 0) + " m3/h");
+    setText("ov-qin-sub", "Water cut " + fmt(100 * tw.wc, 0) + "%  ·  normal about 100 m3/h, 40%");
+    setText("ov-wio", fmt(100 * tw.water_in_oil, 2) + "%");
+    setText("ov-conf", "Model confidence: " + tw.confidence + ". Residuals are " +
+      (Math.abs(tw.residuals["LT-101"] || 0) < 1 && Math.abs(tw.residuals["DPT-101"] || 0) < 1 ? "inside" : "outside") +
+      " health limits.");
+    var tb = $("ov-alarms").querySelector("tbody");
+    tb.innerHTML = alarms.length ? alarmRows(alarms, false) : '<tr><td colspan="6">None.</td></tr>';
+    setText("ov-caption", "Solid line: measured total level " + fmt(m["LT-101"], 2) + " m, setpoint 1.40 m. Dashed amber line: estimated interface " + fmt(tw.h_i, 2) + " m, which the station does not transmit.");
+
+    setText("sep-pt", fmt(m["PT-101"], 0) + " kPa");
+    setText("sep-tt", fmt(m["TT-101"], 1) + " C");
+    setText("sep-lt", fmt(m["LT-101"], 2) + " m");
+    setText("sep-dpt", fmt((m["DPT-101"] || 0) / 1000, 2) + " kPa");
+    setText("sep-fto", fmt(m["FT-101O"], 1) + " m3/h");
+    setText("sep-ftw", fmt(m["FT-101W"], 1) + " m3/h");
+    $("sep-ftw").classList.toggle("abn", dumpAtLimit(s));
+    setText("sep-ftg", fmt(m["FT-101G"], 0) + " sm3/h");
+    var hiEl = $("sep-hi");
+    hiEl.textContent = fmt(tw.h_i, 2) + " m +/- " + fmt(tw.h_i_band, 2);
+    hiEl.classList.toggle("abn", hiAbn);
+    var rateEl = $("sep-rate");
+    rateEl.textContent = fmt(100 * tw.rate_hi_m_per_min, 1) + " cm/min";
+    rateEl.classList.toggle("abn", hiAbn);
+    setText("sep-qin", fmt(tw.q_in_m3h, 0) + " m3/h");
+    setText("sep-wc", fmt(100 * tw.wc, 0) + "%");
+    setText("sep-wio", fmt(100 * tw.water_in_oil, 2) + "%");
+    var ttlEl = $("sep-ttl");
+    ttlEl.textContent = finite(ttl) ? (ttl <= 0 ? "now" : Math.round(ttl) + " min") : "not projected";
+    ttlEl.classList.toggle("abn", tAbn);
+    setText("sep-oiw", fmt(100 * tw.oil_in_water, 2) + "%");
+    setText("sep-bb", fmt(tw.blowby, 2));
+    setText("sep-lic", pct(m["LIC-101.OP"]));
+    setText("sep-pic", pct(m["PIC-101.OP"]));
+    $("bar-lic").firstElementChild.style.width = pct(m["LIC-101.OP"]);
+    $("bar-pic").firstElementChild.style.width = pct(m["PIC-101.OP"]);
+    var dumpEl = $("sep-dump");
+    dumpEl.textContent = dumpAtLimit(s) ? "at limit" : "not transmitted";
+    dumpEl.classList.toggle("abn", dumpAtLimit(s));
+    $("bar-dump").classList.toggle("abn", dumpAtLimit(s));
+    $("bar-dump").firstElementChild.style.width = dumpAtLimit(s) ? "100%" : (finite(m["FT-101W"]) ? Math.min(100, 100 * m["FT-101W"] / 80).toFixed(0) + "%" : "0%");
+
+    featuredId = top ? top.id : null;
+    var head = $("why-head");
+    if (top) {
+      head.classList.remove("idle");
+      setText("why-ids", top.id + "  ·  PRIORITY " + (top.priority || "").toUpperCase() + "  ·  STATE " + top.state + (finite(top.raised_at) ? "  ·  Raised " + plantT(top.raised_at) : ""));
+      setText("why-title", top.title);
+      setText("why-cause", top.cause || "");
+      setText("why-cons", top.consequence || "");
+      setText("why-action", (top.action || "") + " Use the What-if display to compare options before acting in the field.");
+      setText("why-max", top.max_response_min != null ? top.max_response_min + " min" : "-");
+      $("btn-ack").disabled = top.state !== "UNACK" && top.state !== "RTN_UNACK";
+      $("btn-hold").disabled = false;
+      $("btn-dismiss").disabled = false;
+    } else {
+      head.classList.add("idle");
+      setText("why-ids", "No active advisory");
+      setText("why-title", "The twin has not flagged a condition");
+      setText("why-cause", "When an advisory is raised, the cause, the residuals and the suggested action will appear here.");
+      setText("why-cons", "-");
+      setText("why-action", "-");
+      setText("why-max", "-");
+      $("btn-ack").disabled = true;
+      $("btn-hold").disabled = true;
+      $("btn-dismiss").disabled = true;
+    }
+    setText("why-ttl", finite(ttl) ? (ttl <= 0 ? "now" : Math.round(ttl) + " min") : (tw.time_to_limit_text || "not projected"));
+    var rel = $("why-related").querySelector("tbody");
+    var others = alarms.filter(function (a) { return !top || a.id !== top.id; });
+    rel.innerHTML = others.length ? alarmRows(others, true, top && top.id) : '<tr><td colspan="4">None.</td></tr>';
+    var r = tw.residuals || {};
+    var rlt = r["LT-101"] || 0, rdp = r["DPT-101"] || 0, rgas = r["gas_consistency"] || 0;
+    var inside = Math.abs(rlt) < 1 && Math.abs(rdp) < 1;
+    setText("why-resid-note",
+      "LT-101 residual " + (rlt >= 0 ? "+" : "") + rlt.toFixed(2) +
+      ", DPT-101 " + (rdp >= 0 ? "+" : "") + rdp.toFixed(2) +
+      ", gas consistency " + (rgas >= 0 ? "+" : "") + rgas.toFixed(2) +
+      ". Health limit is +/- 1.0 on the 15 min smoothed innovation. " +
+      (inside
+        ? "None of these residuals is outside the health limit: if an advisory is up, it is about the process, not a bad instrument."
+        : "One or more residuals are outside the health limit; treat model-based estimates with caution.") +
+      " Gas consistency is logged but is not used to raise alarms.");
+
+    $("wf-qin").value = fmt(tw.q_in_m3h, 0);
+    $("wf-wc").value = fmt(100 * tw.wc, 0);
+    $("wf-from").textContent = s.t_label;
+
+    var roles = {
+      "PT-101": "Measured pressure", "TT-101": "Measured temperature",
+      "LT-101": "Measured total level", "DPT-101": "Measured DP (config B)",
+      "FT-101O": "Measured oil outlet", "FT-101W": "Measured water outlet",
+      "FT-101G": "Measured gas outlet", "LIC-101.OP": "Oil-valve output",
+      "PIC-101.OP": "Gas-valve output"
+    };
+    function tagVal(tag) {
+      var v = m[tag];
+      if (!finite(v)) return "-";
+      if (tag === "PT-101") return fmt(v, 0) + " kPa";
+      if (tag === "TT-101") return fmt(v, 1) + " C";
+      if (tag === "LT-101") return fmt(v, 2) + " m";
+      if (tag === "DPT-101") return fmt(v / 1000, 2) + " kPa";
+      if (tag.indexOf("FT-101G") === 0) return fmt(v, 0) + " sm3/h";
+      if (tag.indexOf("FT-") === 0) return fmt(v, 1) + " m3/h";
+      if (tag.indexOf(".OP") !== -1) return pct(v);
+      return fmt(v, 2);
+    }
+    var order = ["PT-101","TT-101","LT-101","DPT-101","FT-101O","FT-101W","FT-101G","LIC-101.OP","PIC-101.OP"];
+    var rows = order.map(function (tag) {
+      var age = s.ages && s.ages[tag] != null ? Math.max(0, s.ages[tag]).toFixed(0) + " s" : "-";
+      var stt = (s.tag_status && s.tag_status[tag]) || "good";
+      var q = (s.quality && s.quality[tag]) || "-";
+      return "<tr><td>" + tag + "</td><td>" + (roles[tag] || "") + "</td><td class=\"num\">" + tagVal(tag) +
+        "</td><td>" + q + "</td><td class=\"num\">" + age + "</td><td><span class=\"dot\"></span>" + stt + "</td></tr>";
+    }).join("");
+    rows += '<tr><td>LV-101W</td><td>Water dump valve</td><td>not transmitted</td><td>-</td><td>-</td><td>local only</td></tr>';
+    $("diag-tags").querySelector("tbody").innerHTML = rows;
+    setText("dg-conf", tw.confidence);
+    var mlStatus = tw.ml_status || "off";
+    var wioSrc = tw.soft_sensor_source || "physics";
+    var srcLabel = (wioSrc === "ml") ? "ML regressor (selected)" : "Physics correlation";
+    if (mlStatus === "degraded") srcLabel = "Physics correlation (ML degraded)";
+    if (mlStatus === "off") srcLabel = "Physics correlation (ML off)";
+    setText("dg-wio-src", srcLabel);
+    setText("dg-oiw-src", srcLabel);
+    setText("dg-ml", mlStatus);
+    setText("dg-avail", tw.interface_available ? "yes (config B)" : "no");
+    setText("dg-rlt", (rlt >= 0 ? "+" : "") + fmt(rlt, 2));
+    setText("dg-rdp", (rdp >= 0 ? "+" : "") + fmt(rdp, 2));
+    setText("dg-rgas", (rgas >= 0 ? "+" : "") + fmt(rgas, 2));
+    setText("dg-noise", fmt(r["lt_noise_ratio"], 2));
+    var reasons = (tw.confidence_reasons || []).join(" ");
+    if (reasons) $("dg-reasons").textContent = reasons;
+    setText("dg-scen", s.scenario_title || s.scenario);
+    setText("dg-time", s.t_label + " (" + fmt(s.t_h, 2) + " h)");
+    setText("dg-seed", String(s.seed));
+    setText("dg-speed", s.speed + "x");
+    setText("dg-ttl", finite(ttl) ? (ttl <= 0 ? "now" : "about " + Math.round(ttl) + " min") : (tw.time_to_limit_text || "not projected"));
+    setText("dg-nalarm", String(alarms.length));
+
+    drawMiniVessel(s);
+    drawSepVessel(s);
+    drawCharts(s);
+  }
+
+  function post(url, body) {
+    var opts = { method: "POST", headers: { "Content-Type": "application/json" } };
+    if (body) opts.body = JSON.stringify(body);
+    return fetch(url, opts).then(function (resp) {
+      if (!resp.ok) return resp.text().then(function (t) { throw new Error(t || resp.status); });
+      return resp.json();
+    });
+  }
+
+  function loadScenarios() {
+    return fetch("/api/scenarios").then(function (resp) { return resp.json(); }).then(function (d) {
+      scenarios = d.scenarios || [];
+      var sel = $("sel-scenario");
+      sel.innerHTML = scenarios.map(function (sc) {
+        return '<option value="' + htmlEscape(sc.id) + '">' + htmlEscape(sc.title) + "</option>";
+      }).join("");
+    });
+  }
+
+  $("btn-start").addEventListener("click", function () { post("/api/session/start").then(render); });
+  $("btn-pause").addEventListener("click", function () { post("/api/session/pause").then(render); });
+  $("btn-reset").addEventListener("click", function () { post("/api/session/reset").then(render); });
+  $("sel-scenario").addEventListener("change", function () {
+    post("/api/session", { scenario: $("sel-scenario").value, seed: (state && state.seed) || 2 }).then(render);
+  });
+  document.querySelectorAll("#speed-group .btn").forEach(function (b) {
+    b.addEventListener("click", function () {
+      post("/api/session/speed", { speed: Number(b.getAttribute("data-speed")) }).then(render);
+    });
+  });
+  $("btn-ack").addEventListener("click", function () {
+    if (featuredId) post("/api/alarms/" + featuredId + "/acknowledge").then(render);
+  });
+  $("btn-hold").addEventListener("click", function () {
+    if (featuredId) post("/api/alarms/" + featuredId + "/hold", { minutes: 30 }).then(render);
+  });
+  $("btn-dismiss").addEventListener("click", function () {
+    if (featuredId) post("/api/alarms/" + featuredId + "/dismiss").then(render);
+  });
+  $("btn-whatif").addEventListener("click", function () {
+    $("wf-status").textContent = "Running a forked simulated comparison. The live station is not changed.";
+    $("btn-whatif").disabled = true;
+    post("/api/what-if", { horizon_s: 3 * 3600, choke_frac: 0.20, interface_sp: 0.45, dt: 5 })
+      .then(function (w) {
+        function fill(i, col) {
+          $("wf-hi-" + i).textContent = col.peak_interface_m != null ? col.peak_interface_m.toFixed(2) + " m" : "-";
+          $("wf-wio-" + i).textContent = col.minutes_above_2pct + " min";
+          $("wf-sat-" + i).textContent = col.minutes_dump_at_limit + " min";
+          $("wf-pw-" + i).textContent = col.peak_water_in_oil_pct != null ? col.peak_water_in_oil_pct.toFixed(2) + "%" : "-";
+        }
+        fill(0, w.columns.do_nothing);
+        fill(1, w.columns.choke);
+        fill(2, w.columns.lower_sp);
+        var cols = [w.columns.do_nothing, w.columns.choke, w.columns.lower_sp];
+        var maxHi = Math.max.apply(null, cols.map(function (c) { return c.peak_interface_m || 0; })) || 1;
+        var maxWio = Math.max.apply(null, cols.map(function (c) { return c.minutes_above_2pct || 0; })) || 1;
+        var minHi = Math.min.apply(null, cols.map(function (c) { return c.peak_interface_m; }));
+        var minWio = Math.min.apply(null, cols.map(function (c) { return c.minutes_above_2pct; }));
+        cols.forEach(function (c, i) {
+          var hiPct = Math.max(2, 100 * (c.peak_interface_m || 0) / maxHi);
+          var wioPct = maxWio > 0 ? Math.max(c.minutes_above_2pct > 0 ? 2 : 0, 100 * (c.minutes_above_2pct || 0) / maxWio) : 0;
+          $("wf-hi-n-" + i).textContent = (c.peak_interface_m != null ? c.peak_interface_m.toFixed(2) : "-");
+          $("wf-wio-n-" + i).textContent = String(Math.round(c.minutes_above_2pct));
+          $("wf-hi-bar-" + i).style.width = hiPct + "%";
+          $("wf-wio-bar-" + i).style.width = wioPct + "%";
+          $("wf-hi-bar-" + i).className = (c.peak_interface_m === minHi ? "best" : "");
+          $("wf-wio-bar-" + i).className = (c.minutes_above_2pct === minWio ? "best" : "");
+          $("wf-hi-lab-" + i).className = (c.peak_interface_m === minHi ? "lab best" : "");
+          $("wf-wio-lab-" + i).className = (c.minutes_above_2pct === minWio ? "lab best" : "");
+        });
+        $("wf-bars").hidden = false;
+        $("wf-note").textContent = w.note;
+        $("wf-from").textContent = w.from_t_label;
+        $("wf-status").textContent = "Comparison finished. All figures are simulated.";
+      })
+      .catch(function (e) { $("wf-status").textContent = "Comparison failed: " + e.message; })
+      .then(function () { $("btn-whatif").disabled = false; });
+  });
+
+  function connect() {
+    var proto = location.protocol === "https:" ? "wss://" : "ws://";
+    var ws;
+    try { ws = new WebSocket(proto + location.host + "/ws"); }
+    catch (e) { ws = null; }
+    if (ws) {
+      ws.onmessage = function (ev) {
+        try { render(JSON.parse(ev.data)); } catch (err) {}
+      };
+      ws.onclose = function () { setTimeout(connect, 1500); };
+    }
+    setInterval(function () {
+      fetch("/api/state").then(function (resp) { return resp.json(); }).then(render).catch(function () {});
+    }, 2000);
+  }
+
+  show((location.hash || "#overview").replace(/^#/, ""));
+  loadScenarios().then(function () {
+    return fetch("/api/state").then(function (resp) { return resp.json(); }).then(render);
+  }).then(connect).catch(connect);
+})();
+
+</script>
+</body>
+</html>

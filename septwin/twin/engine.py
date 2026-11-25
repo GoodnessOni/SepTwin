@@ -1,0 +1,164 @@
+"""SepTwin engine: one call per published measurement packet (1 s).
+
+Read-only advisory: this module receives Measurement-like objects (t, values,
+stamps, quality) and returns estimates and advisories. It has no write path.
+"""
+from dataclasses import dataclass, field
+import math
+
+from .. import physics as ph
+from .model import TwinConfig, twin_vessel
+from .ekf import SeparatorEKF
+from .residuals import Residuals, DataQuality, Ewma
+
+RHO_W_SIGMA = 10.0        # assumed 1-sigma uncertainty of produced water density, kg/m3
+OFFSPEC_WIO = 0.02        # assumed off-spec limit, testing only
+
+
+@dataclass
+class TwinOutput:
+    t: float
+    h_l: float
+    h_i: float
+    h_i_band: float               # +/- 2 sigma, including density uncertainty
+    interface_available: bool     # False in configuration A
+    q_in_m3h: float
+    wc: float
+    rate_hi_m_per_min: float
+    time_to_limit_min: float      # to the interface height where water in oil reaches 2%
+    time_to_limit_at_capacity_min: float   # same, if the dump valve stays at full capacity
+    h_i_limit: float
+    water_in_oil_phys: float
+    water_in_oil_ml: float | None
+    water_in_oil: float           # selected index
+    oil_in_water: float
+    blowby: float
+    q_oil_m3h: float
+    q_water_m3h: float
+    gas_sm3h: float
+    lic_op: float
+    residuals: dict
+    tag_status: dict
+    confidence: str               # "normal" or "low"
+    confidence_reasons: list = field(default_factory=list)
+    alarms: list = field(default_factory=list)
+    ml_status: str = "off"        # "active", "degraded" (fall back to physics), or "off"
+    soft_sensor_source: str = "physics"   # "ml" or "physics" for the selected water-in-oil index
+
+
+class SepTwin:
+    def __init__(self, cfg: TwinConfig = TwinConfig(), ml=None):
+        self.cfg = cfg
+        self.p = twin_vessel(cfg)
+        self.ekf = SeparatorEKF(self.p, cfg.dp_fitted, cfg.wc_well_test)
+        self.res = Residuals()
+        self.dq = DataQuality(cfg.max_tag_age_s, cfg.flatline_samples)
+        self.rate = Ewma(120.0)
+        self.ml = ml
+        self._ml_next = 0.0
+        self._ml_val = (None, None)
+        self._inputs = None
+        self._t_last = None
+        self._lg_stamp = None
+        self.h_lim = ph.interface_at_fraction(OFFSPEC_WIO, self.p)
+        self.alarms = None        # attached by septwin.twin.alarms.AlarmEngine
+
+    def step(self, m) -> TwinOutput:
+        status = self.dq.check(m)
+        ok = lambda tag: status.get(tag) == "good"
+        v = m.values
+        dt = 1.0 if self._t_last is None else max(m.t - self._t_last, 1e-3)
+        self._t_last = m.t
+        if ok("FT-101O") and ok("FT-101W"):
+            self._inputs = (v["FT-101O"], v["FT-101W"])
+        if self.ekf.x is None:
+            self.ekf.initialise(v["LT-101"], v["FT-101O"], v["FT-101W"],
+                                v.get("DPT-101") if self.cfg.dp_fitted else None, self.p.interface_sp)
+            self._inputs = (v["FT-101O"], v["FT-101W"])
+        qo, qw = self._inputs
+        self.ekf.predict(qo, qw, dt)
+        for tag in ("LT-101", "DPT-101"):
+            if tag == "DPT-101" and not self.cfg.dp_fitted:
+                continue
+            if ok(tag):
+                nu, s = self.ekf.update(tag, v[tag])
+                self.res.add_innovation(tag, nu, s, dt)
+        if "LG-101" in v and v["LG-101"] is not None and m.stamps["LG-101"] != self._lg_stamp:
+            self._lg_stamp = m.stamps["LG-101"]
+            self.ekf.update("LG-101", v["LG-101"])
+        x = self.ekf.x
+        if ok("FT-101G"):
+            self.res.add_gas(v["FT-101G"], x[2], x[3], self.p.gor_sm3_per_m3, dt)
+
+        hl, hi, qin, wc = (float(a) for a in x)
+        rate = self.rate.update(self.ekf.rate_hi, dt)
+        if hi >= self.h_lim:
+            ttl = 0.0
+        elif rate > 1e-6:
+            ttl = (self.h_lim - hi) / rate / 60.0
+        else:
+            ttl = math.inf
+        # projection with the dump valve held at its design capacity (used when it is saturated)
+        ai = self.p.length * max(ph.chord_width(hi, self.p.radius), 0.3)
+        rate_cap = (wc * qin - self.p.dump_capacity_m3h - ph.water_in_oil(hi, self.p) * qo) / 3600.0 / ai
+        ttl_cap = 0.0 if hi >= self.h_lim else (
+            (self.h_lim - hi) / rate_cap / 60.0 if rate_cap > 1e-6 else math.inf)
+        s_param = hi * RHO_W_SIGMA / (self.p.rho_water - self.p.rho_oil)
+        band = 2.0 * math.sqrt(self.ekf.P[1, 1] + s_param ** 2)
+        wio_phys = ph.water_in_oil(hi, self.p)
+        oiw = ph.oil_in_water(hi, self.p)
+
+        # data-driven layer, evaluated every ml_period_s
+        if self.ml is not None and m.t >= self._ml_next:
+            self._ml_next = m.t + self.cfg.ml_period_s
+            self._ml_val = self.ml.predict(self.features(hl, hi, qin, wc, qo, qw, rate))
+        wio_ml, oiw_ml = self._ml_val
+
+        reasons = []
+        stale = [k for k, s in status.items() if s in ("stale", "flatline", "bad")]
+        if stale:
+            reasons.append("Data not updating or bad: " + ", ".join(sorted(stale)))
+        for k in self.res.unhealthy():
+            reasons.append(f"Model and {k} disagree for more than 15 min (residual "
+                           f"{self.res.values()[k]:+.1f})")
+        if self.cfg.dp_fitted and (wc <= 0.001 or wc >= 0.979 or hi <= 0.021):
+            reasons.append("Estimate pinned at a physical limit: LT-101 and DPT-101 no longer fit the model "
+                           "(possible foam or transmitter fault)")
+        low = bool(reasons)
+        if self.ml is None:
+            ml_status = "off"
+        elif low:
+            ml_status = "degraded"
+        else:
+            ml_status = "active"
+        # When confidence is low the ML layer is marked degraded and the physics
+        # correlation is used. The ML value is still logged for evaluation.
+        use_ml_wio = (ml_status == "active" and self.ml.use_for("water_in_oil") and wio_ml is not None)
+        use_ml_oiw = (ml_status == "active" and self.ml.use_for("oil_in_water") and oiw_ml is not None)
+        wio = wio_ml if use_ml_wio else wio_phys
+        if use_ml_oiw:
+            oiw = oiw_ml
+        out = TwinOutput(
+            t=m.t, h_l=hl, h_i=hi, h_i_band=band, interface_available=self.cfg.dp_fitted,
+            q_in_m3h=qin, wc=wc, rate_hi_m_per_min=rate * 60.0, time_to_limit_min=ttl,
+            time_to_limit_at_capacity_min=ttl_cap,
+            h_i_limit=self.h_lim, water_in_oil_phys=wio_phys, water_in_oil_ml=wio_ml,
+            water_in_oil=wio, oil_in_water=oiw, blowby=ph.blowby_index(hl, self.p),
+            q_oil_m3h=qo, q_water_m3h=qw, gas_sm3h=v.get("FT-101G", float("nan")),
+            lic_op=v.get("LIC-101.OP", float("nan")),
+            residuals=self.res.values(), tag_status=status,
+            confidence="low" if low else "normal", confidence_reasons=reasons,
+            ml_status=ml_status, soft_sensor_source="ml" if use_ml_wio else "physics")
+        if self.alarms is not None:
+            out.alarms = self.alarms.evaluate(out)
+        return out
+
+    def features(self, hl, hi, qin, wc, qo, qw, rate):
+        r = self.res.values()
+        return [hi, hl, qin, wc, qo, qw, rate * 3600.0, math.sqrt(self.ekf.P[1, 1]),
+                r["LT-101"], r["DPT-101"], r["lt_noise_ratio"], r["gas_consistency"]]
+
+
+FEATURE_NAMES = ["h_i_est", "h_l_est", "q_in_est", "wc_est", "q_oil_meas", "q_water_meas",
+                 "rate_hi_m_per_h", "sigma_hi", "resid_lt", "resid_dp", "lt_noise_ratio",
+                 "gas_consistency"]

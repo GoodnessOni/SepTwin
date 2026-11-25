@@ -1,0 +1,41 @@
+{
+  "trained_on": "simulated data only",
+  "n_train_runs": 40,
+  "n_val_runs": 12,
+  "n_train_samples": 47960,
+  "n_val_samples": 14388,
+  "features": [
+    "h_i_est",
+    "h_l_est",
+    "q_in_est",
+    "wc_est",
+    "q_oil_meas",
+    "q_water_meas",
+    "rate_hi_m_per_h",
+    "sigma_hi",
+    "resid_lt",
+    "resid_dp",
+    "lt_noise_ratio",
+    "gas_consistency"
+  ],
+  "validation": {
+    "water_in_oil": {
+      "mae_ml_pct_points": 0.1581565873503927,
+      "mae_physics_pct_points": 0.7797894250590381,
+      "above_2pct_agreement_ml": 0.996177370030581,
+      "above_2pct_agreement_physics": 0.9882541006394218,
+      "val_samples_above_2pct": 591
+    },
+    "oil_in_water": {
+      "mae_ml_pct_points": 0.0004018680562421818,
+      "mae_physics_pct_points": 2.785356028989674,
+      "above_2pct_agreement_ml": 1.0,
+      "above_2pct_agreement_physics": 0.8775368362524326,
+      "val_samples_above_2pct": 0
+    }
+  },
+  "selected": {
+    "water_in_oil": true,
+    "oil_in_water": true
+  }
+}

@@ -1,0 +1,273 @@
+"""Advisory alarm logic in the style of ISA-18.2 (rationalised, few, explained).
+
+Every advisory has a rationalisation record: cause, consequence, operator action,
+priority and maximum time to respond, plus an on-delay and a deadband. Advisories
+are separate from any plant trip and never act on the plant. When the twin's own
+confidence is low, model-based advisories are withheld (designed suppression) and
+a single low-confidence advisory explains why.
+
+States follow ISA-18.2: NORMAL, UNACK, ACKED, RTN_UNACK, SHELVED (operator Hold),
+SUPPRESSED (designed suppression or operator Dismiss until return to normal).
+"""
+from dataclasses import dataclass
+from collections import deque
+import math
+
+NORMAL, UNACK, ACKED, RTN_UNACK, SHELVED, SUPPRESSED = (
+    "NORMAL", "UNACK", "ACKED", "RTN_UNACK", "SHELVED", "SUPPRESSED")
+
+
+@dataclass(frozen=True)
+class AlarmDef:
+    id: str
+    title: str
+    priority: str                 # high, medium, low
+    consequence: str
+    action: str
+    max_response_min: int
+    on_delay_s: float
+    off_delay_s: float
+    model_based: bool             # withheld when the twin's confidence is low
+    needs_interface: bool         # only in configuration B
+
+
+RATIONALISATION = {
+    "ADV-101": AlarmDef(
+        "ADV-101", "Estimated interface high", "medium",
+        "Less settling time for water in the oil layer; carry-over follows if it keeps rising.",
+        "Check water dump valve position and FT-101W; confirm with a sight glass or grab sample.",
+        30, 60, 30, True, True),
+    "ADV-102": AlarmDef(
+        "ADV-102", "Water carry-over predicted", "high",
+        "Water in the oil outlet above 2% (assumed off-spec limit): off-spec crude to storage and export.",
+        "Take a BS&W grab sample now; check the dump valve; consider choking back inflow by about 20%.",
+        15, 60, 60, True, True),
+    "ADV-103": AlarmDef(
+        "ADV-103", "Water dump valve at limit or not responding", "medium",
+        "Water arriving faster than it can leave; the interface rises and carry-over can follow.",
+        "Check the dump valve locally (stroke, air supply, positioner); reduce inflow if it stays at limit.",
+        20, 120, 60, False, False),
+    "ADV-104": AlarmDef(
+        "ADV-104", "Gas blow-by risk", "high",
+        "Gas can enter the oil line and overpressure downstream tanks.",
+        "Check LIC-101 and the oil valve; confirm level locally; be ready to close in the oil outlet.",
+        5, 30, 30, False, False),
+    "ADV-105": AlarmDef(
+        "ADV-105", "Inflow surge", "low",
+        "Shorter residence time; dump and oil valves may run out of capacity.",
+        "Check which well or header changed; watch the dump valve and interface advisories.",
+        30, 60, 300, False, False),
+    "ADV-106": AlarmDef(
+        "ADV-106", "Twin estimates low confidence", "low",
+        "Interface and carry-over estimates may be wrong; model-based advisories are withheld.",
+        "Check the listed tags and the data link; rely on grab samples and local readings until cleared.",
+        60, 10, 60, False, False),
+}
+
+# thresholds (set, clear); clear is the deadband edge
+INTERFACE_HIGH = (0.85, 0.80)
+CARRY_HI_MIN = (0.75, 0.72)
+CARRY_TTL_MIN = (35.0, 50.0)
+CARRY_WIO = (0.010, 0.007)
+DUMP_SAT_FRAC = (0.95, 0.90)
+BLOWBY_LEVEL = (0.70, 0.75)
+INFLOW_HIGH = (125.0, 118.0)
+
+
+class _Alarm:
+    def __init__(self, d: AlarmDef):
+        self.d = d
+        self.state = NORMAL
+        self.cond = False          # latched condition after deadband
+        self.on_timer = 0.0
+        self.off_timer = 0.0
+        self.active = False        # condition true after delays
+        self.shelved_until = None
+        self.dismissed = False
+        self.cause = ""
+        self.raised_at = None
+
+
+class AlarmEngine:
+    def __init__(self, twin, dump_capacity_m3h: float = 80.0):
+        self.twin = twin
+        self.dump_cap = dump_capacity_m3h
+        self.alarms = {k: _Alarm(d) for k, d in RATIONALISATION.items()}
+        self.events = []
+        self._qw_hist = deque(maxlen=601)     # 10 min of smoothed water flow
+        self._qw_f = None
+        self._qin_hist = deque(maxlen=600)    # 10 min boxcar of estimated inflow
+        self._qin_f = None
+        self._t = None
+
+    # ---- operator actions (all logged; none reach the plant) ----------
+    def acknowledge(self, aid: str):
+        a = self.alarms[aid]
+        if a.state == UNACK:
+            a.state = ACKED
+        elif a.state == RTN_UNACK:
+            a.state = NORMAL
+        self._log(aid, "ack")
+
+    def hold(self, aid: str, minutes: float = 30.0):
+        a = self.alarms[aid]
+        a.shelved_until = (self._t or 0.0) + minutes * 60
+        a.state = SHELVED
+        self._log(aid, "hold", f"{minutes:.0f} min")
+
+    def dismiss(self, aid: str):
+        a = self.alarms[aid]
+        a.dismissed = True
+        a.state = SUPPRESSED
+        self._log(aid, "dismiss", "operator judged not needed; returns when condition clears")
+
+    def drain_events(self) -> list:
+        ev, self.events = self.events, []
+        return ev
+
+    def _log(self, aid, kind, text=""):
+        a = self.alarms[aid]
+        self.events.append({"t": self._t, "id": aid, "event": kind, "priority": a.d.priority,
+                            "title": a.d.title, "text": text or a.cause})
+
+    # ---- conditions ----------------------------------------------------
+    @staticmethod
+    def _hyst(prev: bool, high_is_bad: bool, x: float, set_, clear) -> bool:
+        if high_is_bad:
+            return x > set_ if not prev else x > clear
+        return x < set_ if not prev else x < clear
+
+    def _conditions(self, o) -> dict:
+        A = self.alarms
+        c, cause = {}, {}
+        qw = o.q_water_m3h
+        self._qw_f = qw if self._qw_f is None else self._qw_f + (qw - self._qw_f) / 60.0
+        self._qin_hist.append(o.q_in_m3h)
+        self._qin_f = sum(self._qin_hist) / len(self._qin_hist)
+        self._qw_hist.append(self._qw_f)
+        qw_rise = self._qw_f - self._qw_hist[0] if len(self._qw_hist) > 300 else math.inf
+        sat = self._hyst(A["ADV-103"].cond and getattr(self, "_sat", False), True,
+                         qw / self.dump_cap, *DUMP_SAT_FRAC)
+        self._sat_prev = getattr(self, "_sat", False)
+        self._sat = sat
+        ttl_v = o.time_to_limit_min
+        if self._sat_prev:
+            ttl_v = min(ttl_v, o.time_to_limit_at_capacity_min)
+        self.time_to_limit_min = ttl_v
+        ttl_txt = "now" if ttl_v <= 0 else (
+            f"in about {ttl_v:.0f} min" if math.isfinite(ttl_v) else "not projected")
+        band = f"{o.h_i:.2f} m (+/- {o.h_i_band:.2f})"
+        stuck = False
+        if o.interface_available:
+            c["ADV-101"] = self._hyst(A["ADV-101"].cond, True, o.h_i, *INTERFACE_HIGH)
+            cause["ADV-101"] = f"Estimated interface {band}, setpoint 0.60 m."
+            prev_stuck = getattr(self, "_stuck", False)
+            if not prev_stuck:
+                stuck = (o.h_i > 0.75 and o.rate_hi_m_per_min > 0 and self._qw_f < 0.85 * self.dump_cap
+                         and qw_rise < 2.0)
+            else:   # deadband: hold while the interface stays high and the flow has not responded
+                stuck = o.h_i > 0.70 and self._qw_f < 0.90 * self.dump_cap and qw_rise < 4.0
+            self._stuck = stuck
+            # with the dump valve out of authority (saturated or not responding) the rise
+            # will not self-correct, so the advisory looks further ahead
+            no_authority = sat or stuck
+            k = 0 if not A["ADV-102"].cond else 1
+            ttl_lim = CARRY_TTL_MIN[k] + (25.0 if no_authority else 0.0)
+            hi_min = CARRY_HI_MIN[k] - (0.09 if no_authority else 0.0)
+            ttl = min(o.time_to_limit_min, o.time_to_limit_at_capacity_min) if sat else o.time_to_limit_min
+            trend = o.h_i > hi_min and ttl < ttl_lim
+            c["ADV-102"] = trend or o.water_in_oil > CARRY_WIO[k]
+            why = ("water dump valve at full capacity" if sat else
+                   "water outflow not increasing: dump valve stuck or DPT-101 drifting" if stuck else
+                   "inlet water cut or inflow rising")
+            cause["ADV-102"] = (f"Interface {band} rising {100 * o.rate_hi_m_per_min:.1f} cm/min; "
+                                f"water in oil {100 * o.water_in_oil:.1f}%, 2% limit {ttl_txt}. Likely cause: {why}.")
+        c["ADV-103"] = sat or stuck
+        cause["ADV-103"] = (f"FT-101W {qw:.0f} m3/h, dump capacity {self.dump_cap:.0f} m3/h." if sat else
+                            f"Estimated interface {o.h_i:.2f} m and rising, but FT-101W steady at {self._qw_f:.0f} m3/h: "
+                            "dump valve stuck, or DPT-101 drifting. Check the valve locally.")
+        c["ADV-104"] = self._hyst(A["ADV-104"].cond, False, o.h_l, *BLOWBY_LEVEL)
+        cause["ADV-104"] = f"Total level {o.h_l:.2f} m approaching the oil outlet (blow-by index {o.blowby:.2f})."
+        c["ADV-105"] = self._hyst(A["ADV-105"].cond, True, self._qin_f, *INFLOW_HIGH)
+        cause["ADV-105"] = (f"Estimated inflow {o.q_in_m3h:.0f} m3/h (10 min average {self._qin_f:.0f}), "
+                            "normal about 100 m3/h.")
+        c["ADV-106"] = o.confidence == "low"
+        cause["ADV-106"] = "; ".join(o.confidence_reasons)
+        return c, cause
+
+    # ---- state machine -------------------------------------------------
+    def evaluate(self, o) -> list:
+        dt = 1.0 if self._t is None else max(o.t - self._t, 1e-3)
+        self._t = o.t
+        cond, cause = self._conditions(o)
+        low_conf = self.alarms["ADV-106"].active
+        shown = []
+        for aid, a in self.alarms.items():
+            if aid not in cond:
+                continue
+            a.cond = cond[aid]
+            a.cause = cause[aid] or a.cause
+            if a.cond:
+                a.on_timer += dt
+                a.off_timer = 0.0
+            else:
+                a.off_timer += dt
+                a.on_timer = 0.0
+            was = a.active
+            if not was and a.on_timer >= a.d.on_delay_s:
+                a.active = True
+            elif was and a.off_timer >= a.d.off_delay_s:
+                a.active = False
+            withheld = a.d.model_based and low_conf
+            if a.state == SHELVED and o.t >= a.shelved_until:
+                a.state = UNACK if a.active else NORMAL
+                a.shelved_until = None
+            if a.active and not was:
+                if a.dismissed or a.state == SHELVED:
+                    pass
+                elif withheld:
+                    a.state = SUPPRESSED
+                    self._log(aid, "withheld", "low confidence: " + a.cause)
+                else:
+                    a.state = UNACK
+                    a.raised_at = o.t
+                    self._log(aid, "raise")
+            elif was and not a.active:
+                a.dismissed = False
+                if a.state == UNACK:
+                    a.state = RTN_UNACK
+                elif a.state in (ACKED, SUPPRESSED):
+                    a.state = NORMAL
+                self._log(aid, "clear")
+            elif a.active and a.state == SUPPRESSED and not withheld and not a.dismissed:
+                a.state = UNACK                 # confidence restored: annunciate now
+                a.raised_at = o.t
+                self._log(aid, "raise")
+            elif a.active and withheld and a.state in (UNACK, ACKED):
+                a.state = SUPPRESSED
+                self._log(aid, "withheld", "low confidence: " + a.cause)
+            if a.state in (UNACK, ACKED, RTN_UNACK):
+                shown.append({"id": aid, "title": a.d.title, "priority": a.d.priority,
+                              "state": a.state, "cause": a.cause, "consequence": a.d.consequence,
+                              "action": a.d.action, "max_response_min": a.d.max_response_min,
+                              "time_to_limit_min": self.time_to_limit_min if aid == "ADV-102" else None,
+                              "raised_at": a.raised_at})
+        order = {"high": 0, "medium": 1, "low": 2}
+        shown.sort(key=lambda x: order[x["priority"]])
+        return shown
+
+    def visible(self) -> list:
+        """Current annunciated advisories, without advancing timers."""
+        shown = []
+        for aid, a in self.alarms.items():
+            if a.state in (UNACK, ACKED, RTN_UNACK):
+                shown.append({
+                    "id": aid, "title": a.d.title, "priority": a.d.priority,
+                    "state": a.state, "cause": a.cause, "consequence": a.d.consequence,
+                    "action": a.d.action, "max_response_min": a.d.max_response_min,
+                    "time_to_limit_min": getattr(self, "time_to_limit_min", None) if aid == "ADV-102" else None,
+                    "raised_at": a.raised_at,
+                })
+        order = {"high": 0, "medium": 1, "low": 2}
+        shown.sort(key=lambda x: order[x["priority"]])
+        return shown
