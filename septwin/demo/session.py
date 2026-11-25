@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import copy
 import math
+import os
+import secrets
 import threading
 import time
 from dataclasses import dataclass, field
@@ -112,6 +114,20 @@ class ScaledInflow:
         return max(q * self.q_scale, 0.0), wc
 
 
+
+_SHARED_ML = None
+_SHARED_ML_LOCK = threading.Lock()
+
+
+def shared_ml():
+    """Load the carry-over model once and reuse it across visitor sessions."""
+    global _SHARED_ML
+    with _SHARED_ML_LOCK:
+        if _SHARED_ML is None:
+            _SHARED_ML = ml.load()
+        return _SHARED_ML
+
+
 @dataclass
 class DemoSession:
     scenario: str = DEFAULT_SCENARIO
@@ -121,11 +137,20 @@ class DemoSession:
     lock: threading.RLock = field(default_factory=threading.RLock)
     _listeners: list = field(default_factory=list)
 
+    # Optional overrides used by the session registry.
+    sid: str | None = field(default=None, repr=False, compare=False)
+    last_used: float = field(default_factory=time.monotonic, repr=False, compare=False)
+    ml_model: object | None = field(default=None, repr=False, compare=False)
+
     def __post_init__(self):
-        self._ml = ml.load()
+        self._ml = self.ml_model if self.ml_model is not None else shared_ml()
         self._stop = threading.Event()
         self._thread = None
+        self.touch()
         self.reset(self.scenario, self.seed)
+
+    def touch(self) -> None:
+        self.last_used = time.monotonic()
 
     # ---- lifecycle -----------------------------------------------------
     def start_clock(self):
@@ -472,3 +497,166 @@ class DemoSession:
                 },
                 "history": {k: list(v) for k, v in self.history.items()},
             }
+
+
+# ---------------------------------------------------------------------------
+# Per-visitor session registry
+# ---------------------------------------------------------------------------
+
+COOKIE_NAME = "septwin_sid"
+SESSION_HEADER = "X-SepTwin-Session"
+DEFAULT_CAP = 20
+DEFAULT_IDLE_S = 15 * 60
+LIMIT_MESSAGE = (
+    "SepTwin is at its visitor limit right now ({cap} sessions). "
+    "Please try again in a few minutes, after someone has finished."
+)
+AMBIGUOUS_MESSAGE = (
+    "More than one visitor session is open. Open the dashboard in a browser, "
+    "or pass the septwin_sid cookie (or the X-SepTwin-Session header) for the "
+    "session you want to control."
+)
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    return int(raw)
+
+
+def _env_float(name: str, default: float) -> float:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    return float(raw)
+
+
+def _env_flag(name: str, default: bool = False) -> bool:
+    raw = os.environ.get(name, "").strip().lower()
+    if not raw:
+        return default
+    return raw in ("1", "true", "yes", "on")
+
+
+class SessionLimitError(Exception):
+    def __init__(self, cap: int):
+        self.cap = cap
+        self.message = LIMIT_MESSAGE.format(cap=cap)
+        super().__init__(self.message)
+
+
+class AmbiguousSessionError(Exception):
+    def __init__(self):
+        self.message = AMBIGUOUS_MESSAGE
+        super().__init__(self.message)
+
+
+class SessionRegistry:
+    """Keep one DemoSession per visitor, with a cap and idle expiry.
+
+    When fallback is enabled (scripts/run_demo.sh sets SEPTWIN_SESSION_FALLBACK=1),
+    a request with no session id attaches to the only live session. That is how
+    a local curl after opening the laptop page steps the same board. Fallback is
+    off by default, so a public host gives each visitor their own session.
+    """
+
+    def __init__(self, cap: int | None = None, idle_s: float | None = None,
+                 fallback: bool | None = None):
+        self.cap = DEFAULT_CAP if cap is None else int(cap)
+        if cap is None:
+            self.cap = _env_int("SEPTWIN_SESSION_CAP", DEFAULT_CAP)
+        self.idle_s = DEFAULT_IDLE_S if idle_s is None else float(idle_s)
+        if idle_s is None:
+            self.idle_s = _env_float("SEPTWIN_SESSION_IDLE_S", DEFAULT_IDLE_S)
+        self.fallback = _env_flag("SEPTWIN_SESSION_FALLBACK", False) if fallback is None else bool(fallback)
+        self._lock = threading.RLock()
+        self._sessions: dict[str, DemoSession] = {}
+        self._ml = None
+        self._stop = threading.Event()
+        self._sweeper = threading.Thread(
+            target=self._sweep_loop, name="septwin-session-sweep", daemon=True)
+        self._sweeper.start()
+
+    def _ml_model(self):
+        if self._ml is None:
+            self._ml = shared_ml()
+        return self._ml
+
+    def evict_expired(self) -> list[str]:
+        now = time.monotonic()
+        dropped = []
+        with self._lock:
+            for sid, sess in list(self._sessions.items()):
+                if now - sess.last_used > self.idle_s:
+                    self._drop_locked(sid)
+                    dropped.append(sid)
+        return dropped
+
+    def _sweep_loop(self):
+        while not self._stop.wait(30.0):
+            self.evict_expired()
+
+    def _drop_locked(self, sid: str) -> None:
+        sess = self._sessions.pop(sid, None)
+        if sess is not None:
+            sess.stop_clock()
+
+    def close_all(self) -> None:
+        self._stop.set()
+        with self._lock:
+            for sid in list(self._sessions):
+                self._drop_locked(sid)
+
+    def count(self) -> int:
+        with self._lock:
+            return len(self._sessions)
+
+    def get(self, sid: str) -> DemoSession | None:
+        with self._lock:
+            return self._sessions.get(sid)
+
+    def resolve(self, sid: str | None, *, allow_fallback: bool | None = None
+                ) -> DemoSession:
+        """Return the visitor's session, creating one if needed.
+
+        `sid` is a cookie, header or query value. Unknown or expired ids get a
+        fresh session. Cookie-less requests create a new session, unless
+        fallback is on and exactly one session is live.
+        """
+        use_fallback = self.fallback if allow_fallback is None else allow_fallback
+        sid = (sid or "").strip() or None
+        with self._lock:
+            self._evict_expired_locked()
+            if sid and sid in self._sessions:
+                sess = self._sessions[sid]
+                sess.touch()
+                return sess
+            if not sid and use_fallback:
+                if len(self._sessions) == 1:
+                    sess = next(iter(self._sessions.values()))
+                    sess.touch()
+                    return sess
+                if len(self._sessions) > 1:
+                    raise AmbiguousSessionError()
+            if len(self._sessions) >= self.cap:
+                raise SessionLimitError(self.cap)
+            return self._create_locked()
+
+    def _evict_expired_locked(self) -> None:
+        now = time.monotonic()
+        for sid, sess in list(self._sessions.items()):
+            if now - sess.last_used > self.idle_s:
+                self._drop_locked(sid)
+
+    def _create_locked(self) -> DemoSession:
+        sid = secrets.token_urlsafe(16)
+        # Extremely unlikely, but do not collide with a live id.
+        while sid in self._sessions:
+            sid = secrets.token_urlsafe(16)
+        sess = DemoSession(ml_model=self._ml_model())
+        sess.sid = sid
+        sess.touch()
+        sess.start_clock()
+        self._sessions[sid] = sess
+        return sess

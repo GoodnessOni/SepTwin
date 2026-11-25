@@ -74,7 +74,7 @@ def wait_http(timeout: float = 30.0) -> None:
     last = None
     while time.time() < deadline:
         try:
-            http_json("GET", "/api/state")
+            http_json("GET", "/api/scenarios")
             return
         except Exception as e:
             last = e
@@ -178,7 +178,8 @@ def start_stack() -> None:
 
     py = str(ROOT / ".venv" / "bin" / "python")
     spawn([py, "-m", "uvicorn", "septwin.demo.app:app", "--host", HOST, "--port", str(PORT)],
-          extra_env={"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1"})
+          extra_env={"OMP_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1",
+                     "SEPTWIN_SESSION_FALLBACK": "1"})
     wait_http()
 
     profile = Path("/tmp/septwin-chrome-record")

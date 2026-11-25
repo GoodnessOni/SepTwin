@@ -117,7 +117,7 @@ is a single page laid out for 1920x1080.
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python scripts/train_ml.py      # about 1.5 min, writes models/
-.venv/bin/python -m pytest                # about 4 min; 66 tests
+.venv/bin/python -m pytest                # about 4 min; 72 tests
 .venv/bin/python scripts/quick_metrics.py # about 1 min on 8 cores
 OMP_NUM_THREADS=1 .venv/bin/python scripts/evaluate.py
                                           # about 4 min; writes results/evaluation.*
@@ -136,6 +136,11 @@ scenario. Pick a scenario, press Start, and choose 1x, 10x or 60x plant time.
 Acknowledge, Hold and Dismiss change only the twin's advisory state. The what-if
 panel forks a copy of the plant and does not write to the live station. All
 values are simulated. There is no write path to the plant or the safety system.
+
+Each visitor gets their own session (Start/Pause, scenario, what-if and
+acknowledgements are isolated), with a cap of 20 live sessions and a 15-minute
+idle expiry. On the laptop script, a cookie-less curl run after the page is
+open still steps that same local board, so `demo/REHEARSAL.md` is unchanged.
 
 The evaluation campaign writes a per-run CSV, a JSON and Markdown summary, and
 `results/evaluation.png`. All figures are labelled simulated.

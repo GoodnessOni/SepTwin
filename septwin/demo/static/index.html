@@ -272,6 +272,19 @@ footer.app {
 .why-head.idle { background: var(--panel-hi); border-color: var(--line); }
 .busy { font-size: 13px; color: var(--muted); }
 
+#session-note {
+  display: none;
+  margin: 0;
+  padding: 14px 18px;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border-bottom: 1px solid #8a6500;
+  font-size: 15px;
+  font-weight: 600;
+}
+#session-note.show { display: block; }
+
+
 </style>
 </head>
 <body>
@@ -285,6 +298,7 @@ footer.app {
   <div class="status-pill" id="status-pill">QUIET</div>
   <div class="sim-tag">All values simulated</div>
 </header>
+<div id="session-note" hidden role="status"></div>
 <div class="banner idle" id="alarm-banner">
   <span class="prio" id="banner-state">NORMAL</span>
   <span class="prio" id="banner-prio">-</span>
@@ -1191,17 +1205,44 @@ footer.app {
     drawCharts(s);
   }
 
+  function showSessionNote(msg) {
+    var el = $("session-note");
+    if (!el) return;
+    if (!msg) {
+      el.hidden = true;
+      el.classList.remove("show");
+      el.textContent = "";
+      return;
+    }
+    el.hidden = false;
+    el.classList.add("show");
+    el.textContent = msg;
+  }
+
+  function readError(resp) {
+    return resp.text().then(function (t) {
+      try {
+        var j = JSON.parse(t);
+        if (j && j.detail) {
+          return typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail);
+        }
+      } catch (err) {}
+      return t || ("Request failed (" + resp.status + ")");
+    });
+  }
+
   function post(url, body) {
-    var opts = { method: "POST", headers: { "Content-Type": "application/json" } };
+    var opts = { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin" };
     if (body) opts.body = JSON.stringify(body);
     return fetch(url, opts).then(function (resp) {
-      if (!resp.ok) return resp.text().then(function (t) { throw new Error(t || resp.status); });
+      if (!resp.ok) return readError(resp).then(function (msg) { showSessionNote(msg); throw new Error(msg); });
+      showSessionNote("");
       return resp.json();
     });
   }
 
   function loadScenarios() {
-    return fetch("/api/scenarios").then(function (resp) { return resp.json(); }).then(function (d) {
+    return fetch("/api/scenarios", { credentials: "same-origin" }).then(function (resp) { return resp.json(); }).then(function (d) {
       scenarios = d.scenarios || [];
       var sel = $("sel-scenario");
       sel.innerHTML = scenarios.map(function (sc) {
@@ -1272,23 +1313,37 @@ footer.app {
 
   function connect() {
     var proto = location.protocol === "https:" ? "wss://" : "ws://";
+    var sid = (state && state.session_id) ? ("?sid=" + encodeURIComponent(state.session_id)) : "";
     var ws;
-    try { ws = new WebSocket(proto + location.host + "/ws"); }
+    try { ws = new WebSocket(proto + location.host + "/ws" + sid); }
     catch (e) { ws = null; }
     if (ws) {
       ws.onmessage = function (ev) {
-        try { render(JSON.parse(ev.data)); } catch (err) {}
+        try {
+          var data = JSON.parse(ev.data);
+          if (data && data.error && !data.ready) { showSessionNote(data.error); return; }
+          showSessionNote("");
+          render(data);
+        } catch (err) {}
       };
       ws.onclose = function () { setTimeout(connect, 1500); };
     }
     setInterval(function () {
-      fetch("/api/state").then(function (resp) { return resp.json(); }).then(render).catch(function () {});
+      fetch("/api/state", { credentials: "same-origin" }).then(function (resp) {
+        if (!resp.ok) return readError(resp).then(function (msg) { showSessionNote(msg); });
+        showSessionNote("");
+        return resp.json().then(render);
+      }).catch(function () {});
     }, 2000);
   }
 
   show((location.hash || "#overview").replace(/^#/, ""));
   loadScenarios().then(function () {
-    return fetch("/api/state").then(function (resp) { return resp.json(); }).then(render);
+    return fetch("/api/state", { credentials: "same-origin" }).then(function (resp) {
+      if (!resp.ok) return readError(resp).then(function (msg) { showSessionNote(msg); });
+      showSessionNote("");
+      return resp.json().then(render);
+    });
   }).then(connect).catch(connect);
 })();
 

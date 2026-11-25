@@ -14,10 +14,13 @@ plan id `free`). A Hobby workspace has no monthly fee. The GitHub Student Pack
 is not required. Render is not currently listed as a Pack partner with credits,
 and the public free tier already covers this demo.
 
-Measured on this machine, the running demo used about 152 MB of RAM at idle and
-about 156 MB after a 10-second what-if comparison and a short 60x run. That
-leaves comfortable headroom in 512 MB. No database or disk is needed. The
-trained model in `models/` is loaded at start-up (about 2.1 MB).
+Measured on this machine after per-visitor sessions were added, the running
+demo used about 150 MB of RAM at start-up (model loaded, no visitors), about
+151 MB with five paused sessions, about 152 MB after those five had been
+running at 60x for eight seconds, and about 155 MB after a what-if comparison
+on one of them. Peak resident memory was 155 MB, well inside 512 MB. The
+carry-over model is loaded once and shared, so extra visitors add very little
+RAM. No database or disk is needed.
 
 ## Exact service settings
 
@@ -49,22 +52,31 @@ Blueprint deeplink, only after approval and after `render.yaml` is on `main`:
 
 `https://dashboard.render.com/blueprint/new?repo=https://github.com/GoodnessOni/SepTwin`
 
-## Code changes to consider before a public deploy (not done yet)
+## Visitor sessions (built)
 
-1. **Shared session.** The app keeps one global `DemoSession`. Every visitor
-   shares the same plant time, scenario, Start/Pause button and acknowledgements.
-   If two people open the link, one person resetting the run will change the
-   board for everyone else. For a judged live slot this is a real risk. A
-   per-visitor (or per-tab) session should be added before the link is handed
-   out widely. Until that change, treat the public URL as a single kiosk, or
-   present from the laptop at `http://127.0.0.1:8000`.
-2. **Keep-alive pings.** Free web services sleep after 15 minutes with no
+Each browser gets its own board: Start/Pause, scenario, speed, what-if and
+acknowledgements are isolated. The session id is a `septwin_sid` cookie, and
+can also be passed as the `X-SepTwin-Session` header or a `sid` query
+parameter. At most 20 sessions can be live at once (`SEPTWIN_SESSION_CAP`).
+A session that has had no traffic for 15 minutes is dropped
+(`SEPTWIN_SESSION_IDLE_S`, default 900). If the cap is reached, the visitor
+sees a short message asking them to try again in a few minutes.
+
+The judged walk-through should still be the local laptop
+(`scripts/run_demo.sh` at `http://127.0.0.1:8000`). That script turns on a
+single-session fallback so a cookie-less curl, run after the page is open,
+still steps the same board as the rehearsal script. The Render start command
+does not set that fallback, so a public service keeps visitors isolated.
+
+## Remaining notes before a public deploy (not blockers)
+
+1. **Keep-alive pings.** Free web services sleep after 15 minutes with no
    *inbound* HTTP request and no *inbound* WebSocket message. The dashboard
    currently receives snapshots from the server. Those outbound heartbeats may
    not count as inbound traffic, so an open tab might still let the service
    sleep. A small client ping (or a timed HTTP fetch) would keep it awake
    during a showing.
-3. **Optional `/health`.** `/api/scenarios` is a light GET and is enough for
+2. **Optional `/health`.** `/api/scenarios` is a light GET and is enough for
    Render's health check. A dedicated `/health` path is optional.
 
 The screens are laid out for 1920x1080. Visitors on a phone or a smaller laptop
@@ -87,7 +99,7 @@ Implications:
   dashboard loads. Then leave a tab open, or refresh it, so the service stays
   warm.
 - The judged walk-through should still be the local laptop (`scripts/run_demo.sh`),
-  which has no cold start and no shared-state surprises. Keep
+  which has no cold start. Keep
   `demo/septwin-fallback.mp4` ready if the laptop or the hosted link fails.
 - 750 free instance hours are granted per workspace per calendar month.
   Sleeping time does not count. One always-on service is 744 hours in a
@@ -126,7 +138,7 @@ Do none of these until Goodness says to deploy.
    and check Overview, Separator, Trends, Why it flagged, What-if and
    Diagnostics. Run a what-if once to confirm memory stays healthy.
 5. For a showing, warm the URL about two minutes early. Present the judged
-   slot from the laptop. Share the public link for other people to try, and
-   say that they all share one session until per-visitor sessions are built.
+   slot from the laptop. Share the public link for other people to try; each
+   visitor gets their own session (up to 20 at once).
 6. If the first deploy is tight on RAM or too slow at 60x, stop and discuss a
    paid 0.5 CPU / 512 MB plan (currently $7/month) before changing anything.

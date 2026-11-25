@@ -1,20 +1,32 @@
-"""FastAPI app for the SepTwin laptop demo (offline, read-only advisory screens)."""
+"""FastAPI app for the SepTwin demo (offline, read-only advisory screens).
+
+Each visitor gets their own DemoSession, keyed by a cookie (or an optional
+header or query id). The laptop script enables a single-session fallback so a
+local curl after opening the page still steps the same board.
+"""
 from __future__ import annotations
 
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any
 
-from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from septwin.demo.session import (
-    DEFAULT_SCENARIO, DEFAULT_SEED, SCENARIOS, SPEEDS, DemoSession)
+    COOKIE_NAME,
+    DEFAULT_SCENARIO,
+    DEFAULT_SEED,
+    SCENARIOS,
+    SESSION_HEADER,
+    SPEEDS,
+    AmbiguousSessionError,
+    SessionLimitError,
+    SessionRegistry,
+)
 
 STATIC = Path(__file__).resolve().parent / "static"
-SESSION: DemoSession | None = None
 
 
 class SessionNew(BaseModel):
@@ -41,28 +53,83 @@ class WhatIfBody(BaseModel):
     dt: float = Field(5.0, ge=1.0, le=30.0)
 
 
-def get_session() -> DemoSession:
-    if SESSION is None:
-        raise HTTPException(503, "Demo session is not ready")
-    return SESSION
+def _sid_from_request(request: Request) -> str | None:
+    header = request.headers.get(SESSION_HEADER)
+    if header and header.strip():
+        return header.strip()
+    query = request.query_params.get("sid")
+    if query and query.strip():
+        return query.strip()
+    cookie = request.cookies.get(COOKIE_NAME)
+    if cookie and cookie.strip():
+        return cookie.strip()
+    return None
+
+
+def _set_cookie(response: Response, session, registry: SessionRegistry) -> None:
+    # Idle expiry is the real lifetime; the cookie outlives it by a short margin
+    # so a returning visitor gets a clean new board instead of a missing cookie.
+    max_age = max(60, int(registry.idle_s) + 60)
+    response.set_cookie(
+        COOKIE_NAME,
+        session.sid,
+        max_age=max_age,
+        httponly=True,
+        samesite="lax",
+        path="/",
+    )
+
+
+def _http_error(exc: SessionLimitError | AmbiguousSessionError) -> HTTPException:
+    code = 503 if isinstance(exc, SessionLimitError) else 409
+    return HTTPException(status_code=code, detail=exc.message)
+
+
+def resolve_session(request: Request, response: Response):
+    registry: SessionRegistry | None = getattr(request.app.state, "registry", None)
+    if registry is None:
+        raise HTTPException(503, "Demo sessions are not ready")
+    try:
+        session = registry.resolve(_sid_from_request(request))
+    except (SessionLimitError, AmbiguousSessionError) as exc:
+        raise _http_error(exc) from exc
+    _set_cookie(response, session, registry)
+    return session
+
+
+def _snapshot(session) -> dict:
+    snap = session.snapshot()
+    snap["session_id"] = session.sid
+    return snap
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global SESSION
-    SESSION = DemoSession()
-    SESSION.start_clock()
+    registry = SessionRegistry()
+    # Load the model at start-up so the first visitor is not paying the cost.
+    registry._ml_model()
+    app.state.registry = registry
     yield
-    SESSION.stop_clock()
-    SESSION = None
+    registry.close_all()
+    app.state.registry = None
 
 
 app = FastAPI(title="SepTwin demo", lifespan=lifespan, docs_url=None, redoc_url=None)
 
 
 @app.get("/")
-def index():
-    return FileResponse(STATIC / "index.html")
+def index(request: Request):
+    response = FileResponse(STATIC / "index.html")
+    registry: SessionRegistry | None = getattr(request.app.state, "registry", None)
+    if registry is None:
+        return response
+    try:
+        session = registry.resolve(_sid_from_request(request))
+        _set_cookie(response, session, registry)
+    except (SessionLimitError, AmbiguousSessionError):
+        # Serve the page anyway; the API calls show a friendly message.
+        pass
+    return response
 
 
 @app.get("/api/scenarios")
@@ -72,93 +139,129 @@ def list_scenarios():
 
 
 @app.get("/api/state")
-def state():
-    return get_session().snapshot()
+def state(request: Request, response: Response):
+    return _snapshot(resolve_session(request, response))
 
 
 @app.post("/api/session")
-def new_session(body: SessionNew):
+def new_session(body: SessionNew, request: Request, response: Response):
+    session = resolve_session(request, response)
     try:
-        get_session().reset(body.scenario, body.seed)
+        session.reset(body.scenario, body.seed)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
-    return get_session().snapshot()
+    return _snapshot(session)
 
 
 @app.post("/api/session/start")
-def start_session():
-    get_session().play()
-    return get_session().snapshot()
+def start_session(request: Request, response: Response):
+    session = resolve_session(request, response)
+    session.play()
+    return _snapshot(session)
 
 
 @app.post("/api/session/pause")
-def pause_session():
-    get_session().pause()
-    return get_session().snapshot()
+def pause_session(request: Request, response: Response):
+    session = resolve_session(request, response)
+    session.pause()
+    return _snapshot(session)
 
 
 @app.post("/api/session/reset")
-def reset_session():
-    s = get_session()
-    s.reset(s.scenario, s.seed)
-    return s.snapshot()
+def reset_session(request: Request, response: Response):
+    session = resolve_session(request, response)
+    session.reset(session.scenario, session.seed)
+    return _snapshot(session)
 
 
 @app.post("/api/session/speed")
-def set_speed(body: SpeedBody):
+def set_speed(body: SpeedBody, request: Request, response: Response):
+    session = resolve_session(request, response)
     try:
-        get_session().set_speed(body.speed)
+        session.set_speed(body.speed)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
-    return get_session().snapshot()
+    return _snapshot(session)
 
 
 @app.post("/api/session/step")
-def step_session(body: StepBody):
+def step_session(body: StepBody, request: Request, response: Response):
     """Advance plant time by a number of seconds. Used by tests and rehearsals."""
-    return get_session().step(body.seconds)
+    session = resolve_session(request, response)
+    snap = session.step(body.seconds)
+    snap["session_id"] = session.sid
+    return snap
 
 
 @app.post("/api/alarms/{aid}/acknowledge")
-def ack_alarm(aid: str):
+def ack_alarm(aid: str, request: Request, response: Response):
+    session = resolve_session(request, response)
     try:
-        return get_session().acknowledge(aid)
+        snap = session.acknowledge(aid)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    snap["session_id"] = session.sid
+    return snap
 
 
 @app.post("/api/alarms/{aid}/hold")
-def hold_alarm(aid: str, body: HoldBody | None = None):
+def hold_alarm(aid: str, request: Request, response: Response, body: HoldBody | None = None):
+    session = resolve_session(request, response)
     minutes = body.minutes if body is not None else 30.0
     try:
-        return get_session().hold(aid, minutes=minutes)
+        snap = session.hold(aid, minutes=minutes)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    snap["session_id"] = session.sid
+    return snap
 
 
 @app.post("/api/alarms/{aid}/dismiss")
-def dismiss_alarm(aid: str):
+def dismiss_alarm(aid: str, request: Request, response: Response):
+    session = resolve_session(request, response)
     try:
-        return get_session().dismiss(aid)
+        snap = session.dismiss(aid)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    snap["session_id"] = session.sid
+    return snap
 
 
 @app.post("/api/what-if")
-def what_if(body: WhatIfBody):
+def what_if(body: WhatIfBody, request: Request, response: Response):
     """Fork the plant and compare do-nothing against operator options. Read only."""
+    session = resolve_session(request, response)
     try:
-        return get_session().whatif(
+        result = session.whatif(
             horizon_s=body.horizon_s, choke_frac=body.choke_frac,
             interface_sp=body.interface_sp, dt=body.dt)
     except ValueError as e:
         raise HTTPException(400, str(e)) from e
+    result["session_id"] = session.sid
+    return result
 
 
 @app.websocket("/ws")
 async def ws_state(ws: WebSocket):
+    registry: SessionRegistry | None = getattr(ws.app.state, "registry", None)
+    sid = (
+        (ws.query_params.get("sid") or "").strip()
+        or (ws.cookies.get(COOKIE_NAME) or "").strip()
+        or (ws.headers.get(SESSION_HEADER.lower()) or "").strip()
+        or None
+    )
+    try:
+        if registry is None:
+            await ws.close(code=1013)
+            return
+        session = registry.resolve(sid)
+    except (SessionLimitError, AmbiguousSessionError) as exc:
+        await ws.accept()
+        await ws.send_json({"error": exc.message, "ready": False})
+        await ws.close(code=1008)
+        return
+
     await ws.accept()
-    session = get_session()
     queue: asyncio.Queue = asyncio.Queue(maxsize=2)
     loop = asyncio.get_running_loop()
 
@@ -176,15 +279,21 @@ async def ws_state(ws: WebSocket):
         loop.call_soon_threadsafe(_put)
 
     session.subscribe(push)
+    session.touch()
     try:
-        await ws.send_json(session.snapshot())
+        await ws.send_json(_snapshot(session))
         while True:
             try:
                 snap = await asyncio.wait_for(queue.get(), timeout=2.0)
+                session.touch()
+                if "session_id" not in snap:
+                    snap = dict(snap)
+                    snap["session_id"] = session.sid
                 await ws.send_json(snap)
             except asyncio.TimeoutError:
                 # heartbeat so a quiet board still looks live, and polling-free clients stay in sync
-                await ws.send_json(session.snapshot())
+                session.touch()
+                await ws.send_json(_snapshot(session))
     except WebSocketDisconnect:
         pass
     finally:
