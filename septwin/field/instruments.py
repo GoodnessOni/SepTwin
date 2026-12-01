@@ -50,7 +50,9 @@ class Instruments:
             (["LG-101"] if (cfg.sight_glass_period_s or cfg.sight_glass_on_request) else [])
         self._pub_values, self._pub_stamps = {}, {}
         self._sg_value, self._sg_time = None, -1e18
-        self._sg_next = ((cfg.sight_glass_offset_s + cfg.sight_glass_period_s)
+        # legacy (offset 0): first reading at t = 0; a negative offset starts part-way into a shift
+        off = cfg.sight_glass_offset_s
+        self._sg_next = ((off if off >= 0 else off + cfg.sight_glass_period_s)
                          if cfg.sight_glass_period_s else float("inf"))
         self._sg_request = float("inf")
         self.sg_log = []          # (t, value, reason)
