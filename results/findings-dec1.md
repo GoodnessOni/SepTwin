@@ -268,3 +268,21 @@ ML water-in-oil MAE 0.097 pp (round 3: 0.105). 82 tests pass.
 - dp_drift ADV-103: 0 (round 3: 7). dp_drift still ADV-101 6 and ADV-102 9 (3 repeat raises): next step.
 - Worse: emulsion (top sensor) oil-in-water MAE 1.30 -> 1.65 pp, because the water-line consistency check now holds
   back the carry-under figure when the water line does not confirm it.
+
+## Round 4 step: closing the DPT-101 drift gap with operator interface checks (SIMULATED, seeds 0 and 1)
+New: LG-101 (sight glass or try-cock reading entered by the operator) used in configuration B. Each reading is
+compared with the twin's DP-based interface and with the setpoint the local interface loop holds:
+- reading near setpoint but not near the twin: "DPT-101 wrong", DPT-101 zero re-set (80% of the gap);
+- reading near the twin but away from setpoint while the dump loop is calm: "local interface transmitter wrong";
+- repeated corrections learn a drift rate (learned 24 to 30 Pa/h against a true 30 Pa/h, seed 0 and 1);
+- emulsion monitor re-learns its normal position 2 h after a re-zero (first version raised false ADV-108 3 times
+  per 24 h run after corrections; now 0).
+New ADV-110 "Interface check requested (sight glass or try-cocks)" (low priority): DP estimate over 10 cm from
+setpoint for 15 min while the dump loop is calm and no reading in the last 2 h. Minimum on-time 1 h, off-delay 30 min.
+Reading error assumed 5 cm (1 sigma). No published accuracy figure for manual sight-glass interface reading was found;
+known error sources (staining, oil trapped between nozzles, interface between glasses):
+https://control.com/textbook/continuous-level-measurement/level-gauges-sightglasses/ and
+https://instrumentationtools.com/manual-level-measurement/
+dp_drift_slow (+30 Pa/h, 24 h), seed 0: no checks interface RMS 0.278 m, ADV-101 1 and ADV-102 6 false raises;
+12 h checks + answering ADV-110: RMS 0.052 m, 0 false ADV-101/102/108; 8 h routine checks only: RMS 0.128 m, ADV-101 1;
+24 h routine only: RMS 0.188 m, ADV-101 2. Full table (3 seeds) goes to results/dp_checks_sensitivity.md.
