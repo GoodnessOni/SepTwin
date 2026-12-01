@@ -301,3 +301,16 @@ That breaks the "0 in 144 h" guarantee. ADV-110 also raised in some GOR and well
 Sight-glass sensitivity (3 seeds, results/dp_checks_sensitivity.md), DPT-101 +30 Pa/h, 24 h:
 no checks RMS 0.262 m, 3 false ADV-101 and 16 false ADV-102; 12 h checks plus answering ADV-110
 RMS 0.061 m, 0 false ADV-101/102/108.
+
+## ADV-110 fix (WAT 9:43 PM, 1 Dec 2026), 84 tests pass
+Rules now: 30 min on-delay, gap must have grown 3 cm in 2 h (or be 20 cm), held during a detected
+gas-oil ratio change, and no second request within 8 h unless the gap has grown another 3 cm.
+Before (132-run sweep, 86f35b9) vs after (this check, 6 seeds):
+| Set | Before | After |
+| Quiet, 144 h | 1 ADV-110 (seed 3) | 0 |
+| GOR / well switch, 30 runs | 13 ADV-110, 0 ADV-102 | 3 ADV-110 (gor_step_down seed 4, well_switch_silent seeds 2 and 5), 0 ADV-102 |
+| dp_drift_with_checks, 6 runs | 19 ADV-110 | 12 ADV-110 (1 to 3 per run) |
+| Interface RMS, 12 h checks plus ADV-110 | 0.061 m (3 seeds) | 0.080 m (6 seeds) |
+ADV-102 still 12/12, median lead 23.0 min. ADV-109 false 0 in these runs. One false ADV-108 remains
+in dp_drift_with_checks seed 1 (not fixed here). The 3 leftover ADV-110 in GOR/silent well switch
+are after the 1 h settling window; a longer hold would hide a real drift that starts at the same time.
