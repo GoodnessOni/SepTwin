@@ -314,3 +314,25 @@ Before (132-run sweep, 86f35b9) vs after (this check, 6 seeds):
 ADV-102 still 12/12, median lead 23.0 min. ADV-109 false 0 in these runs. One false ADV-108 remains
 in dp_drift_with_checks seed 1 (not fixed here). The 3 leftover ADV-110 in GOR/silent well switch
 are after the 1 h settling window; a longer hold would hide a real drift that starts at the same time.
+
+## Leftover ADV-108 / ADV-110 fixes (WAT 11:19 PM, 1 Dec 2026)
+Code: smarter sight-glass verdict (reading closer to the dump-loop setpoint than to the DP estimate
+means DPT-101 is wrong); ADV-108 withheld while that verdict or a learned DP drift rate is in
+force; gas-oil ratio / well-switch hold for ADV-110 extended from 1 h to 3 h; ADV-110 capped at
+two requests per 24 h, with a third allowed only if the gap is still 15 cm (the learned rate is
+not keeping up).
+Before = 154c9ce check (6 seeds). After = this check (6 seeds, plus the 144 h quiet from the
+b86d040 run of the same quiet / GOR rules).
+| Item | Before | After |
+| False ADV-108 in dp_drift_with_checks seed 1 | 1 | 0 (0 in all 6 seeds) |
+| ADV-110 in gor_step_down seed 4, well_switch_silent 2 and 5 | 3 | 0 (0 in all 30 GOR / well-switch runs) |
+| ADV-110 in 6 dp_drift_with_checks runs | 12 (1 to 3 per run) | 13 (2, 2, 3, 2, 2, 2): the extra one on seed 2 is a needed third request at 11.92 h, gap still 15 cm |
+| Interface RMS, same 6 seeds | 0.080 m | 0.079 m (seed 2 was 0.145 m when the third request was blocked, now 0.105 m) |
+| Quiet, 144 h | 0 | 0 |
+| ADV-102 | 12/12, median lead 23.0 min | 12/12, median lead 23.0 min |
+| ADV-109 false in these runs | 0 | 0 |
+Trade-off, stated plainly: bringing RMS from 0.079 m down to the earlier 0.061 m (3 seeds, more
+frequent early checks) would mean raising ADV-110 more often in the first 8 h. That is the
+pattern we removed. The 12 h routine readings plus at most two (rarely three) requests leave a
+residual of about 2 cm of RMS versus that earlier figure. I did not put the frequent early
+requests back.
