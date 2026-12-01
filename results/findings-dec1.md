@@ -80,3 +80,45 @@ Tests: 72 passed.
 - PTDF 2026 research grant (themes 2.6 digital twins, 2.7 brownfield retrofit; deadline 10 Feb 2027; lead must be senior academic): https://oilandgasresearch.ptdf.gov.ng/guidelines
 - NCDMB US$50M R&D fund: https://www.ncdmb.gov.ng/us50m-nigerian-content-research-development-fund-approved/
 - UNILAG Petroleum and Gas Engineering (Dr A. B. Ehinmowo, flow assurance): http://engineering.unilag.edu.ng/department/petroleum-and-gas-engineering/
+
+# Round 2 (1 Dec, after 12:22): real data, emulsion, push
+## New datasets found
+- Zenodo 18781329 (CC BY 4.0, TotalEnergies + ESPCI, Zlobin et al., AIChE J 2026): REAL lab millifluidic continuous
+  gravity settler, water-in-oil emulsion; dense-packed zone (emulsion layer) thickness L(t) and free-water interface hw(t)
+  vs feed rate 3-8 mL/min and demulsifier 0-80 ppm. mm scale. https://zenodo.org/records/18781329 -> data/zenodo_dpz_settler/
+- Cranfield 2015 benchmark (Ruiz-Carcel et al. 2015) now downloaded from MathWorks File Exchange 50938 (mlc-downloads zip URL works):
+  data/cranfield_2015_benchmark/. https://www.mathworks.com/matlabcentral/fileexchange/50938
+- Khatri et al. 2011 emulsion layer growth paper (real model emulsions, batch/continuous), tables only in PDF:
+  https://www.ucalgary.ca/ENCH/AER/papers/Khatri,Andrade,Baydak,Yarranton_Coll%20Surf_2011.pdf
+- Mendeley vprydgd9rb (Al-Kayiem, ASP emulsion gravity separation) and bk6rj2ms4x (emulsion thickness vs demulsifier): not yet checked.
+
+## Round 2: foam detector on REAL data (scripts/real_data_check.py -> results/real_data_check.md)
+Real level series with no foam: PRONTO LI502 (4 day files, 17 h) + Cranfield 2015 LI504 and LI405 (38 series), 87 h total.
+- Real finding: level scatter rises 10 to 50x when inlet water/air rates are raised (PRONTO day 4: step sd 0.008% -> 0.50%).
+  So scatter alone cannot tell foam from flow-driven waves.
+- v1 (fixed 1.8x): flagged 18.6% of time, 48.6 triggers/day (all false).
+- v2 (self-learned baseline + 300 s persistence + inlet-flow-change excuse, thr 1.8/1.4): 5.4% of time, 2.5 triggers/day;
+  but blind (excused) 70% of the time on these rigs because flows change every few minutes. Not solved; reduced.
+- Sim with v2: foaming RMS 0.102 (v1 0.098), quiet/surge/slug unchanged (3 seeds). Needed provisional learning with hysteresis.
+
+## Round 2: emulsion plan (in progress)
+Plant: emulsion (dense-packed zone) band thickness L(t), water fraction phi(t) 0.55->0.75 as it compacts. Growth
+first-order to L_max (layer growth with coalescence rate proportional to layer volume: Khatri et al. 2011,
+https://www.ucalgary.ca/ENCH/AER/papers/Khatri,Andrade,Baydak,Yarranton_Coll%20Surf_2011.pdf ; DPZ thickness grows with feed
+rate and falls with demulsifier: Zlobin et al. data https://zenodo.org/records/18781329).
+DP sees the mass-equivalent interface. Local interface sensor variants: reads TOP of emulsion (guided wave radar often does,
+Emerson note) or mass-weighted (displacer). Twin: emulsion estimate from (setpoint - DP interface)/(1-phi) when dump loop
+in control; ADV-108.
+
+## Round 2: emulsion implemented (sim), quick 2-seed check before full run
+- emulsion (band top sensor, 0.35 m band): ADV-108 at 1.57 to 1.61 h (band started 1.0 h); band estimate error ~0.08 m after 2.5 h.
+- emulsion_thin (4 cm): no ADV-108. emulsion_displacer: invisible (no ADV-108) while true oil in water reaches 25%. Honest limit.
+- After gating (no other advisories in 30 min, LT/DP residuals < 0.25, re-learn reference after upsets):
+  false ADV-108 only in stuck_dump_valve seed 0 (true low interface when the valve stuck).
+- Twin oil-in-water estimate still ~0 in emulsion case though truth 5%: carry-under very sensitive to free-water depth; NOT fixed.
+
+## Contacts (verified pages, for the parent's drafts)
+- PTDF 2026 grant enquiries: Nkechi Ofoegbu n.ofoegbu@ptdf.gov.ng, Seno Albert s.albert@ptdf.gov.ng, Usman Micheal Oluwasegun
+  u.oluwasegun@ptdf.gov.ng. Source: https://oilandgasresearch.ptdf.gov.ng/guidelines
+- Dr Adegboyega Bolu Ehinmowo, UNILAG, aehinmowo@unilag.edu.ng; PhD Cranfield University 07/2015, Energy (Oil and Gas
+  Engineering) - same university as the PRONTO / 2015 benchmark rig. Source: https://engineering.unilag.edu.ng/staff/adegboyega-bolu-ehinmowo/education/

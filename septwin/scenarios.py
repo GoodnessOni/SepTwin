@@ -2,7 +2,7 @@
 from dataclasses import dataclass, field
 
 from .field.faults import (SensorDrift, SensorFreeze, DumpValveStuck, DumpValveSluggish,
-                           Foaming, slugging)
+                           Foaming, Emulsion, slugging)
 from .field.inflow import InflowProfile, InflowStep
 from .field.instruments import InstrumentConfig
 from .field.station import Station
@@ -114,6 +114,29 @@ def trust_drift() -> Scenario:
     )
 
 
+def emulsion() -> Scenario:
+    """Demulsifier lost at 1.0 h: an emulsion band grows to about 0.35 m. The local
+    interface sensor reads the top of the band, so the dump loop holds the band top at
+    setpoint and the free water underneath gets thinner (oil-in-water rises)."""
+    return Scenario("emulsion", "Emulsion band grows from 1.0 h (interface sensor reads band top).", 5 * H,
+                    faults=[Emulsion(1.0 * H)])
+
+
+def emulsion_displacer() -> Scenario:
+    """Same band, but the local interface sensor is density weighted (displacer): the
+    dump loop holds the mass-equivalent interface, so the band top rises towards the oil
+    outlet and water carry-over can follow."""
+    return Scenario("emulsion_displacer", "Emulsion band grows from 1.0 h (density-weighted interface sensor).",
+                    5 * H, faults=[Emulsion(1.0 * H, l_max_m=0.6, sensor_reads="mass")])
+
+
+def emulsion_thin() -> Scenario:
+    """A thin band (4 cm). Emerson notes layers under about 50 mm are manageable for guided
+    wave radar; SepTwin should not raise an emulsion advisory for it."""
+    return Scenario("emulsion_thin", "Thin emulsion band (4 cm) from 1.0 h.", 4 * H,
+                    faults=[Emulsion(1.0 * H, l_max_m=0.04)])
+
+
 CATALOG = {f().name: f for f in (surge, stuck_dump_valve, sluggish_dump_valve, foaming,
                                  slugging_flow, level_drift, dp_drift, dp_zero_shift, outage,
-                                 trust_drift)}
+                                 trust_drift, emulsion, emulsion_displacer, emulsion_thin)}

@@ -74,8 +74,12 @@ class Instruments:
         return raw
 
     def local_interface(self, truth) -> float:
-        """Local pneumatic interface sensor used only by the local dump controller."""
-        return truth.h_i + self._n(self.cfg.noise.local_interface_m)
+        """Local interface sensor used only by the local dump controller.
+
+        With an emulsion band it reads either the top of the band ("top") or the
+        mass-equivalent interface ("mass"), see faults.Emulsion."""
+        h = truth.h_e if (getattr(self, "interface_reads", "mass") == "top" and truth.emul_l > 0) else truth.h_i
+        return h + self._n(self.cfg.noise.local_interface_m)
 
     def publish(self, raw: dict, loop_outputs: dict, truth, t: float) -> Measurement:
         values = dict(raw)

@@ -31,6 +31,10 @@ class Truth:
     u_oil: float
     u_water: float
     u_gas: float
+    h_w: float = 0.0        # top of free water (bottom of any emulsion band)
+    h_e: float = 0.0        # top of the emulsion band (= h_i when there is none)
+    emul_l: float = 0.0     # emulsion band thickness, m
+    emul_phi: float = 0.0   # water fraction in the band
 
     def as_dict(self):
         return asdict(self)
@@ -47,6 +51,7 @@ class SeparatorPlant:
         self.n_gas = p_kpa * (self.v_total - self.v_l) / (R_GAS * p.temperature_k)
         self.t = 0.0
         self.foam = 0.0
+        self.emul_l, self.emul_phi = 0.0, 0.6
         # steady valve positions
         wio = ph.water_in_oil(p.interface_sp, p)
         q_w = wc * q_in_m3h
@@ -79,6 +84,13 @@ class SeparatorPlant:
     def h_i(self):
         return ph.level_from_volume(self.v_w, self.p.radius, self.p.length)
 
+    def layers(self, h_i=None):
+        """(h_w, h_e): free-water top and emulsion top. h_i is the mass-equivalent interface
+        (all water, free and emulsified, as one layer): the DP transmitter sees this one."""
+        h_i = self.h_i if h_i is None else h_i
+        L, phi = self.emul_l, self.emul_phi
+        return max(h_i - phi * L, 0.0), h_i + (1.0 - phi) * L
+
     @property
     def pressure_kpa(self):
         return self.n_gas * R_GAS * self.p.temperature_k / (self.v_total - self.v_l)
@@ -103,8 +115,11 @@ class SeparatorPlant:
         v_w_rise = ph.stokes_velocity(p.droplet_oil_in_water_m, drho, p.mu_water_pa_s)
         t_res_w = self.v_w / max(q_w, 1e-6)
         settle_w = min(max((h_i / v_w_rise) / t_res_w, 0.2), 5.0)
-        wio = ph.water_in_oil(h_i, p, shift=0.15 * foam, settle_factor=settle_o * (1 + 4 * foam))
-        oiw = ph.oil_in_water(h_i, p, settle_factor=settle_w)
+        h_w, h_e = self.layers(h_i)
+        # an emulsion band lifts the effective interface seen by the oil outlet (top of band)
+        # and thins the free water seen by the water outlet (bottom of band)
+        wio = ph.water_in_oil(h_e, p, shift=0.15 * foam, settle_factor=settle_o * (1 + 4 * foam))
+        oiw = ph.oil_in_water(h_w, p, settle_factor=settle_w)
         q_lco = (ph.liquid_to_gas_index(h_l, p) * p.lco_max_m3h + 3.0 * foam) / 3600.0
         bb = ph.blowby_index(h_l, p)
         n_in = self._gas_in(q_in_m3h, wc)
@@ -146,6 +161,8 @@ class SeparatorPlant:
             water_in_oil=wio, oil_in_water=oiw, blowby=bb, foam=self.foam,
             u_oil=self.oil_valve.position, u_water=self.water_valve.position,
             u_gas=self.gas_valve.position)
+        self.last.h_w, self.last.h_e = self.layers()
+        self.last.emul_l, self.last.emul_phi = self.emul_l, (self.emul_phi if self.emul_l > 0 else 0.0)
         return self.last
 
     def balance_errors(self) -> dict:

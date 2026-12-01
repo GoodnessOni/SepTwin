@@ -69,6 +69,13 @@ RATIONALISATION = {
         "Check for foam (sight glass, gas line liquid, antifoam injection) or a drifting LT-101; "
         "consider lowering the LIC-101 setpoint by the estimated offset until LT-101 is checked.",
         30, 120, 300, False, True),
+    "ADV-108": AlarmDef(
+        "ADV-108", "Emulsion band suspected between oil and water", "medium",
+        "The dump loop holds the top of an emulsion band at setpoint while free water underneath thins: "
+        "oil in the produced water rises; if the band keeps growing it reaches the oil outlet and water carry-over follows.",
+        "Check the band with try-cocks or sample points at several heights; check demulsifier injection and inlet "
+        "temperature; if confirmed, lower the interface setpoint. Rule out a DPT-101 zero shift.",
+        60, 600, 600, True, True),
 }
 
 # thresholds (set, clear); clear is the deadband edge
@@ -80,6 +87,7 @@ DUMP_SAT_FRAC = (0.95, 0.90)
 BLOWBY_LEVEL = (0.70, 0.75)
 INFLOW_HIGH = (125.0, 118.0)
 LT_OFFSET_M = (0.05, 0.03)
+EMULSION_DELTA_M = (0.04, 0.025)   # drop of the DP interface below normal (assumed)
 
 
 class _Alarm:
@@ -206,6 +214,22 @@ class AlarmEngine:
                 "LT-101 scatter normal: transmitter drift or slow foam"
             cause["ADV-107"] = (f"LT-101 reads {off:+.2f} m against the mass balance and DPT-101; "
                                 f"estimated real level {o.h_l:.2f} m. {src}.")
+        if o.interface_available:
+            dlt = getattr(o, "emulsion_delta_m", 0.0)
+            # Only when nothing else explains a low interface: no other process advisory in
+            # the last 30 min and LT-101 / DPT-101 agree with the model.
+            others = [k for k in ("ADV-101", "ADV-102", "ADV-103", "ADV-105", "ADV-106", "ADV-107")
+                      if A[k].active]
+            if others:
+                self._busy_until = o.t + 1800.0
+            res = getattr(o, "residuals", {}) or {}
+            resid_ok = all(abs(res.get(k, 0.0)) < 0.25 for k in ("LT-101", "DPT-101"))
+            quiet = (o.t >= getattr(self, "_busy_until", -1.0)) and resid_ok
+            c["ADV-108"] = quiet and self._hyst(A["ADV-108"].cond, True, dlt, *EMULSION_DELTA_M)
+            lo, hi_ = getattr(o, "emulsion_range_m", (0.0, 0.0))
+            cause["ADV-108"] = (f"DP interface {100 * dlt:.0f} cm below its normal position while the dump loop "
+                                f"is in control: emulsion band about {lo:.2f} to {hi_:.2f} m thick "
+                                "(water fraction 0.5 to 0.8 assumed), or a DPT-101 zero shift or denser water.")
         c["ADV-106"] = o.confidence == "low"
         cause["ADV-106"] = "; ".join(o.confidence_reasons)
         return c, cause

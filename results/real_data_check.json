@@ -1,0 +1,1200 @@
+{
+ "foam": [
+  {
+   "set": "PRONTO 0912Testday4.csv",
+   "tag": "LI502 (%)",
+   "hours": 4.0,
+   "v1_time_pct": 9.2,
+   "v1_events_per_day": 36.0,
+   "v2_no_flow_time_pct": 84.9,
+   "v2_no_flow_events_per_day": 6.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 99.1
+  },
+  {
+   "set": "PRONTO 0626Testday5.csv",
+   "tag": "LI502 (%)",
+   "hours": 1.0,
+   "v1_time_pct": 37.9,
+   "v1_events_per_day": 96.0,
+   "v2_no_flow_time_pct": 30.8,
+   "v2_no_flow_events_per_day": 24.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 87.7
+  },
+  {
+   "set": "PRONTO 0907Testday2.csv",
+   "tag": "LI502 (%)",
+   "hours": 5.17,
+   "v1_time_pct": 14.1,
+   "v1_events_per_day": 46.4,
+   "v2_no_flow_time_pct": 10.6,
+   "v2_no_flow_events_per_day": 18.6,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 65.1
+  },
+  {
+   "set": "PRONTO 0911Testday3.csv",
+   "tag": "LI502 (%)",
+   "hours": 7.0,
+   "v1_time_pct": 44.9,
+   "v1_events_per_day": 13.7,
+   "v2_no_flow_time_pct": 90.9,
+   "v2_no_flow_events_per_day": 6.9,
+   "v2_time_pct": 2.0,
+   "v2_events_per_day": 3.4,
+   "v2_excused_blind_pct": 48.5
+  },
+  {
+   "set": "Cranfield2015 Set1_1",
+   "tag": "LI504 (%)",
+   "hours": 1.61,
+   "v1_time_pct": 16.2,
+   "v1_events_per_day": 104.1,
+   "v2_no_flow_time_pct": 80.1,
+   "v2_no_flow_events_per_day": 14.9,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 88.0
+  },
+  {
+   "set": "Cranfield2015 Set1_1",
+   "tag": "LI405 (m)",
+   "hours": 1.61,
+   "v1_time_pct": 11.0,
+   "v1_events_per_day": 104.1,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 88.0
+  },
+  {
+   "set": "Cranfield2015 Set1_2",
+   "tag": "LI504 (%)",
+   "hours": 1.24,
+   "v1_time_pct": 36.4,
+   "v1_events_per_day": 58.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 31.0
+  },
+  {
+   "set": "Cranfield2015 Set1_2",
+   "tag": "LI405 (m)",
+   "hours": 1.24,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 71.3,
+   "v2_no_flow_events_per_day": 19.3,
+   "v2_time_pct": 71.3,
+   "v2_events_per_day": 19.3,
+   "v2_excused_blind_pct": 31.0
+  },
+  {
+   "set": "Cranfield2015 Set1_3",
+   "tag": "LI504 (%)",
+   "hours": 1.2,
+   "v1_time_pct": 28.2,
+   "v1_events_per_day": 60.0,
+   "v2_no_flow_time_pct": 20.4,
+   "v2_no_flow_events_per_day": 20.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 27.3
+  },
+  {
+   "set": "Cranfield2015 Set1_3",
+   "tag": "LI405 (m)",
+   "hours": 1.2,
+   "v1_time_pct": 17.1,
+   "v1_events_per_day": 20.0,
+   "v2_no_flow_time_pct": 16.7,
+   "v2_no_flow_events_per_day": 20.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 27.3
+  },
+  {
+   "set": "Cranfield2015 Set2_1",
+   "tag": "LI504 (%)",
+   "hours": 2.55,
+   "v1_time_pct": 17.5,
+   "v1_events_per_day": 37.6,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 90.3
+  },
+  {
+   "set": "Cranfield2015 Set2_1",
+   "tag": "LI405 (m)",
+   "hours": 2.55,
+   "v1_time_pct": 1.6,
+   "v1_events_per_day": 9.4,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 90.3
+  },
+  {
+   "set": "Cranfield2015 Set2_2",
+   "tag": "LI504 (%)",
+   "hours": 0.97,
+   "v1_time_pct": 27.3,
+   "v1_events_per_day": 24.7,
+   "v2_no_flow_time_pct": 16.0,
+   "v2_no_flow_events_per_day": 24.7,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 34.2
+  },
+  {
+   "set": "Cranfield2015 Set2_2",
+   "tag": "LI405 (m)",
+   "hours": 0.97,
+   "v1_time_pct": 37.4,
+   "v1_events_per_day": 74.1,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 34.2
+  },
+  {
+   "set": "Cranfield2015 Set2_3",
+   "tag": "LI504 (%)",
+   "hours": 0.95,
+   "v1_time_pct": 34.1,
+   "v1_events_per_day": 50.5,
+   "v2_no_flow_time_pct": 16.7,
+   "v2_no_flow_events_per_day": 25.3,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 45.1
+  },
+  {
+   "set": "Cranfield2015 Set2_3",
+   "tag": "LI405 (m)",
+   "hours": 0.95,
+   "v1_time_pct": 12.2,
+   "v1_events_per_day": 101.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 45.1
+  },
+  {
+   "set": "Cranfield2015 Set3_1",
+   "tag": "LI504 (%)",
+   "hours": 2.52,
+   "v1_time_pct": 25.7,
+   "v1_events_per_day": 38.0,
+   "v2_no_flow_time_pct": 19.3,
+   "v2_no_flow_events_per_day": 19.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 92.8
+  },
+  {
+   "set": "Cranfield2015 Set3_1",
+   "tag": "LI405 (m)",
+   "hours": 2.52,
+   "v1_time_pct": 40.8,
+   "v1_events_per_day": 47.5,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 92.8
+  },
+  {
+   "set": "Cranfield2015 Set3_2",
+   "tag": "LI504 (%)",
+   "hours": 1.74,
+   "v1_time_pct": 24.2,
+   "v1_events_per_day": 124.0,
+   "v2_no_flow_time_pct": 1.6,
+   "v2_no_flow_events_per_day": 13.8,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 6.0
+  },
+  {
+   "set": "Cranfield2015 Set3_2",
+   "tag": "LI405 (m)",
+   "hours": 1.74,
+   "v1_time_pct": 21.3,
+   "v1_events_per_day": 82.7,
+   "v2_no_flow_time_pct": 8.5,
+   "v2_no_flow_events_per_day": 13.8,
+   "v2_time_pct": 8.5,
+   "v2_events_per_day": 13.8,
+   "v2_excused_blind_pct": 6.0
+  },
+  {
+   "set": "Cranfield2015 Set3_3",
+   "tag": "LI504 (%)",
+   "hours": 2.99,
+   "v1_time_pct": 21.8,
+   "v1_events_per_day": 16.1,
+   "v2_no_flow_time_pct": 85.6,
+   "v2_no_flow_events_per_day": 8.0,
+   "v2_time_pct": 85.6,
+   "v2_events_per_day": 8.0,
+   "v2_excused_blind_pct": 40.3
+  },
+  {
+   "set": "Cranfield2015 Set3_3",
+   "tag": "LI405 (m)",
+   "hours": 2.99,
+   "v1_time_pct": 32.1,
+   "v1_events_per_day": 40.1,
+   "v2_no_flow_time_pct": 40.7,
+   "v2_no_flow_events_per_day": 16.1,
+   "v2_time_pct": 6.7,
+   "v2_events_per_day": 8.0,
+   "v2_excused_blind_pct": 40.3
+  },
+  {
+   "set": "Cranfield2015 Set4_1",
+   "tag": "LI504 (%)",
+   "hours": 2.0,
+   "v1_time_pct": 16.6,
+   "v1_events_per_day": 36.0,
+   "v2_no_flow_time_pct": 11.2,
+   "v2_no_flow_events_per_day": 24.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 91.3
+  },
+  {
+   "set": "Cranfield2015 Set4_1",
+   "tag": "LI405 (m)",
+   "hours": 2.0,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 91.3
+  },
+  {
+   "set": "Cranfield2015 Set4_2",
+   "tag": "LI504 (%)",
+   "hours": 1.24,
+   "v1_time_pct": 35.6,
+   "v1_events_per_day": 58.2,
+   "v2_no_flow_time_pct": 41.4,
+   "v2_no_flow_events_per_day": 38.8,
+   "v2_time_pct": 41.4,
+   "v2_events_per_day": 38.8,
+   "v2_excused_blind_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set4_2",
+   "tag": "LI405 (m)",
+   "hours": 1.24,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set4_3",
+   "tag": "LI504 (%)",
+   "hours": 1.02,
+   "v1_time_pct": 40.8,
+   "v1_events_per_day": 70.8,
+   "v2_no_flow_time_pct": 24.7,
+   "v2_no_flow_events_per_day": 47.2,
+   "v2_time_pct": 24.7,
+   "v2_events_per_day": 47.2,
+   "v2_excused_blind_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set4_3",
+   "tag": "LI405 (m)",
+   "hours": 1.02,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set5_1",
+   "tag": "LI504 (%)",
+   "hours": 0.71,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 85.8
+  },
+  {
+   "set": "Cranfield2015 Set5_1",
+   "tag": "LI405 (m)",
+   "hours": 0.71,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 60.5,
+   "v2_no_flow_events_per_day": 34.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 85.8
+  },
+  {
+   "set": "Cranfield2015 Set5_2",
+   "tag": "LI504 (%)",
+   "hours": 2.95,
+   "v1_time_pct": 24.2,
+   "v1_events_per_day": 162.9,
+   "v2_no_flow_time_pct": 36.3,
+   "v2_no_flow_events_per_day": 24.4,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 96.7
+  },
+  {
+   "set": "Cranfield2015 Set5_2",
+   "tag": "LI405 (m)",
+   "hours": 2.95,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 13.9,
+   "v2_no_flow_events_per_day": 8.1,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 96.7
+  },
+  {
+   "set": "Cranfield2015 Set6_1",
+   "tag": "LI504 (%)",
+   "hours": 0.78,
+   "v1_time_pct": 32.2,
+   "v1_events_per_day": 30.9,
+   "v2_no_flow_time_pct": 14.5,
+   "v2_no_flow_events_per_day": 30.9,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 82.9
+  },
+  {
+   "set": "Cranfield2015 Set6_1",
+   "tag": "LI405 (m)",
+   "hours": 0.78,
+   "v1_time_pct": 0.9,
+   "v1_events_per_day": 61.7,
+   "v2_no_flow_time_pct": 51.0,
+   "v2_no_flow_events_per_day": 30.9,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 82.9
+  },
+  {
+   "set": "Cranfield2015 Set6_2",
+   "tag": "LI504 (%)",
+   "hours": 1.34,
+   "v1_time_pct": 12.0,
+   "v1_events_per_day": 71.6,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 91.3
+  },
+  {
+   "set": "Cranfield2015 Set6_2",
+   "tag": "LI405 (m)",
+   "hours": 1.34,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 91.3
+  },
+  {
+   "set": "Cranfield2015 T1",
+   "tag": "LI504 (%)",
+   "hours": 2.88,
+   "v1_time_pct": 11.8,
+   "v1_events_per_day": 58.3,
+   "v2_no_flow_time_pct": 50.0,
+   "v2_no_flow_events_per_day": 16.7,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 95.7
+  },
+  {
+   "set": "Cranfield2015 T1",
+   "tag": "LI405 (m)",
+   "hours": 2.88,
+   "v1_time_pct": 0.5,
+   "v1_events_per_day": 33.3,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 95.7
+  },
+  {
+   "set": "Cranfield2015 T2",
+   "tag": "LI504 (%)",
+   "hours": 2.73,
+   "v1_time_pct": 7.9,
+   "v1_events_per_day": 70.4,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 97.2
+  },
+  {
+   "set": "Cranfield2015 T2",
+   "tag": "LI405 (m)",
+   "hours": 2.73,
+   "v1_time_pct": 0.0,
+   "v1_events_per_day": 0.0,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 97.2
+  },
+  {
+   "set": "Cranfield2015 T3",
+   "tag": "LI504 (%)",
+   "hours": 3.67,
+   "v1_time_pct": 30.8,
+   "v1_events_per_day": 65.5,
+   "v2_no_flow_time_pct": 45.5,
+   "v2_no_flow_events_per_day": 26.2,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 94.4
+  },
+  {
+   "set": "Cranfield2015 T3",
+   "tag": "LI405 (m)",
+   "hours": 3.67,
+   "v1_time_pct": 15.2,
+   "v1_events_per_day": 137.5,
+   "v2_no_flow_time_pct": 0.0,
+   "v2_no_flow_events_per_day": 0.0,
+   "v2_time_pct": 0.0,
+   "v2_events_per_day": 0.0,
+   "v2_excused_blind_pct": 94.4
+  }
+ ],
+ "flatline": [
+  {
+   "set": "PRONTO 0912Testday4.csv",
+   "tag": "LI502 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.4
+  },
+  {
+   "set": "PRONTO 0626Testday5.csv",
+   "tag": "LI502 (%)",
+   "flatline15_pct": 0.5,
+   "zero_step_pct": 1.1
+  },
+  {
+   "set": "PRONTO 0907Testday2.csv",
+   "tag": "LI502 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 4.4
+  },
+  {
+   "set": "PRONTO 0911Testday3.csv",
+   "tag": "LI502 (%)",
+   "flatline15_pct": 0.1,
+   "zero_step_pct": 0.8
+  },
+  {
+   "set": "Cranfield2015 Set1_1",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set1_1",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set1_2",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set1_2",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set1_3",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.2
+  },
+  {
+   "set": "Cranfield2015 Set1_3",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set2_1",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.1,
+   "zero_step_pct": 0.4
+  },
+  {
+   "set": "Cranfield2015 Set2_1",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set2_2",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set2_2",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set2_3",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set2_3",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set3_1",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set3_1",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set3_2",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set3_2",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set3_3",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 1.4,
+   "zero_step_pct": 1.7
+  },
+  {
+   "set": "Cranfield2015 Set3_3",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set4_1",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set4_1",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set4_2",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 1.1,
+   "zero_step_pct": 1.7
+  },
+  {
+   "set": "Cranfield2015 Set4_2",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.2
+  },
+  {
+   "set": "Cranfield2015 Set4_3",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 2.1,
+   "zero_step_pct": 2.5
+  },
+  {
+   "set": "Cranfield2015 Set4_3",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set5_1",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.5
+  },
+  {
+   "set": "Cranfield2015 Set5_1",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 12.1
+  },
+  {
+   "set": "Cranfield2015 Set5_2",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.4
+  },
+  {
+   "set": "Cranfield2015 Set5_2",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set6_1",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 Set6_1",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 Set6_2",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.3
+  },
+  {
+   "set": "Cranfield2015 Set6_2",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 T1",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 1.4,
+   "zero_step_pct": 1.9
+  },
+  {
+   "set": "Cranfield2015 T1",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.1
+  },
+  {
+   "set": "Cranfield2015 T2",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.7,
+   "zero_step_pct": 1.0
+  },
+  {
+   "set": "Cranfield2015 T2",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  },
+  {
+   "set": "Cranfield2015 T3",
+   "tag": "LI504 (%)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 1.4
+  },
+  {
+   "set": "Cranfield2015 T3",
+   "tag": "LI405 (m)",
+   "flatline15_pct": 0.0,
+   "zero_step_pct": 0.0
+  }
+ ],
+ "noise": [
+  {
+   "set": "PRONTO 0912Testday4.csv",
+   "tag": "LI502 (%)",
+   "step_sd": 0.20336331969404758,
+   "step_mad_sd": 0.10996498722798498,
+   "range": 22.049289699999996
+  },
+  {
+   "set": "PRONTO 0626Testday5.csv",
+   "tag": "LI502 (%)",
+   "step_sd": 0.020939645903397187,
+   "step_mad_sd": 0.0035552599945127233,
+   "range": 2.8119506800000025
+  },
+  {
+   "set": "PRONTO 0907Testday2.csv",
+   "tag": "LI502 (%)",
+   "step_sd": 0.10849861042295157,
+   "step_mad_sd": 0.03415684953334877,
+   "range": 26.75097657
+  },
+  {
+   "set": "PRONTO 0911Testday3.csv",
+   "tag": "LI502 (%)",
+   "step_sd": 0.08516318269215128,
+   "step_mad_sd": 0.01574069564617363,
+   "range": 27.566375730000004
+  },
+  {
+   "set": "Cranfield2015 Set1_1",
+   "tag": "LI504 (%)",
+   "step_sd": 0.002117077957859668,
+   "step_mad_sd": 0.0008303266645454612,
+   "range": 10.678703311
+  },
+  {
+   "set": "Cranfield2015 Set1_1",
+   "tag": "LI405 (m)",
+   "step_sd": 0.006404691747405067,
+   "step_mad_sd": 0.003563441368744689,
+   "range": 0.733714253
+  },
+  {
+   "set": "Cranfield2015 Set1_2",
+   "tag": "LI504 (%)",
+   "step_sd": 0.01077100777856623,
+   "step_mad_sd": 0.003691231834353259,
+   "range": 2.7918281600000014
+  },
+  {
+   "set": "Cranfield2015 Set1_2",
+   "tag": "LI405 (m)",
+   "step_sd": 0.009515784055920691,
+   "step_mad_sd": 0.007359771991957547,
+   "range": 0.8989325160000001
+  },
+  {
+   "set": "Cranfield2015 Set1_3",
+   "tag": "LI504 (%)",
+   "step_sd": 0.013227515825203233,
+   "step_mad_sd": 0.0044750670325778424,
+   "range": 2.4982605000000007
+  },
+  {
+   "set": "Cranfield2015 Set1_3",
+   "tag": "LI405 (m)",
+   "step_sd": 0.005399496975058026,
+   "step_mad_sd": 0.0030637962268084545,
+   "range": 0.9171893
+  },
+  {
+   "set": "Cranfield2015 Set2_1",
+   "tag": "LI504 (%)",
+   "step_sd": 0.006914970696902126,
+   "step_mad_sd": 0.002220458933747993,
+   "range": 22.863808455
+  },
+  {
+   "set": "Cranfield2015 Set2_1",
+   "tag": "LI405 (m)",
+   "step_sd": 0.008996701341131714,
+   "step_mad_sd": 0.005370500830055143,
+   "range": 0.956289261
+  },
+  {
+   "set": "Cranfield2015 Set2_2",
+   "tag": "LI504 (%)",
+   "step_sd": 0.000615518490088808,
+   "step_mad_sd": 0.00025194103738921894,
+   "range": 1.1254997299999978
+  },
+  {
+   "set": "Cranfield2015 Set2_2",
+   "tag": "LI405 (m)",
+   "step_sd": 0.0072549202822763765,
+   "step_mad_sd": 0.003477146950668666,
+   "range": 0.628987669
+  },
+  {
+   "set": "Cranfield2015 Set2_3",
+   "tag": "LI504 (%)",
+   "step_sd": 0.003759638370151122,
+   "step_mad_sd": 0.0013737034742757346,
+   "range": 2.23563957
+  },
+  {
+   "set": "Cranfield2015 Set2_3",
+   "tag": "LI405 (m)",
+   "step_sd": 0.006172359057464826,
+   "step_mad_sd": 0.0049590864206757205,
+   "range": 0.5736688679999999
+  },
+  {
+   "set": "Cranfield2015 Set3_1",
+   "tag": "LI504 (%)",
+   "step_sd": 0.009537167912534006,
+   "step_mad_sd": 0.003209323312093165,
+   "range": 26.981294874
+  },
+  {
+   "set": "Cranfield2015 Set3_1",
+   "tag": "LI405 (m)",
+   "step_sd": 0.0066102498408406,
+   "step_mad_sd": 0.0021654841665224222,
+   "range": 0.9948352869999999
+  },
+  {
+   "set": "Cranfield2015 Set3_2",
+   "tag": "LI504 (%)",
+   "step_sd": 0.007188740484557938,
+   "step_mad_sd": 0.0013217154747573318,
+   "range": 7.027568819999999
+  },
+  {
+   "set": "Cranfield2015 Set3_2",
+   "tag": "LI405 (m)",
+   "step_sd": 0.004099292731619738,
+   "step_mad_sd": 0.001760756699165916,
+   "range": 0.4792672390000001
+  },
+  {
+   "set": "Cranfield2015 Set3_3",
+   "tag": "LI504 (%)",
+   "step_sd": 0.00896985492511805,
+   "step_mad_sd": 0.003133348915536108,
+   "range": 16.05930996
+  },
+  {
+   "set": "Cranfield2015 Set3_3",
+   "tag": "LI405 (m)",
+   "step_sd": 0.005327063059737244,
+   "step_mad_sd": 0.0017245139661279717,
+   "range": 1.02797395
+  },
+  {
+   "set": "Cranfield2015 Set4_1",
+   "tag": "LI504 (%)",
+   "step_sd": 0.009277725163888773,
+   "step_mad_sd": 0.0019205975201093382,
+   "range": 10.775688410999999
+  },
+  {
+   "set": "Cranfield2015 Set4_1",
+   "tag": "LI405 (m)",
+   "step_sd": 0.010129208354004384,
+   "step_mad_sd": 0.007423508922926325,
+   "range": 0.646327763
+  },
+  {
+   "set": "Cranfield2015 Set4_2",
+   "tag": "LI504 (%)",
+   "step_sd": 0.02507206785311539,
+   "step_mad_sd": 0.0066466065063254835,
+   "range": 3.570089339999999
+  },
+  {
+   "set": "Cranfield2015 Set4_2",
+   "tag": "LI405 (m)",
+   "step_sd": 0.010329626457290218,
+   "step_mad_sd": 0.006289557769036191,
+   "range": 1.0833382310000002
+  },
+  {
+   "set": "Cranfield2015 Set4_3",
+   "tag": "LI504 (%)",
+   "step_sd": 0.010518167745003477,
+   "step_mad_sd": 0.00029493833144825286,
+   "range": 6.436065197
+  },
+  {
+   "set": "Cranfield2015 Set4_3",
+   "tag": "LI405 (m)",
+   "step_sd": 0.01145786997932184,
+   "step_mad_sd": 0.007835983744919367,
+   "range": 1.141975195
+  },
+  {
+   "set": "Cranfield2015 Set5_1",
+   "tag": "LI504 (%)",
+   "step_sd": 0.02249016673895515,
+   "step_mad_sd": 0.012435405778806871,
+   "range": 12.244930269999998
+  },
+  {
+   "set": "Cranfield2015 Set5_1",
+   "tag": "LI405 (m)",
+   "step_sd": 0.00867549096655368,
+   "step_mad_sd": 0.004721074372102905,
+   "range": 1.116195351
+  },
+  {
+   "set": "Cranfield2015 Set5_2",
+   "tag": "LI504 (%)",
+   "step_sd": 0.029628977511205776,
+   "step_mad_sd": 0.01136562085787089,
+   "range": 4.3442497200000005
+  },
+  {
+   "set": "Cranfield2015 Set5_2",
+   "tag": "LI405 (m)",
+   "step_sd": 0.010434380489957108,
+   "step_mad_sd": 0.007586349091856413,
+   "range": 0.9302952590000001
+  },
+  {
+   "set": "Cranfield2015 Set6_1",
+   "tag": "LI504 (%)",
+   "step_sd": 0.009005631926164262,
+   "step_mad_sd": 0.00334330327455285,
+   "range": 2.2006301899999983
+  },
+  {
+   "set": "Cranfield2015 Set6_1",
+   "tag": "LI405 (m)",
+   "step_sd": 0.007200641365555575,
+   "step_mad_sd": 0.0036139941681958034,
+   "range": 1.095664799
+  },
+  {
+   "set": "Cranfield2015 Set6_2",
+   "tag": "LI504 (%)",
+   "step_sd": 0.011670548902385244,
+   "step_mad_sd": 0.004635025269449583,
+   "range": 2.866807940000001
+  },
+  {
+   "set": "Cranfield2015 Set6_2",
+   "tag": "LI405 (m)",
+   "step_sd": 0.01098003825579913,
+   "step_mad_sd": 0.009491263198520186,
+   "range": 0.686879158
+  },
+  {
+   "set": "Cranfield2015 T1",
+   "tag": "LI504 (%)",
+   "step_sd": 0.006377929262750545,
+   "step_mad_sd": 0.0025294745964639428,
+   "range": 4.947660450000001
+  },
+  {
+   "set": "Cranfield2015 T1",
+   "tag": "LI405 (m)",
+   "step_sd": 0.008886259329154992,
+   "step_mad_sd": 0.005364001019669709,
+   "range": 0.983232677
+  },
+  {
+   "set": "Cranfield2015 T2",
+   "tag": "LI504 (%)",
+   "step_sd": 0.00924997761390776,
+   "step_mad_sd": 0.003879186431921745,
+   "range": 3.46652031
+  },
+  {
+   "set": "Cranfield2015 T2",
+   "tag": "LI405 (m)",
+   "step_sd": 0.011110794738328978,
+   "step_mad_sd": 0.008057250919075814,
+   "range": 0.627857595
+  },
+  {
+   "set": "Cranfield2015 T3",
+   "tag": "LI504 (%)",
+   "step_sd": 0.01000115947060537,
+   "step_mad_sd": 0.0014996844765363493,
+   "range": 7.075731279999999
+  },
+  {
+   "set": "Cranfield2015 T3",
+   "tag": "LI405 (m)",
+   "step_sd": 0.007729618852468877,
+   "step_mad_sd": 0.0044187629492915695,
+   "range": 0.9313363729999999
+  }
+ ],
+ "three_w": [
+  {
+   "file": "WELL-00001_20170320120025.parquet",
+   "tag": "P-PDG",
+   "missing_pct": 0.0,
+   "flatline15_pct": 99.9
+  },
+  {
+   "file": "WELL-00001_20170320120025.parquet",
+   "tag": "P-TPT",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00001_20170320120025.parquet",
+   "tag": "T-TPT",
+   "missing_pct": 0.0,
+   "flatline15_pct": 3.1
+  },
+  {
+   "file": "WELL-00001_20170320120025.parquet",
+   "tag": "P-MON-CKP",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00001_20170320120025.parquet",
+   "tag": "T-JUS-CKP",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170917140000.parquet",
+   "tag": "P-PDG",
+   "missing_pct": 2.3,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170917140000.parquet",
+   "tag": "P-TPT",
+   "missing_pct": 2.3,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170917140000.parquet",
+   "tag": "T-TPT",
+   "missing_pct": 2.3,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170917140000.parquet",
+   "tag": "P-MON-CKP",
+   "missing_pct": 2.5,
+   "flatline15_pct": 0.1
+  },
+  {
+   "file": "WELL-00014_20170917140000.parquet",
+   "tag": "T-JUS-CKP",
+   "missing_pct": 2.2,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170918010114.parquet",
+   "tag": "P-PDG",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170918010114.parquet",
+   "tag": "P-TPT",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170918010114.parquet",
+   "tag": "T-TPT",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.0
+  },
+  {
+   "file": "WELL-00014_20170918010114.parquet",
+   "tag": "P-MON-CKP",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.1
+  },
+  {
+   "file": "WELL-00014_20170918010114.parquet",
+   "tag": "T-JUS-CKP",
+   "missing_pct": 0.0,
+   "flatline15_pct": 0.0
+  }
+ ],
+ "volve": [
+  {
+   "well": "15/9-F-1 C",
+   "days": 430,
+   "wc_median": 0.522,
+   "abs_daily_wc_change_median": 0.0077,
+   "abs_daily_wc_change_p95": 0.1074,
+   "repeated_value_days_pct": 7.0
+  },
+  {
+   "well": "15/9-F-11",
+   "days": 1123,
+   "wc_median": 0.305,
+   "abs_daily_wc_change_median": 0.0028,
+   "abs_daily_wc_change_p95": 0.0356,
+   "repeated_value_days_pct": 2.0
+  },
+  {
+   "well": "15/9-F-12",
+   "days": 2837,
+   "wc_median": 0.755,
+   "abs_daily_wc_change_median": 0.0016,
+   "abs_daily_wc_change_p95": 0.0324,
+   "repeated_value_days_pct": 2.6
+  },
+  {
+   "well": "15/9-F-14",
+   "days": 2724,
+   "wc_median": 0.721,
+   "abs_daily_wc_change_median": 0.0021,
+   "abs_daily_wc_change_p95": 0.0478,
+   "repeated_value_days_pct": 0.0
+  },
+  {
+   "well": "15/9-F-15 D",
+   "days": 767,
+   "wc_median": 0.068,
+   "abs_daily_wc_change_median": 0.0007,
+   "abs_daily_wc_change_p95": 0.0269,
+   "repeated_value_days_pct": 31.3
+  },
+  {
+   "well": "15/9-F-5",
+   "days": 129,
+   "wc_median": 0.208,
+   "abs_daily_wc_change_median": 0.0026,
+   "abs_daily_wc_change_p95": 0.0553,
+   "repeated_value_days_pct": 0.0
+  }
+ ]
+}

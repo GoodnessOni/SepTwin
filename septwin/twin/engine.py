@@ -10,6 +10,8 @@ from .. import physics as ph
 from .model import TwinConfig, twin_vessel
 from .ekf import SeparatorEKF
 from .residuals import Residuals, DataQuality, Ewma
+from .foam import FoamDetector
+from .emulsion import EmulsionMonitor
 
 RHO_W_SIGMA = 10.0        # assumed 1-sigma uncertainty of produced water density, kg/m3
 OFFSPEC_WIO = 0.02        # assumed off-spec limit, testing only
@@ -47,6 +49,9 @@ class TwinOutput:
     lt_bias_m: float = 0.0        # estimated LT-101 offset (foam or drift), m
     dp_bias_pa: float = 0.0       # estimated DPT-101 zero offset, Pa
     foam_suspected: bool = False
+    emulsion_m: float = 0.0       # estimated emulsion band thickness (phi assumed 0.65)
+    emulsion_range_m: tuple = (0.0, 0.0)   # for phi 0.5 to 0.8
+    emulsion_delta_m: float = 0.0  # drop of the DP interface below its normal position
 
 
 class SepTwin:
@@ -61,8 +66,16 @@ class SepTwin:
         # Foam detector: jitter of LT-101 sample-to-sample, relative to clean noise.
         self.lt_jitter = Ewma(120.0, 1.0)
         self._lt_prev = None
+        # Version 2 (default): self-learned baseline, persistence, inlet-flow excuse.
+        self.foam_det = FoamDetector(thr_on=cfg.foam_thr_on, thr_off=cfg.foam_thr_off,
+                                     persist_on_s=cfg.foam_persist_s, persist_off_s=cfg.foam_persist_s,
+                                     floor=0.01, max_step=0.2)
+        self.foam_det.flow_floor = [100.0]
+        self.emul = EmulsionMonitor(self.p.interface_sp, self.p.dump_capacity_m3h)
         self._foam_prev = False
         self._foam_change_t = None
+        self._prov = False
+        self._prov_start = None
         self.res = Residuals()
         self.dq = DataQuality(cfg.max_tag_age_s, cfg.flatline_samples)
         self.rate = Ewma(120.0)
@@ -94,8 +107,15 @@ class SepTwin:
                 self.lt_jitter.update(min(d * d / (2 * 0.01 ** 2), 400.0), dt)
             self._lt_prev = v["LT-101"]
         jitter = math.sqrt(max(self.lt_jitter.x, 0.0))
+        if self.cfg.foam_detector == "v2":
+            gas = v.get("FT-101G") if ok("FT-101G") else float("nan")
+            self.foam_det.update(v["LT-101"] if ok("LT-101") else float("nan"), dt, [gas])
         # Foam (or a failing LT) shows as extra sample-to-sample scatter on LT-101.
-        self.foam_suspected = self.cfg.lt_bias and jitter > 1.8
+        if self.cfg.foam_detector == "v2":
+            self.foam_suspected = self.cfg.lt_bias and self.foam_det.suspected
+            jitter = max(1.0, self.foam_det.ratio)
+        else:
+            self.foam_suspected = self.cfg.lt_bias and jitter > 1.8
         # The LT-101 bias is only learnable while foam is building up or collapsing,
         # because that is when the oil valve moves and the mass balance shows whether
         # the liquid really moved. Open the bias random walk for a window after each
@@ -104,9 +124,25 @@ class SepTwin:
             if self.foam_suspected:
                 self.ekf.freeze_gas_scale()
             self._foam_change_t = m.t
+            if self.foam_suspected and self._prov_start is not None:
+                self._foam_change_t = self._prov_start   # window counts from the provisional start
             self._foam_prev = self.foam_suspected
         learning = (self._foam_change_t is not None
                     and m.t - self._foam_change_t < self.cfg.foam_window_s)
+        if self.cfg.foam_detector == "v2" and self.cfg.lt_bias:
+            # Provisional learning while the scatter is high but not yet confirmed as foam
+            # (persistence timer running). Opening the bias early limits how far the
+            # interface estimate is pushed before confirmation; nothing is alarmed yet.
+            prov = (not self.foam_det.suspected and not self.foam_det.excused
+                    and (self.foam_det.ratio > self.foam_det.thr_on
+                         or (self._prov and self.foam_det.ratio > self.foam_det.thr_off)))
+            if prov and not self._prov:
+                self.ekf.freeze_gas_scale()
+                self._prov_start = m.t
+            if not prov and not self.foam_det.suspected and self.foam_det.ratio < self.foam_det.thr_off:
+                self._prov_start = None
+            self._prov = prov
+            learning = learning or prov
         if self.ekf.foam_suspected and not learning:
             self.ekf.freeze_lt_bias()
         self.ekf.foam_suspected = learning
@@ -144,8 +180,16 @@ class SepTwin:
             (self.h_lim - hi) / rate_cap / 60.0 if rate_cap > 1e-6 else math.inf)
         s_param = hi * RHO_W_SIGMA / (self.p.rho_water - self.p.rho_oil)
         band = 2.0 * math.sqrt(self.ekf.P[1, 1] + s_param ** 2)
-        wio_phys = ph.water_in_oil(hi, self.p)
-        oiw = ph.oil_in_water(hi, self.p)
+        if self.cfg.dp_fitted and self.cfg.emulsion_monitor:
+            self.emul.update(hi, rate * 60.0, qw, ok("DPT-101") and not self.foam_suspected, dt)
+        rv = self.res.values()
+        emul_ok = (self.cfg.emulsion_monitor and not self.foam_suspected
+                   and all(abs(rv.get(k, 0.0)) < 0.25 for k in ("LT-101", "DPT-101")))
+        emul_l = self.emul.thickness_m if emul_ok else 0.0
+        delta = max(self.emul.delta, 0.0) if emul_ok else 0.0
+        # with a band: oil outlet sees the band top, water outlet the free-water top
+        wio_phys = ph.water_in_oil(hi + delta, self.p)
+        oiw = ph.oil_in_water(max(hi - self.emul.phi * emul_l, 0.0), self.p)
 
         # data-driven layer, evaluated every ml_period_s
         if self.ml is not None and m.t >= self._ml_next:
@@ -188,7 +232,9 @@ class SepTwin:
             residuals=self.res.values(), tag_status=status,
             confidence="low" if low else "normal", confidence_reasons=reasons,
             ml_status=ml_status, soft_sensor_source="ml" if use_ml_wio else "physics",
-            lt_bias_m=lt_bias_m, dp_bias_pa=dp_bias_pa, foam_suspected=bool(self.foam_suspected))
+            lt_bias_m=lt_bias_m, dp_bias_pa=dp_bias_pa, foam_suspected=bool(self.foam_suspected),
+            emulsion_m=emul_l, emulsion_range_m=self.emul.thickness_range_m(),
+            emulsion_delta_m=self.emul.delta if emul_ok else 0.0)
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
         return out

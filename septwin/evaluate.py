@@ -33,7 +33,8 @@ DEFAULT_SEEDS = (0, 1, 2, 3, 4, 5)
 # Declared evaluation set. quiet is listed separately so its duration can vary.
 HAZARD_NAMES = ("surge", "stuck_dump_valve")
 OTHER_NAMES = ("sluggish_dump_valve", "foaming", "slugging", "level_drift",
-               "dp_drift", "outage")
+               "dp_drift", "outage", "emulsion", "emulsion_displacer", "emulsion_thin")
+EMULSION_NAMES = ("emulsion", "emulsion_displacer", "emulsion_thin")
 ALL_EVAL_NAMES = ("quiet",) + HAZARD_NAMES + OTHER_NAMES
 
 
@@ -151,6 +152,12 @@ class RunResult:
     n_raise_total: int
     confidence_low_frac: float
     alarm_raises: dict = field(default_factory=dict)
+    emul_true_max_m: float = 0.0
+    emul_est_err_m: float = math.nan      # mean |estimate - truth| after 2.5 h, runs with a band
+    adv108_t_h: float = math.nan          # first ADV-108 raise
+    emul_l_at_adv108_m: float = math.nan
+    oiw_true_max_pct: float = 0.0
+    oiw_twin_mae_pct: float = math.nan
 
     def as_row(self) -> dict:
         row = {
@@ -173,6 +180,12 @@ class RunResult:
             "mae_wio_phys_pct": self.mae_wio_phys_pct,
             "n_raise_total": self.n_raise_total,
             "confidence_low_frac": self.confidence_low_frac,
+            "emul_true_max_m": self.emul_true_max_m,
+            "emul_est_err_m": self.emul_est_err_m,
+            "adv108_t_h": self.adv108_t_h,
+            "emul_l_at_adv108_m": self.emul_l_at_adv108_m,
+            "oiw_true_max_pct": self.oiw_true_max_pct,
+            "oiw_twin_mae_pct": self.oiw_twin_mae_pct,
         }
         for aid in ALARM_IDS:
             row[f"n_raise_{aid}"] = self.alarm_raises.get(aid, 0)
@@ -188,7 +201,23 @@ def score(log: RunLog, scenario: sc.Scenario, config: str, seed: int) -> RunResu
     mae_ml, mae_phys = soft_sensor_mae(log)
     counts = alarm_counts(log.events)
     crossed = not math.isnan(t2)
-    return RunResult(
+    L = np.asarray(log.truth.get("emul_l", np.zeros(len(log.t))), float)
+    Lh = np.asarray(log.twin.get("emulsion_m", np.zeros(len(log.t))), float)
+    post = log.t > 2.5 * H
+    e108 = raises(log.events, "ADV-108")
+    t108 = e108[0]["t"] if e108 else math.nan
+    oiw_t = np.asarray(log.truth["oil_in_water"], float)
+    oiw_w = np.asarray(log.twin["oil_in_water"], float)
+    m = log.t > WARMUP_S
+    emul = dict(
+        emul_true_max_m=float(L.max()) if len(L) else 0.0,
+        emul_est_err_m=float(np.mean(np.abs(Lh[post] - L[post]))) if (len(L) and L.max() > 0 and post.any()) else math.nan,
+        adv108_t_h=t108 / H if e108 else math.nan,
+        emul_l_at_adv108_m=float(L[min(np.searchsorted(log.t, t108), len(L) - 1)]) if e108 and len(L) else math.nan,
+        oiw_true_max_pct=100 * float(oiw_t.max()),
+        oiw_twin_mae_pct=100 * float(np.mean(np.abs(oiw_w[m] - oiw_t[m]))),
+    )
+    return RunResult(**emul,
         scenario=scenario.name,
         config=config,
         seed=seed,
@@ -534,6 +563,33 @@ def write_markdown(summary: dict, rows: list[dict], path: Path) -> None:
                 f"{d['n_raise_ADV-103_sum']} | {d['n_raise_ADV-105_sum']} | "
                 f"{d['n_raise_ADV-102_sum']} |"
             )
+    em = [r for r in _rows_where(rows, config="B") if r["scenario"] in EMULSION_NAMES]
+    if em:
+        lines += ["", "## Emulsion band (configuration B, simulated)", "",
+                  "Band grows from 1.0 h after demulsifier loss (first-order growth, assumed). 'emulsion': the local "
+                  "interface sensor reads the band top; 'emulsion_displacer': it is density weighted; "
+                  "'emulsion_thin': a 4 cm band that should not alarm.", "",
+                  "| Scenario | Runs | True band max (m) | Runs with ADV-108 | First ADV-108 (h, median) | "
+                  "Band at ADV-108 (m, median) | Band estimate error after 2.5 h (m) | True oil in water max (%) | "
+                  "Twin oil-in-water MAE (pp) |",
+                  "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+        for name in EMULSION_NAMES:
+            rr = [r for r in em if r["scenario"] == name]
+            if not rr:
+                continue
+            t108 = [r["adv108_t_h"] for r in rr if not math.isnan(r["adv108_t_h"])]
+            l108 = [r["emul_l_at_adv108_m"] for r in rr if not math.isnan(r["emul_l_at_adv108_m"])]
+            lines.append(
+                f"| {name} | {len(rr)} | {_fmt(max(r['emul_true_max_m'] for r in rr), 2)} | {len(t108)} | "
+                f"{_fmt(float(np.median(t108)) if t108 else math.nan, 2)} | "
+                f"{_fmt(float(np.median(l108)) if l108 else math.nan, 2)} | "
+                f"{_fmt(_nanmean(r['emul_est_err_m'] for r in rr), 3)} | "
+                f"{_fmt(max(r['oiw_true_max_pct'] for r in rr), 1)} | "
+                f"{_fmt(_nanmean(r['oiw_twin_mae_pct'] for r in rr), 2)} |")
+        others = [r for r in _rows_where(rows, config="B") if r["scenario"] not in EMULSION_NAMES]
+        n_false = sum(r.get("n_raise_ADV-108", 0) for r in others)
+        lines += ["", f"ADV-108 raises in the {len(others)} non-emulsion runs: {n_false} "
+                  "(each one is a false emulsion advisory)."]
     lines += ["", f"Per-run rows are in the CSV written next to this file ({len(rows)} runs).", ""]
     path.write_text("\n".join(lines))
 

@@ -26,6 +26,11 @@ class TwinConfig:
     foam_window_s: float = 1200.0      # LT bias learning window after foam starts or stops
     gas_scale: bool = True             # learn a slow GOR correction (held during foam)
     gas_scale_rw: float = 2e-5         # 1/sqrt(s)
+    foam_detector: str = "v2"          # "v1": fixed 1.8x design-noise rule (24 Nov to 1 Dec)
+    foam_thr_on: float = 1.8
+    foam_thr_off: float = 1.4
+    foam_persist_s: float = 300.0
+    emulsion_monitor: bool = True      # emulsion band estimate and ADV-108
     gor_assumed: float | None = None   # None: design GOR; set to test a GOR error
 
 

@@ -1,4 +1,5 @@
 """Injected faults. Each fault changes the true plant or an instrument in a known way."""
+import math
 from dataclasses import dataclass
 
 from .inflow import Slugging
@@ -71,3 +72,38 @@ def slugging(start_s: float, period_s: float = 1200.0, slug_s: float = 240.0,
              dq_m3h: float = 60.0, end_s: float | None = None) -> Slugging:
     """Slugging is an inflow disturbance; it is added to the InflowProfile events."""
     return Slugging(start_s, period_s, slug_s, dq_m3h, end_s)
+
+
+@dataclass
+class Emulsion:
+    """Emulsion (rag, dense-packed zone) band between free oil and free water.
+
+    Thickness L grows first-order towards l_max (bulk coalescence rate proportional to the
+    layer volume, Khatri et al. 2011, Colloids Surf. A 384:630) after demulsifier is lost at
+    start_s, and decays the same way after end_s. The water fraction phi rises from phi0 to
+    phi1 as the band thickens and packs (dense-packed zone, Zlobin et al. 2026 data,
+    zenodo.org/records/18781329). sensor_reads: what the local interface sensor feeding the
+    dump controller sees: "top" (top of the band, as guided wave radar often does in
+    emulsions, Emerson technical note) or "mass" (density weighted, like a displacer).
+    All values are assumptions for simulation.
+    """
+    start_s: float
+    l_max_m: float = 0.35
+    tau_s: float = 2400.0
+    phi0: float = 0.55
+    phi1: float = 0.75
+    end_s: float | None = None
+    sensor_reads: str = "top"
+
+    def thickness(self, t: float) -> float:
+        if t < self.start_s:
+            return 0.0
+        grow = self.l_max_m * (1.0 - math.exp(-(t - self.start_s) / self.tau_s))
+        if self.end_s is None or t < self.end_s:
+            return grow
+        l_end = self.l_max_m * (1.0 - math.exp(-(self.end_s - self.start_s) / self.tau_s))
+        return l_end * math.exp(-(t - self.end_s) / self.tau_s)
+
+    def phi(self, t: float) -> float:
+        f = self.thickness(t) / max(self.l_max_m, 1e-9)
+        return self.phi0 + (self.phi1 - self.phi0) * f
