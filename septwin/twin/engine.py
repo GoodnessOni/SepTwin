@@ -294,6 +294,19 @@ class SepTwin:
         if not (ok("FT-101G") and ok("FT-101O") and ok("FT-101W")):
             return
         d = self._gr
+        ws = v.get("WELL-SEL")
+        if ws is not None:
+            if d.get("well") is not None and ws != d["well"]:
+                # announced well switch: gas-oil ratio and water cut may both change; let the
+                # GOR correction move, re-learn the carry-under ratio, and hold carry-over
+                # trend advisories briefly while the estimates settle
+                d["last"] = t
+                d["n"] += 1
+                d["until"] = t + 3600.0
+                d["well_t"] = t
+                self.ekf.reopen_gas_scale(0.2)
+                self.cu.rebase()
+            d["well"] = ws
         def ew(k, x, tau):
             d[k] = x if d[k] is None else d[k] + min(1.0, dt / tau) * (x - d[k])
         g, qo, qw = v["FT-101G"], v["FT-101O"], v["FT-101W"]
@@ -301,9 +314,15 @@ class SepTwin:
         ew("lf", qo + qw, 120.0); ew("ls", qo + qw, 1800.0)
         ew("of", qo, 120.0); ew("os", qo, 1800.0)
         rel = lambda a, b: abs(a / max(b, 1e-6) - 1.0)
-        step = (rel(d["gf"], d["gs"]) > 0.05 and rel(d["lf"], d["ls"]) < 0.03 and rel(d["of"], d["os"]) < 0.03
-                and not self.foam_suspected and not self._prov and t > 1800.0)
-        if step and t - d["last"] > 600.0:
+        # gas moved by more than the oil line explains: the oil-to-gas ratio itself jumped
+        dg = d["gf"] / max(d["gs"], 1e-6) - 1.0
+        do = d["of"] / max(d["os"], 1e-6) - 1.0
+        step = (abs(dg - do) > 0.05 and not self.foam_suspected and not self._prov and t > 1800.0)
+        d["t_on"] = d.get("t_on", 0.0) + dt if step else 0.0
+        # a real carry-under moves flow from the oil line to the water line; if that pattern is
+        # present, a gas wobble is not allowed to re-learn it away
+        cu_real = self.cu.consistent and self.cu.oiw > 0.02
+        if d["t_on"] >= 300.0 and t - d["last"] > 600.0 and not cu_real:
             d["last"] = t
             d["n"] += 1
             d["until"] = t + 3600.0

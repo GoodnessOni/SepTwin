@@ -51,6 +51,13 @@ class Station:
             self.plant.emul_l, self.plant.emul_phi = em[0].thickness(t), em[0].phi(t)
             self.inst.interface_reads = em[0].sensor_reads
 
+    def _well_tag(self) -> dict:
+        """Manifold / well selection status as the DCS would show it (only when announced)."""
+        ws = [f for f in self.faults if isinstance(f, GorChange) and f.announced]
+        if not ws:
+            return {}
+        return {"WELL-SEL": float(1 + sum(1 for f in ws if self.t >= f.start_s))}
+
     def step(self, dt: float | None = None) -> Measurement:
         dt = dt or self.p.dt
         q_in, wc = self.inflow.step(self.t, dt)
@@ -64,5 +71,5 @@ class Station:
         self.plant.water_valve.command = self.lc_int.update(self.inst.local_interface(truth), dt)
         self.truth = truth
         return self.inst.publish(raw, {"LIC-101.OP": self.lic.output, "PIC-101.OP": self.pic.output,
-                                       "LIC-102.OP": self.lc_int.output},
+                                       "LIC-102.OP": self.lc_int.output, **self._well_tag()},
                                  truth, self.t)

@@ -155,7 +155,23 @@ def gor_step_down() -> Scenario:
                     faults=[GorChange(1.0 * H, -0.15, 0.0)])
 
 
+def well_switch() -> Scenario:
+    """A well switch changes everything at once: gas-oil ratio -15%, inflow 100 -> 90 m3/h and
+    water cut 0.40 -> 0.45 over 10 min at 1.0 h. The hardest case for the GOR detector."""
+    return Scenario("well_switch", "Well switch at 1.0 h: GOR -15%, inflow to 90 m3/h, water cut to 0.45.",
+                    4 * H, events=[InflowStep(1.0 * H, None, dq_m3h=-10.0, wc_to=0.45, ramp_s=600.0)],
+                    faults=[GorChange(1.0 * H, -0.15, 600.0, announced=True)])
+
+
+def well_switch_silent() -> Scenario:
+    """Same well switch, but the DCS does not tell the twin (no WELL-SEL tag)."""
+    s = well_switch()
+    return Scenario("well_switch_silent", s.description + " Not announced to the twin.", s.duration_s,
+                    events=s.events, faults=[GorChange(1.0 * H, -0.15, 600.0, announced=False)])
+
+
 CATALOG = {f().name: f for f in (surge, stuck_dump_valve, sluggish_dump_valve, foaming,
                                  slugging_flow, level_drift, dp_drift, dp_zero_shift, outage,
                                  trust_drift, emulsion, emulsion_displacer, emulsion_thin,
-                                 gor_step, gor_ramp, gor_step_down)}
+                                 gor_step, gor_ramp, gor_step_down, well_switch,
+                                 well_switch_silent)}

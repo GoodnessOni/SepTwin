@@ -118,6 +118,7 @@ class GorChange:
     start_s: float
     frac: float = 0.15
     ramp_s: float = 0.0
+    announced: bool = False   # True: the DCS shows a well switch (manifold selection tag WELL-SEL)
 
     def factor(self, t: float) -> float:
         if t < self.start_s:
