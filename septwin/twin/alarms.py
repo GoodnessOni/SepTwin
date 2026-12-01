@@ -244,12 +244,19 @@ class AlarmEngine:
             lo, hi_ = getattr(o, "emulsion_range_m", (0.0, 0.0))
             cause["ADV-108"] = (f"DP interface {100 * dlt:.0f} cm below its normal position while the dump loop "
                                 f"is in control: emulsion band about {lo:.2f} to {hi_:.2f} m thick "
-                                "(water fraction 0.5 to 0.8 assumed), or a DPT-101 zero shift or denser water.")
+                                "(water fraction 0.5 to 0.8 assumed), or a DPT-101 zero shift or denser water."
+                                + (f" Oil in produced water about {100 * getattr(o, 'oiw_carryunder', 0.0):.0f}% "
+                                   "from the gas / oil-line balance." if getattr(o, "carryunder_ready", False) else ""))
         others9 = [k for k in ("ADV-101", "ADV-102", "ADV-103", "ADV-105", "ADV-106", "ADV-107") if A[k].active]
         if others9:
             self._busy9_until = o.t + 1800.0
-        cu = getattr(o, "oiw_carryunder", 0.0) if getattr(o, "carryunder_ready", False) else 0.0
-        quiet9 = o.t >= getattr(self, "_busy9_until", -1.0) and not getattr(o, "foam_suspected", False)
+        cu = (getattr(o, "oiw_carryunder", 0.0) if (getattr(o, "carryunder_ready", False)
+                                                   and getattr(o, "carryunder_consistent", True)
+                                                   and not getattr(o, "gor_change", False)) else 0.0)
+        # same root cause as ADV-108 (emulsion band): while ADV-108 is active, ADV-109 is not
+        # annunciated separately (state-based suppression); ADV-108 carries the oil-in-water figure
+        quiet9 = (o.t >= getattr(self, "_busy9_until", -1.0) and not getattr(o, "foam_suspected", False)
+                  and not A["ADV-108"].active)
         c["ADV-109"] = quiet9 and self._hyst(A["ADV-109"].cond, True, cu, *CARRYUNDER_OIW)
         cause["ADV-109"] = (f"Oil line {getattr(o, 'carryunder_m3h', 0.0):.1f} m3/h short of the oil implied by FT-101G "
                             f"at steady level: about {100 * cu:.0f}% oil in the produced water "

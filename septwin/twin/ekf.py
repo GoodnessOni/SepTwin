@@ -186,5 +186,14 @@ class SeparatorEKF:
         self.P[:, 6] = 0.0
         self.P[6, 6] = v
 
+    def reopen_gas_scale(self, sigma: float = 0.2):
+        """A real gas-oil ratio change was detected (gas moved, liquid flows did not): let the
+        GOR correction absorb it instead of the inflow or water-cut states."""
+        if not self.gas_scale or self.P is None:
+            return
+        self.P[6, :] = 0.0
+        self.P[:, 6] = 0.0
+        self.P[6, 6] = sigma ** 2
+
     def sigma(self, i: int) -> float:
         return math.sqrt(max(self.P[i, i], 0.0))

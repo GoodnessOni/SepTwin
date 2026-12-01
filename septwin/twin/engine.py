@@ -58,6 +58,8 @@ class TwinOutput:
     carryunder_ready: bool = False
     dump_valve_gap: float = 0.0   # FT-101W minus what LIC-102.OP asks for, fraction of capacity
     dump_valve_fault: bool = False
+    gor_change: bool = False      # gas moved without the liquid: gas-oil ratio change
+    carryunder_consistent: bool = False   # water line shows the same carry-under as the gas balance
 
 
 class SepTwin:
@@ -79,6 +81,7 @@ class SepTwin:
         self.foam_det.flow_floor = [100.0]
         self.emul = EmulsionMonitor(self.p.interface_sp, self.p.dump_capacity_m3h)
         self.cu = CarryUnderMonitor()
+        self._gr = dict(gf=None, gs=None, lf=None, ls=None, of=None, os=None, until=-1.0, n=0, last=-1e9)
         self._dv = dict(op=None, qw=None, k=1.0, gap=0.0, t_bad=0.0, fault=False, age=0.0)
         self._hl_s = None
         self._hl_rate = 0.0
@@ -251,6 +254,7 @@ class SepTwin:
         if use_ml_oiw:
             oiw = oiw_ml
         self._dump_valve_check(v, ok, dt)
+        self._gor_check(v, ok, dt, m.t)
         # oil carry-under from the gas / oil-line balance (works with any interface sensor)
         if self._hl_s is not None:
             self._hl_rate += min(1.0, dt / 300.0) * ((hl - self._hl_s) / dt - self._hl_rate)
@@ -260,7 +264,7 @@ class SepTwin:
             gate = (not self.foam_suspected and not self._prov and abs(self._hl_rate) * 60.0 < 0.005
                     and not low)
             self.cu.update(v["FT-101G"], v["FT-101O"], v["FT-101W"], wio, dt, gate, freeze=delta > 0.025)
-            if self.cu.ready and self.cu.oiw > 0.02:
+            if self.cu.ready and self.cu.oiw > 0.02 and self.cu.consistent:
                 oiw = max(oiw, self.cu.oiw)
         out = TwinOutput(
             t=m.t, h_l=hl, h_i=hi, h_i_band=band, interface_available=self.cfg.dp_fitted,
@@ -277,10 +281,35 @@ class SepTwin:
             emulsion_m=emul_l, emulsion_range_m=self.emul.thickness_range_m(),
             emulsion_delta_m=self.emul.delta if emul_ok else 0.0,
             carryunder_m3h=self.cu.carry_m3h, oiw_carryunder=self.cu.oiw, carryunder_ready=self.cu.ready,
-            dump_valve_gap=self._dv["gap"], dump_valve_fault=self._dv["fault"])
+            dump_valve_gap=self._dv["gap"], dump_valve_fault=self._dv["fault"],
+            gor_change=bool(getattr(self, "gor_change", False)), carryunder_consistent=self.cu.consistent)
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
         return out
+
+    def _gor_check(self, v, ok, dt, t):
+        """Gas-oil ratio change detector: FT-101G moves by more than 5% against its 30 min
+        average while the liquid total and the oil line stay within 3%. Then the GOR
+        correction is reopened and the carry-under ratio re-learned."""
+        if not (ok("FT-101G") and ok("FT-101O") and ok("FT-101W")):
+            return
+        d = self._gr
+        def ew(k, x, tau):
+            d[k] = x if d[k] is None else d[k] + min(1.0, dt / tau) * (x - d[k])
+        g, qo, qw = v["FT-101G"], v["FT-101O"], v["FT-101W"]
+        ew("gf", g, 120.0); ew("gs", g, 1800.0)
+        ew("lf", qo + qw, 120.0); ew("ls", qo + qw, 1800.0)
+        ew("of", qo, 120.0); ew("os", qo, 1800.0)
+        rel = lambda a, b: abs(a / max(b, 1e-6) - 1.0)
+        step = (rel(d["gf"], d["gs"]) > 0.05 and rel(d["lf"], d["ls"]) < 0.03 and rel(d["of"], d["os"]) < 0.03
+                and not self.foam_suspected and not self._prov and t > 1800.0)
+        if step and t - d["last"] > 600.0:
+            d["last"] = t
+            d["n"] += 1
+            d["until"] = t + 3600.0
+            self.ekf.reopen_gas_scale(0.2)
+            self.cu.rebase()
+        self.gor_change = t < d["until"]
 
     def _dump_valve_check(self, v, ok, dt):
         """Dump valve against its own controller: FT-101W should follow LIC-102.OP x capacity.

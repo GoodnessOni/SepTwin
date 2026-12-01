@@ -31,6 +31,9 @@ class CarryUnderMonitor:
         self.q_fast = self.q_slow = None
         self.w_fast = self.w_slow = None
         self.r0 = None
+        self.s0 = None            # learned water-line share FT-101W / (FT-101O + FT-101W)
+        self.c_water_m3h = 0.0    # carry-under implied by the water line (excess water-line flow)
+        self.consistent = False
         self.age = 0.0
         self.ok_s = 0.0
         self.carry_m3h = 0.0
@@ -63,17 +66,30 @@ class CarryUnderMonitor:
         if not self.valid:
             return self.oiw
         r = self.o / self.g
+        tot = self.o + self.w
+        share = self.w / max(tot, 1e-6)
         if self.r0 is None:
             self.r0 = r
+        if self.s0 is None:
+            self.s0 = share
         if not freeze:
             self.age += dt
             tau = 600.0 if self.age < self.warmup_s else self.tau_r0_s
             # learn only from samples that do not look like carry-under
             if self.age < self.warmup_s or self.oiw < 0.02:
                 self.r0 += min(1.0, dt / tau) * (r - self.r0)
+                self.s0 += min(1.0, dt / tau) * (share - self.s0)
         self.carry_m3h = self.r0 * self.g - self.o
+        # Second, independent view: oil that leaves through the water line moves flow from the
+        # oil line to the water line. A gas-oil ratio change moves the gas flow only.
+        self.c_water_m3h = (share - self.s0) * tot
+        self.consistent = self.c_water_m3h > 0.5 * self.carry_m3h
         self.oiw = max(self.carry_m3h, 0.0) / max(self.w, 1e-3)
         return self.oiw
+
+    def rebase(self):
+        """A gas-oil ratio change was detected: learn the ratio again (fast warm-up)."""
+        self.age = 0.0
 
     @property
     def ready(self) -> bool:
