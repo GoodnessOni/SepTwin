@@ -107,3 +107,21 @@ class Emulsion:
     def phi(self, t: float) -> float:
         f = self.thickness(t) / max(self.l_max_m, 1e-9)
         return self.phi0 + (self.phi1 - self.phi0) * f
+
+
+@dataclass
+class GorChange:
+    """Real change of the well-stream gas-oil ratio (a well switch, a new zone, gas coning).
+
+    frac: relative change (0.15 = +15%), reached linearly over ramp_s from start_s
+    (ramp_s 0 is a step). Not a fault of the separator: the twin must NOT call it carry-under."""
+    start_s: float
+    frac: float = 0.15
+    ramp_s: float = 0.0
+
+    def factor(self, t: float) -> float:
+        if t < self.start_s:
+            return 1.0
+        if self.ramp_s <= 0:
+            return 1.0 + self.frac
+        return 1.0 + self.frac * min(1.0, (t - self.start_s) / self.ramp_s)

@@ -29,6 +29,7 @@ class AlarmDef:
     off_delay_s: float
     model_based: bool             # withheld when the twin's confidence is low
     needs_interface: bool         # only in configuration B
+    min_active_s: float = 0.0     # minimum latch time once active (anti-chatter)
 
 
 RATIONALISATION = {
@@ -46,7 +47,7 @@ RATIONALISATION = {
         "ADV-103", "Water dump valve at limit or not responding", "medium",
         "Water arriving faster than it can leave; the interface rises and carry-over can follow.",
         "Check the dump valve locally (stroke, air supply, positioner); reduce inflow if it stays at limit.",
-        20, 120, 60, False, False),
+        20, 120, 900, False, False),
     "ADV-104": AlarmDef(
         "ADV-104", "Gas blow-by risk", "high",
         "Gas can enter the oil line and overpressure downstream tanks.",
@@ -84,7 +85,7 @@ RATIONALISATION = {
         "Take a produced-water sample (oil in water) and check the interface with try-cocks; check demulsifier "
         "injection and inlet temperature; consider lowering the interface setpoint. Rule out a well change that "
         "altered the gas-oil ratio.",
-        60, 600, 600, True, True),
+        60, 600, 1800, True, True, 3600.0),
 }
 
 # thresholds (set, clear); clear is the deadband edge
@@ -97,7 +98,7 @@ BLOWBY_LEVEL = (0.70, 0.75)
 INFLOW_HIGH = (125.0, 118.0)
 LT_OFFSET_M = (0.05, 0.03)
 EMULSION_DELTA_M = (0.04, 0.025)   # drop of the DP interface below normal (assumed)
-CARRYUNDER_OIW = (0.05, 0.03)      # oil in water implied by the gas / oil-line balance
+CARRYUNDER_OIW = (0.05, 0.02)      # oil in water implied by the gas / oil-line balance
 
 
 class _Alarm:
@@ -112,6 +113,7 @@ class _Alarm:
         self.dismissed = False
         self.cause = ""
         self.raised_at = None
+        self.active_since = None
 
 
 class AlarmEngine:
@@ -277,7 +279,9 @@ class AlarmEngine:
             was = a.active
             if not was and a.on_timer >= a.d.on_delay_s:
                 a.active = True
-            elif was and a.off_timer >= a.d.off_delay_s:
+                a.active_since = o.t
+            elif (was and a.off_timer >= a.d.off_delay_s
+                  and o.t - (a.active_since if a.active_since is not None else -math.inf) >= a.d.min_active_s):
                 a.active = False
             withheld = a.d.model_based and low_conf
             if a.state == SHELVED and o.t >= a.shelved_until:

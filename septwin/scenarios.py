@@ -1,7 +1,7 @@
 """Declared scenario set (simulated). Times are plant seconds."""
 from dataclasses import dataclass, field
 
-from .field.faults import (SensorDrift, SensorFreeze, DumpValveStuck, DumpValveSluggish,
+from .field.faults import (GorChange, SensorDrift, SensorFreeze, DumpValveStuck, DumpValveSluggish,
                            Foaming, Emulsion, slugging)
 from .field.inflow import InflowProfile, InflowStep
 from .field.instruments import InstrumentConfig
@@ -137,6 +137,25 @@ def emulsion_thin() -> Scenario:
                     faults=[Emulsion(1.0 * H, l_max_m=0.04)])
 
 
+def gor_step() -> Scenario:
+    """Real gas-oil ratio step +15% at 1.0 h (well switch). Not a separator fault: no
+    carry-under advisory should be raised."""
+    return Scenario("gor_step", "Gas-oil ratio steps +15% at 1.0 h (well switch).", 4 * H,
+                    faults=[GorChange(1.0 * H, 0.15, 0.0)])
+
+
+def gor_ramp() -> Scenario:
+    """Gas-oil ratio ramps +20% over 2 h from 1.0 h (gas coning): slow like an emulsion."""
+    return Scenario("gor_ramp", "Gas-oil ratio ramps +20% over 2 h from 1.0 h.", 4 * H,
+                    faults=[GorChange(1.0 * H, 0.20, 2.0 * H)])
+
+
+def gor_step_down() -> Scenario:
+    return Scenario("gor_step_down", "Gas-oil ratio steps -15% at 1.0 h.", 4 * H,
+                    faults=[GorChange(1.0 * H, -0.15, 0.0)])
+
+
 CATALOG = {f().name: f for f in (surge, stuck_dump_valve, sluggish_dump_valve, foaming,
                                  slugging_flow, level_drift, dp_drift, dp_zero_shift, outage,
-                                 trust_drift, emulsion, emulsion_displacer, emulsion_thin)}
+                                 trust_drift, emulsion, emulsion_displacer, emulsion_thin,
+                                 gor_step, gor_ramp, gor_step_down)}

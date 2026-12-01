@@ -74,7 +74,8 @@ class SeparatorPlant:
 
     # ---- helpers -------------------------------------------------------
     def _gas_in(self, q_in_m3h, wc):
-        return self.p.gor_sm3_per_m3 * q_in_m3h * (1 - wc) / 3600.0 / SM3_PER_KMOL
+        return (self.p.gor_sm3_per_m3 * getattr(self, "gor_factor", 1.0)
+                * q_in_m3h * (1 - wc) / 3600.0 / SM3_PER_KMOL)
 
     @property
     def h_l(self):

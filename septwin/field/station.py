@@ -3,7 +3,8 @@ from dataclasses import dataclass, field
 
 from ..params import VesselParams, VESSEL, ControllerTuning, TUNING
 from .controllers import PI
-from .faults import (SensorDrift, SensorFreeze, DumpValveStuck, DumpValveSluggish, Foaming, Emulsion)
+from .faults import (SensorDrift, SensorFreeze, DumpValveStuck, DumpValveSluggish, Foaming, Emulsion,
+                     GorChange)
 from .inflow import InflowProfile
 from .instruments import Instruments, InstrumentConfig, Measurement
 from .plant import SeparatorPlant
@@ -40,6 +41,11 @@ class Station:
             elif isinstance(f, DumpValveSluggish) and t >= f.start_s and wv.mode != "stuck":
                 wv.mode, wv.sluggish_tau_s, wv.stiction = "sluggish", f.tau_s, f.stiction
         self.plant.foam = foam
+        g = 1.0
+        for f in self.faults:
+            if isinstance(f, GorChange):
+                g *= f.factor(t)
+        self.plant.gor_factor = g
         em = [f for f in self.faults if isinstance(f, Emulsion)]
         if em:
             self.plant.emul_l, self.plant.emul_phi = em[0].thickness(t), em[0].phi(t)
