@@ -195,6 +195,10 @@ class AlarmEngine:
                          and qw_rise < 2.0)
             else:   # deadband: hold while the interface stays high and the flow has not responded
                 stuck = o.h_i > 0.70 and self._qw_f < 0.90 * self.dump_cap and qw_rise < 4.0
+            # if the dump valve is seen to follow its controller (LIC-102.OP available and no gap),
+            # it is not stuck: a high interface estimate with a steady dump is then a model error
+            if getattr(o, "dump_valve_checked", False) and not getattr(o, "dump_valve_fault", False):
+                stuck = False
             self._stuck = stuck
             # with the dump valve out of authority (saturated or not responding) the rise
             # will not self-correct, so the advisory looks further ahead
@@ -205,8 +209,12 @@ class AlarmEngine:
             ttl = min(o.time_to_limit_min, o.time_to_limit_at_capacity_min) if sat else o.time_to_limit_min
             trend = o.h_i > hi_min and ttl < ttl_lim
             c["ADV-102"] = trend or o.water_in_oil > CARRY_WIO[k]
+            loop_calm = (getattr(o, "dump_valve_checked", False) and not getattr(o, "dump_valve_fault", False)
+                         and qw_rise < 2.0)
             why = ("water dump valve at full capacity" if sat else
                    "water outflow not increasing: dump valve stuck or DPT-101 drifting" if stuck else
+                   "the dump loop is NOT opening, so either DPT-101 is drifting or the local interface "
+                   "transmitter reads low; check the interface with try-cocks or the sight glass" if loop_calm else
                    "inlet water cut or inflow rising")
             cause["ADV-102"] = (f"Interface {band} rising {100 * o.rate_hi_m_per_min:.1f} cm/min; "
                                 f"water in oil {100 * o.water_in_oil:.1f}%, 2% limit {ttl_txt}. Likely cause: {why}.")

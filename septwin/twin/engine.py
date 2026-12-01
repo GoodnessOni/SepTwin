@@ -58,6 +58,7 @@ class TwinOutput:
     carryunder_ready: bool = False
     dump_valve_gap: float = 0.0   # FT-101W minus what LIC-102.OP asks for, fraction of capacity
     dump_valve_fault: bool = False
+    dump_valve_checked: bool = False   # LIC-102.OP available and the check warmed up
     gor_change: bool = False      # gas moved without the liquid: gas-oil ratio change
     carryunder_consistent: bool = False   # water line shows the same carry-under as the gas balance
 
@@ -283,6 +284,7 @@ class SepTwin:
             emulsion_delta_m=self.emul.delta if emul_ok else 0.0,
             carryunder_m3h=self.cu.carry_m3h, oiw_carryunder=self.cu.oiw, carryunder_ready=self.cu.ready,
             dump_valve_gap=self._dv["gap"], dump_valve_fault=self._dv["fault"],
+            dump_valve_checked=self._dv["age"] > 600.0,
             gor_change=bool(getattr(self, "gor_change", False)), carryunder_consistent=self.cu.consistent)
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
