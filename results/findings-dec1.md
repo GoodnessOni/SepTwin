@@ -206,3 +206,34 @@ Guarantees: quiet 0 advisories in 144 h (same); ADV-102 12/12 before the limit, 
 Worse: ML water-in-oil MAE 0.108 -> 0.118 pp; one ML test fails (ML 0.0080 vs physics 0.0073 x 1.1 on a surge run) because
 the ML layer was trained on the old plant, where oil in water did not leave the oil inventory. Next: retrain and re-check.
 ADV-109 chatters a little in the top-sensor emulsion case (11 raises in 6 runs).
+
+## Round 3 final check (6 seeds, 90 runs, retrained ML layer), results/evaluation_round3_dec1.md
+Quiet 0 in 144 h; ADV-102 12/12, median lead 23.2 min; ML water-in-oil MAE 0.105 pp (round 2: 0.108). This is the
+"before" for round 4.
+
+## Round 4 (started 4:51 PM WAT): GOR vs carry-under, ADV-109 chattering, false ADV-108 in stuck valve
+Code done so far (SIMULATED checks, seeds 0 and 1):
+1. New scenarios gor_step (+15% step), gor_ramp (+20% over 2 h), gor_step_down (-15%).
+   Before: gor_step and gor_ramp raised ADV-109 in 2/2 and 2/2 runs (false carry-under). gor_step_down raised
+   ADV-102, ADV-103, ADV-101 and ADV-107 (false carry-over chain: the twin read less gas as less oil coming in).
+   Fixes: (a) GOR change detector: FT-101G moves more than 5% against its 30 min average while the liquid total and the
+   oil line stay within 3%; it reopens the GOR correction state in the EKF and makes the carry-under ratio re-learn.
+   (b) Water-line consistency: real carry-under moves flow from the oil line to the water line; a GOR change moves only
+   the gas. ADV-109 needs the water-line excess to be at least half the gas-balance carry-under.
+   After: 0 advisories in gor_step, gor_ramp, gor_step_down (2 seeds each); emulsion_displacer still ADV-109 at 2.6 h and 2.5 h.
+2. Anti-chatter: minimum on-time (latch) added to the alarm state machine; ADV-109 off-delay 600 -> 1800 s, minimum
+   on-time 3600 s, deadband widened (set 5%, clear 3% -> 2%); ADV-109 suppressed by design while ADV-108 is active (same
+   root cause, ADV-108 now quotes the oil-in-water figure); ADV-103 off-delay 60 -> 900 s.
+3. Dump valve check: FT-101W against what the interface controller output LIC-102.OP asks for (now published, it is an
+   existing DCS signal). Gap over 10% of capacity for 5 min raises ADV-103 "not responding", which also blocks ADV-108.
+   stuck_dump_valve seeds 0 and 3 (the 2 false ADV-108 runs): ADV-108 gone; ADV-103 now at 0.85 h and 0.96 h instead of
+   1.50 h and 1.60 h (valve stuck at 0.5 h).
+Sources: chattering = activates and clears three or more times in one minute (ISA-18.2 criterion as cited by
+https://www.sciencedirect.com/science/article/abs/pii/S0098135413000902 and
+https://www.chemengonline.com/alarm-management-numbers/?printmode=1 ; deadband first, then on/off delays:
+https://www.octave.com/learn/resources/blogs/taming-wild-alarm-system-part-three ; "Suppressed by Design" and
+state-based alarming in ISA-18.2: https://www.isa.org/getmedia/55b4210e-6cb2-4de4-89f8-2b5b6b46d954/PAS-Understanding-ISA-18-2.pdf ;
+first-out / consequential alarm suppression: https://www.emerson.com/is/content/emerson/en/systems-and-software/deltav-distributed-control-system-dcs/white-papers/documents/advanced-alarming-modules.pdf ;
+EEMUA 191 logical suppression section 6.3.2: https://www.eemua.org/getattachment/9d3f8071-55c3-49bf-a74a-3bf6ad4a2e0f/Contents-EEMUA-Publication-191-Edition4-November-2024.pdf
+Plain note: ADV-109's pattern (raise, clear, raise again hours later) is "repeating", not chattering by the strict
+one-minute criterion, but it is still two raises for one event, so it is fixed the same way.
