@@ -286,3 +286,18 @@ https://instrumentationtools.com/manual-level-measurement/
 dp_drift_slow (+30 Pa/h, 24 h), seed 0: no checks interface RMS 0.278 m, ADV-101 1 and ADV-102 6 false raises;
 12 h checks + answering ADV-110: RMS 0.052 m, 0 false ADV-101/102/108; 8 h routine checks only: RMS 0.128 m, ADV-101 1;
 24 h routine only: RMS 0.188 m, ADV-101 2. Full table (3 seeds) goes to results/dp_checks_sensitivity.md.
+
+## Round 4 close (WAT 8:52 PM, 1 Dec 2026)
+Tests: 83 passed, 0 failed (results/pytest_round4.log). The two configuration A failures
+(test_published_tags_are_incomplete_and_hide_truth, test_sight_glass_only_every_four_hours)
+were a first-reading timing change for shift checks; first reading is again at t = 0 when
+the offset is 0 (29f579d).
+Sweep (SIMULATED, 6 seeds, 132 runs, results/evaluation_round4_dec1.md): ADV-102 12/12 before
+the 2% limit, median lead 23.0 min. ADV-108 false 0 in 96 non-emulsion runs (was 2). ADV-109
+false 0; displacer emulsion 6/6 at 2.55 h. GOR / well-switch: 0 ADV-109 and 0 ADV-102.
+Quiet: 1 advisory in 144 h, seed 3, ADV-110 (sight-glass check request), not a process fault.
+That breaks the "0 in 144 h" guarantee. ADV-110 also raised in some GOR and well-switch runs
+(13 in 30) and 19 times in 6 dp_drift_with_checks runs (repeats). Not fixed tonight.
+Sight-glass sensitivity (3 seeds, results/dp_checks_sensitivity.md), DPT-101 +30 Pa/h, 24 h:
+no checks RMS 0.262 m, 3 false ADV-101 and 16 false ADV-102; 12 h checks plus answering ADV-110
+RMS 0.061 m, 0 false ADV-101/102/108.
