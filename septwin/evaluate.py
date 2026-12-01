@@ -33,7 +33,9 @@ DEFAULT_SEEDS = (0, 1, 2, 3, 4, 5)
 # Declared evaluation set. quiet is listed separately so its duration can vary.
 HAZARD_NAMES = ("surge", "stuck_dump_valve")
 OTHER_NAMES = ("sluggish_dump_valve", "foaming", "slugging", "level_drift",
-               "dp_drift", "outage", "emulsion", "emulsion_displacer", "emulsion_thin")
+               "dp_drift", "outage", "emulsion", "emulsion_displacer", "emulsion_thin",
+               "gor_step", "gor_ramp", "gor_step_down")
+GOR_NAMES = ("gor_step", "gor_ramp", "gor_step_down")
 EMULSION_NAMES = ("emulsion", "emulsion_displacer", "emulsion_thin")
 ALL_EVAL_NAMES = ("quiet",) + HAZARD_NAMES + OTHER_NAMES
 
@@ -94,6 +96,24 @@ def grab_sample_detect_s(log: RunLog, period_s: float = GRAB_PERIOD_S,
     return float(t_s)
 
 
+def chatter_counts(events, window_s: float = 600.0) -> tuple[int, int]:
+    """(repeat raises, fast re-raises). Each scenario run holds one event, so every raise of
+    an advisory after its first in the run is a repeat; a fast re-raise comes back within
+    window_s of its own clear (the pattern ISA-18.2 calls chattering or fleeting)."""
+    rep = fast = 0
+    for aid in ALARM_IDS:
+        evs = [e for e in events if e.get("id") == aid and e.get("event") in ("raise", "clear")]
+        n_r = sum(1 for e in evs if e["event"] == "raise")
+        rep += max(0, n_r - 1)
+        last_clear = None
+        for e in evs:
+            if e["event"] == "clear":
+                last_clear = e["t"]
+            elif last_clear is not None and e["t"] - last_clear <= window_s:
+                fast += 1
+    return rep, fast
+
+
 def alarm_counts(events) -> dict:
     return {aid: len(raises(events, aid)) for aid in ALARM_IDS}
 
@@ -152,6 +172,8 @@ class RunResult:
     n_raise_total: int
     confidence_low_frac: float
     alarm_raises: dict = field(default_factory=dict)
+    n_repeat_raises: int = 0
+    n_fast_reraises: int = 0
     emul_true_max_m: float = 0.0
     emul_est_err_m: float = math.nan      # mean |estimate - truth| after 2.5 h, runs with a band
     adv108_t_h: float = math.nan          # first ADV-108 raise
@@ -191,6 +213,8 @@ class RunResult:
         }
         for aid in ALARM_IDS:
             row[f"n_raise_{aid}"] = self.alarm_raises.get(aid, 0)
+        row["n_repeat_raises"] = self.n_repeat_raises
+        row["n_fast_reraises"] = self.n_fast_reraises
         return row
 
 
@@ -241,6 +265,8 @@ def score(log: RunLog, scenario: sc.Scenario, config: str, seed: int) -> RunResu
         n_raise_total=sum(counts.values()),
         confidence_low_frac=float(np.mean(log.confidence_low)) if len(log.confidence_low) else math.nan,
         alarm_raises=counts,
+        n_repeat_raises=chatter_counts(log.events)[0],
+        n_fast_reraises=chatter_counts(log.events)[1],
     )
 
 
@@ -549,6 +575,19 @@ def write_markdown(summary: dict, rows: list[dict], path: Path) -> None:
     for name, d in s["per_scenario_config_B"].items():
         cells = " | ".join(str(d["alarm_raises_sum"][aid]) for aid in ALARM_IDS)
         lines.append(f"| {name} | {cells} | {d['n_raise_total_sum']} |")
+    bb = _rows_where(rows, config="B")
+    rep = sum(r.get("n_repeat_raises", 0) for r in bb)
+    fast = sum(r.get("n_fast_reraises", 0) for r in bb)
+    lines += ["", "### Chattering check (configuration B)", "",
+              f"Each run holds one event, so an advisory should raise at most once per run. Repeat raises "
+              f"(second or later raise of the same advisory in a run): {rep} in {len(bb)} runs. "
+              f"Fast re-raises (back within 10 min of its own clear): {fast}."]
+    gr = [r for r in bb if r["scenario"] in GOR_NAMES]
+    if gr:
+        lines += ["", f"Gas-oil ratio change runs (real GOR step up, ramp, step down; not separator faults): "
+                  f"{len(gr)} runs, advisories raised {sum(r['n_raise_total'] for r in gr)} "
+                  f"(ADV-109 {sum(r.get('n_raise_ADV-109', 0) for r in gr)}, "
+                  f"ADV-102 {sum(r.get('n_raise_ADV-102', 0) for r in gr)})."]
     if s["config_A"]:
         lines += [
             "",
