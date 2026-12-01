@@ -298,7 +298,9 @@ class AlarmEngine:
             t0 = getattr(self, "_110_t0", -1e18)
             if o.t - t0 >= 24 * 3600.0:
                 n24 = 0
-            capped = n24 >= 2
+            # a third request is allowed only if the gap is still at least 15 cm: the learned
+            # drift rate is not keeping up (needed), not a repeat of a small residual
+            capped = n24 >= 2 and abs(gap) < 0.15
             cooldown = capped or ((o.t - last_t) < 8 * 3600.0 and abs(gap) < last_g + 0.03)
             settling = bool(getattr(o, "gor_change", False))
             # quiet wander can sit over 10 cm; a real drift grows. Compare with the gap 2 h ago.
