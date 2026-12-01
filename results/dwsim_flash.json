@@ -1,0 +1,365 @@
+{
+ "generated_utc": "2026-12-01T21:12:18+00:00",
+ "dwsim_version": "9.0.5 (Linux .deb, .NET 8, automation API)",
+ "property_package": "Peng-Robinson (PR), DWSIM default binary interaction parameters",
+ "flash": {
+  "main": "DWSIM default flash with the immiscible water option",
+  "check": "Gibbs Minimization VLLE (IPOPT)"
+ },
+ "conditions": {
+  "separator_P_Pa": 1101300.0,
+  "separator_T_K": 313.15,
+  "stock_tank_P_Pa": 101325.0,
+  "stock_tank_T_K": 288.15
+ },
+ "fit_targets": {
+  "sto_density": 850.0,
+  "gor_total": 50.0,
+  "wc_sep": 0.4
+ },
+ "fit_params": {
+  "light_ends_a": 0.5220391857140584,
+  "aromatic_share_b": 0.5893469390122416,
+  "water_w": 7.370540109569869,
+  "residuals": [
+   -7.219114195322618e-12,
+   -3.4660274650377688e-12,
+   9.475753515175711e-12
+  ]
+ },
+ "feed_composition_molfrac": {
+  "Water": 0.8288416515418362,
+  "Methane": 0.036397122184152766,
+  "Ethane": 0.007044604293706985,
+  "Propane": 0.00528345322028024,
+  "N-butane": 0.004109352504662409,
+  "N-pentane": 0.0029352517890445778,
+  "N-hexane": 0.0029352517890445778,
+  "N-decane": 0.018471718827654124,
+  "N-hexadecane": 0.018471718827654124,
+  "N-eicosane": 0.009235859413827062,
+  "Toluene": 0.02319590546284789,
+  "1-methylnaphthalene": 0.04307811014528894
+ },
+ "feed_molar_flow_mol_s": 738.5840840555318,
+ "immiscible": {
+  "metrics": {
+   "sep_oil_density": 828.1693789182121,
+   "sep_water_density": 992.5613715823428,
+   "sep_gas_density": 8.410515943800057,
+   "sep_gas_Z": 0.9715239261693526,
+   "sep_gas_mw": 19.316700047140458,
+   "sto_density": 849.9999999999281,
+   "gor_sep_per_sep_oil": 39.69851348860157,
+   "gor_sep_per_sto": 41.2263398137213,
+   "gor_total": 49.99999999998266,
+   "shrinkage_sto_per_sep_oil": 0.9629405294764677,
+   "wc_sep": 0.4000000000001893,
+   "water_in_sep_oil_molfrac": 0.0,
+   "hc_in_sep_water_molfrac": 0.0004139867369492567,
+   "oil_viscosity_Pa_s": 0.0014926790174265734,
+   "oil_vol_m3h": 59.99999999998109,
+   "water_vol_m3h": 40.00000000001895,
+   "gas_sm3h": 2381.9108093153436
+  },
+  "streams": {
+   "feed": {
+    "T_K": 313.15,
+    "P_Pa": 1101300.0,
+    "molar_flow_mol_s": 738.5840840555318,
+    "mass_flow_kg_s": 25.36845229834704,
+    "vol_flow_m3_s": 0.0920466576353545,
+    "density": 275.6042745065758,
+    "mw": 34.34741263181576,
+    "x": {
+     "Water": 0.8288416515418362,
+     "Methane": 0.036397122184152766,
+     "Ethane": 0.007044604293706985,
+     "Propane": 0.00528345322028024,
+     "N-butane": 0.004109352504662409,
+     "N-pentane": 0.0029352517890445778,
+     "N-hexane": 0.0029352517890445778,
+     "N-decane": 0.018471718827654124,
+     "N-hexadecane": 0.018471718827654124,
+     "N-eicosane": 0.009235859413827062,
+     "Toluene": 0.02319590546284789,
+     "1-methylnaphthalene": 0.04307811014528894
+    },
+    "vapor": {
+     "mole_frac": 0.03789444734087987,
+     "density": 8.410515943800059,
+     "Z": 0.9715239261693526,
+     "viscosity_Pa_s": 1.160324492109434e-05
+    },
+    "liquid1": {
+     "mole_frac": 0.1335183960185402,
+     "density": 828.169378918212,
+     "Z": 0.0812897078846361,
+     "viscosity_Pa_s": 0.0014926790174265734
+    },
+    "liquid2": {
+     "mole_frac": 0.8285871566405799,
+     "density": 992.5613715823432,
+     "Z": 0.00907762079826625,
+     "viscosity_Pa_s": 0.0006537684307720337
+    }
+   },
+   "gas": {
+    "T_K": 313.15,
+    "P_Pa": 1101300.0,
+    "molar_flow_mol_s": 27.98823568005433,
+    "mass_flow_kg_s": 0.5406403534802837,
+    "vol_flow_m3_s": 0.06428147299082468,
+    "density": 8.410515943800057,
+    "mw": 19.316700047140458,
+    "x": {
+     "Water": 0.006715888978850932,
+     "Methane": 0.8409123793070841,
+     "Ethane": 0.09924577704140235,
+     "Propane": 0.036374134624575276,
+     "N-butane": 0.010934447792150822,
+     "N-pentane": 0.002769440943493171,
+     "N-hexane": 0.000982890606890874,
+     "N-decane": 0.00011235093058520878,
+     "N-hexadecane": 5.629394344935811e-07,
+     "N-eicosane": 9.518829525207334e-09,
+     "Toluene": 0.0019278379415906277,
+     "1-methylnaphthalene": 2.427937511267104e-05
+    },
+    "vapor": {
+     "mole_frac": 1.0,
+     "density": 8.410515943800057,
+     "Z": 0.9715239261693526,
+     "viscosity_Pa_s": 1.160324492109434e-05
+    }
+   },
+   "oil": {
+    "T_K": 313.15,
+    "P_Pa": 1101300.0,
+    "molar_flow_mol_s": 98.61456222791726,
+    "mass_flow_kg_s": 13.802822981965852,
+    "vol_flow_m3_s": 0.016666666666661414,
+    "density": 828.1693789182121,
+    "mw": 139.96739092209188,
+    "x": {
+     "Water": 0.0,
+     "Methane": 0.03393526320251824,
+     "Ethane": 0.024593757601863053,
+     "Propane": 0.02924745591189312,
+     "N-butane": 0.027674106967001167,
+     "N-pentane": 0.021197907245499602,
+     "N-hexane": 0.021704960905161823,
+     "N-decane": 0.13831427790591208,
+     "N-hexadecane": 0.1383460052571419,
+     "N-eicosane": 0.06917307981290217,
+     "Toluene": 0.1731813768527049,
+     "1-methylnaphthalene": 0.32263180833740196
+    },
+    "liquid1": {
+     "mole_frac": 1.0,
+     "density": 828.1693789182121,
+     "Z": 0.0812897078846361,
+     "viscosity_Pa_s": 0.0014926790174265734
+    }
+   },
+   "wat": {
+    "T_K": 313.15,
+    "P_Pa": 1101300.0,
+    "molar_flow_mol_s": 611.9812861475599,
+    "mass_flow_kg_s": 11.028459684253477,
+    "vol_flow_m3_s": 0.011111111111116375,
+    "density": 992.5613715823428,
+    "mw": 18.020910008013406,
+    "x": {
+     "Water": 0.9995860132630507,
+     "Methane": 0.00017260317090862264,
+     "Ethane": 2.5512266908380918e-05,
+     "Propane": 0.00021352656146592032,
+     "N-butane": 2.3362830694305027e-06,
+     "N-pentane": 8.444509894537739e-09,
+     "N-hexane": 1.0083211293092859e-11,
+     "N-decane": 3.1728596545707565e-28,
+     "N-hexadecane": 2.0772645484467446e-67,
+     "N-eicosane": 3.7528488880335626e-103,
+     "Toluene": 3.977394956898737e-15,
+     "1-methylnaphthalene": 1.4905702210618406e-33
+    },
+    "liquid1": {
+     "mole_frac": 1.0,
+     "density": 992.5613715823428,
+     "Z": 0.009077620798266251,
+     "viscosity_Pa_s": 0.0006537684307720339
+    }
+   },
+   "stog": {
+    "T_K": 288.15,
+    "P_Pa": 101325.0,
+    "molar_flow_mol_s": 5.956368432883856,
+    "mass_flow_kg_s": 0.16113838561172025,
+    "vol_flow_m3_s": 0.13985639635738978,
+    "density": 1.1521702961654066,
+    "mw": 27.05312598228631,
+    "x": {
+     "Water": 0.0,
+     "Methane": 0.5262409392921572,
+     "Ethane": 0.2594897557474714,
+     "Propane": 0.1480752959499735,
+     "N-butane": 0.04706731949274591,
+     "N-pentane": 0.010519892030865605,
+     "N-hexane": 0.003160129740987946,
+     "N-decane": 0.00016941679889176527,
+     "N-hexadecane": 2.9455928800094955e-07,
+     "N-eicosane": 2.452839176592245e-09,
+     "Toluene": 0.005247278127879409,
+     "1-methylnaphthalene": 2.9675806900325155e-05
+    },
+    "vapor": {
+     "mole_frac": 1.0,
+     "density": 1.1521702961654066,
+     "Z": 0.9930903200280795,
+     "viscosity_Pa_s": 9.985860406243979e-06
+    }
+   },
+   "stoo": {
+    "T_K": 288.15,
+    "P_Pa": 101325.0,
+    "molar_flow_mol_s": 92.6581937950334,
+    "mass_flow_kg_s": 13.641657500911172,
+    "vol_flow_m3_s": 0.016049008824602737,
+    "density": 849.9999999999281,
+    "mw": 147.22559270999284,
+    "x": {
+     "Water": 0.0,
+     "Methane": 0.002289536772004818,
+     "Ethane": 0.0094944913167739,
+     "Propane": 0.02160912570200699,
+     "N-butane": 0.02642749875587264,
+     "N-pentane": 0.021884296951560273,
+     "N-hexane": 0.02289703461510346,
+     "N-decane": 0.14719431869093447,
+     "N-hexadecane": 0.14723895678342513,
+     "N-eicosane": 0.0736195698470628,
+     "Toluene": 0.18397628904793425,
+     "1-methylnaphthalene": 0.34336888151732126
+    },
+    "liquid1": {
+     "mole_frac": 1.0,
+     "density": 849.9999999999281,
+     "Z": 0.008353140944573163,
+     "viscosity_Pa_s": 0.0025183372849085983
+    }
+   },
+   "stow": {
+    "molar_flow_mol_s": 0.0
+   }
+  }
+ },
+ "gibbs": {
+  "metrics": {
+   "GibbsMinimization3P": {
+    "converged_three_phase": false,
+    "vapor_molfrac": 0.17324939395618744,
+    "oil_liquid_molfrac": 0.0,
+    "aqueous_molfrac": 0.8267506060438126,
+    "water_in_oil_molfrac": 0.0,
+    "hc_in_water_molfrac": 5.400335226779518e-07,
+    "water_in_gas_molfrac": 0.012146938407866842
+   },
+   "NestedLoopsImmiscible": {
+    "converged_three_phase": true,
+    "vapor_molfrac": 0.03789444734087987,
+    "oil_liquid_molfrac": 0.1335183960185402,
+    "aqueous_molfrac": 0.8285871566405799,
+    "water_in_oil_molfrac": 0.0,
+    "hc_in_water_molfrac": 0.00041398673694958976,
+    "water_in_gas_molfrac": 0.006715888978850932
+   }
+  }
+ },
+ "liquid_density_method": {
+  "main": "COSTALD/COSTALD",
+  "variants_same_feed": {
+   "Rackett_and_ExpData/Rackett_and_ExpData": {
+    "sep_oil_density": 855.3576863646917,
+    "sep_water_density": 991.6183715524238,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 824.1053583733974,
+    "gor_sep_per_sep_oil": 41.00179204172339,
+    "gor_sep_per_sto": 39.97040887836838,
+    "gor_total": 48.47678578665772,
+    "shrinkage_sto_per_sep_oil": 1.0258036680708857,
+    "wc_sep": 0.40800649779416415,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 58.09284645147981,
+    "water_vol_m3h": 40.038038828542994,
+    "gas_sm3h": 2381.9108093153436
+   },
+   "COSTALD/COSTALD": {
+    "sep_oil_density": 828.1693789182121,
+    "sep_water_density": 992.5613715823428,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 849.9999999999281,
+    "gor_sep_per_sep_oil": 39.69851348860157,
+    "gor_sep_per_sto": 41.2263398137213,
+    "gor_total": 49.99999999998266,
+    "shrinkage_sto_per_sep_oil": 0.9629405294764677,
+    "wc_sep": 0.4000000000001893,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 59.99999999998109,
+    "water_vol_m3h": 40.00000000001895,
+    "gas_sm3h": 2381.9108093153436
+   },
+   "Rackett_and_ExpData/EOS": {
+    "sep_oil_density": 855.3576863646917,
+    "sep_water_density": 991.6183715524238,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 824.1053583733974,
+    "gor_sep_per_sep_oil": 41.00179204172339,
+    "gor_sep_per_sto": 39.97040887836838,
+    "gor_total": 48.47678578665772,
+    "shrinkage_sto_per_sep_oil": 1.0258036680708857,
+    "wc_sep": 0.40800649779416415,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 58.09284645147981,
+    "water_vol_m3h": 40.038038828542994,
+    "gas_sm3h": 2381.9108093153436
+   },
+   "EOS/EOS": {
+    "sep_oil_density": 728.3405793597362,
+    "sep_water_density": 839.7458843937131,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 745.4550656865707,
+    "gor_sep_per_sep_oil": 34.91319414849296,
+    "gor_sep_per_sto": 36.15574571042011,
+    "gor_total": 43.85029798155149,
+    "shrinkage_sto_per_sep_oil": 0.9656333581976418,
+    "wc_sep": 0.40933272962711564,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 68.2238009843668,
+    "water_vol_m3h": 47.27913003345915,
+    "gas_sm3h": 2381.9108093153436
+   }
+  }
+ },
+ "brine_density_kg_m3_TEOS10_at_separator": {
+  "SA_0_g_per_kg": 992.6547945618222,
+  "SA_35_g_per_kg": 1018.2713427785757,
+  "SA_50_g_per_kg": 1029.33274621444
+ }
+}

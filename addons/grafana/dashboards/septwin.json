@@ -1,0 +1,1169 @@
+{
+ "uid": "septwin-v101",
+ "title": "SepTwin V-101 (simulated)",
+ "tags": [
+  "septwin",
+  "simulated"
+ ],
+ "timezone": "utc",
+ "editable": false,
+ "graphTooltip": 1,
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "5s",
+ "time": {
+  "from": "2026-12-03T00:00:00.000Z",
+  "to": "2026-12-03T03:00:00.000Z"
+ },
+ "timepicker": {
+  "refresh_intervals": [
+   "5s",
+   "10s",
+   "30s",
+   "1m"
+  ]
+ },
+ "annotations": {
+  "list": [
+   {
+    "builtIn": 1,
+    "datasource": {
+     "type": "grafana",
+     "uid": "-- Grafana --"
+    },
+    "enable": true,
+    "hide": true,
+    "iconColor": "rgba(0, 211, 255, 1)",
+    "name": "Annotations & Alerts",
+    "type": "dashboard"
+   },
+   {
+    "name": "Advisory raised",
+    "datasource": {
+     "type": "influxdb",
+     "uid": "septwin-influx"
+    },
+    "enable": true,
+    "iconColor": "red",
+    "query": "SELECT \"text\" FROM \"event\" WHERE \"kind\" = 'raised' AND $timeFilter",
+    "textColumn": "text",
+    "tagsColumn": "id"
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "type": "text",
+   "title": "",
+   "datasource": null,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 2
+   },
+   "targets": [],
+   "options": {
+    "mode": "markdown",
+    "content": "**SepTwin V-101, simulated flow station.** Read-only advisory twin: it never writes to the plant, the PLC or the safety system. **All values are simulated.** The time axis is plant time (00:00 = start of the run). Data path: plant OPC UA server, SepTwin, InfluxDB, Grafana."
+   }
+  },
+  {
+   "id": 2,
+   "type": "stat",
+   "title": "Estimated interface",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 2,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT last(\"h_i\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Estimated interface"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "lengthm",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.85
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 3,
+   "type": "stat",
+   "title": "Predicted water in oil",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 4,
+    "y": 2,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT last(\"wio_pct\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Predicted water in oil"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "decimals": 2,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       },
+       {
+        "color": "red",
+        "value": 2
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 4,
+   "type": "stat",
+   "title": "Time to 2% limit",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 2,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT last(\"ttl_min\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Time to 2% limit"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "m",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "red",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 15
+       },
+       {
+        "color": "green",
+        "value": 35
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 5,
+   "type": "stat",
+   "title": "Estimated inflow",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 2,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT last(\"q_in_m3h\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Estimated inflow"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 125
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 6,
+   "type": "stat",
+   "title": "Water dump FT-101W",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 2,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT last(\"FT-101W\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Water dump FT-101W"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 76
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": []
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 7,
+   "type": "stat",
+   "title": "Twin confidence low",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 20,
+    "y": 2,
+    "w": 4,
+    "h": 4
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT last(\"confidence_low\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Twin confidence low"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "decimals": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 1
+       }
+      ]
+     },
+     "color": {
+      "mode": "thresholds"
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "No"
+        },
+        "1": {
+         "text": "Yes"
+        }
+       }
+      }
+     ]
+    },
+    "overrides": []
+   },
+   "options": {
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    },
+    "colorMode": "background",
+    "graphMode": "area",
+    "textMode": "value"
+   }
+  },
+  {
+   "id": 8,
+   "type": "timeseries",
+   "title": "Levels: measured total level, estimated interface with uncertainty band",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 6,
+    "w": 16,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"LT-101\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "LT-101 total level (measured)"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"h_i\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Interface estimate (twin)"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"h_i_hi\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Band high"
+    },
+    {
+     "refId": "D",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"h_i_lo\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Band low"
+    },
+    {
+     "refId": "E",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"h_i_limit\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Interface at 2% water in oil"
+    },
+    {
+     "refId": "F",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"h_i\") FROM \"truth\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Simulated true interface (not visible on a real plant)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "lengthm",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     },
+     "min": 0,
+     "max": 2.4
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "LT-101 total level (measured)"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#73BF69"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Interface estimate (twin)"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#5794F2"
+        }
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 3
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Band high"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#5794F2"
+        }
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.fillBelowTo",
+        "value": "Band low"
+       },
+       {
+        "id": "custom.fillOpacity",
+        "value": 25
+       },
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "legend": true,
+         "tooltip": false,
+         "viz": false
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Band low"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#5794F2"
+        }
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 0
+       },
+       {
+        "id": "custom.hideFrom",
+        "value": {
+         "legend": true,
+         "tooltip": false,
+         "viz": false
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Interface at 2% water in oil"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#F2495C"
+        }
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          10,
+          10
+         ]
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Simulated true interface (not visible on a real plant)"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#FF9830"
+        }
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "legend": {
+     "displayMode": "list",
+     "placement": "bottom"
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   }
+  },
+  {
+   "id": 9,
+   "type": "table",
+   "title": "Advisory log (ISA-18.2 style, simulated)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 6,
+    "w": 8,
+    "h": 10
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT \"id\", \"text\" FROM \"event\" WHERE $timeFilter ORDER BY time DESC LIMIT 50",
+     "resultFormat": "table"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "custom": {
+      "cellOptions": {
+       "type": "auto"
+      },
+      "inspect": true
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Time"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 150
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "id"
+      },
+      "properties": [
+       {
+        "id": "custom.width",
+        "value": 80
+       }
+      ]
+     }
+    ]
+   },
+   "options": {
+    "showHeader": true
+   }
+  },
+  {
+   "id": 10,
+   "type": "state-timeline",
+   "title": "Advisories active (1 = annunciated)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 16,
+    "w": 24,
+    "h": 7
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT last(\"active\") FROM \"advisory\" WHERE $timeFilter GROUP BY time($__interval), \"id\" fill(previous)",
+     "resultFormat": "time_series",
+     "alias": "$tag_id"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "thresholds"
+     },
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 1
+       }
+      ]
+     },
+     "mappings": [
+      {
+       "type": "value",
+       "options": {
+        "0": {
+         "text": "normal",
+         "color": "transparent"
+        },
+        "1": {
+         "text": "ACTIVE",
+         "color": "red"
+        }
+       }
+      }
+     ],
+     "custom": {
+      "fillOpacity": 80,
+      "lineWidth": 0
+     }
+    },
+    "overrides": []
+   },
+   "options": {
+    "showValue": "never",
+    "rowHeight": 0.8,
+    "mergeValues": true,
+    "legend": {
+     "showLegend": false
+    }
+   }
+  },
+  {
+   "id": 11,
+   "type": "timeseries",
+   "title": "Predicted water in oil (carry-over), against the assumed 2% test limit",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 23,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"wio_pct\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Water in oil, twin (selected soft sensor)"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"wio_pct\") FROM \"truth\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Simulated true water in oil"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percent",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true,
+      "thresholdsStyle": {
+       "mode": "line"
+      }
+     },
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 2
+       }
+      ]
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "Simulated true water in oil"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "#FF9830"
+        }
+       },
+       {
+        "id": "custom.lineWidth",
+        "value": 2
+       },
+       {
+        "id": "custom.lineStyle",
+        "value": {
+         "fill": "dash",
+         "dash": [
+          6,
+          4
+         ]
+        }
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 12,
+   "type": "timeseries",
+   "title": "Outlet flows (FT-101O oil, FT-101W water dump) and estimated inflow, m3/h",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 23,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"FT-101O\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "FT-101O oil"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"FT-101W\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "FT-101W water dump"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"q_in_m3h\") FROM \"twin\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "Estimated inflow (twin)"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true,
+      "thresholdsStyle": {
+       "mode": "line"
+      }
+     },
+     "min": 0,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "transparent",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 80
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 13,
+   "type": "timeseries",
+   "title": "Pressure PT-101 (kPa a) and gas FT-101G (Sm3/h)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 31,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"PT-101\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "PT-101"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"FT-101G\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "FT-101G"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "none",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     }
+    },
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "FT-101G"
+      },
+      "properties": [
+       {
+        "id": "custom.axisPlacement",
+        "value": "right"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 14,
+   "type": "timeseries",
+   "title": "Controller outputs (fraction open)",
+   "datasource": {
+    "type": "influxdb",
+    "uid": "septwin-influx"
+   },
+   "gridPos": {
+    "x": 12,
+    "y": 31,
+    "w": 12,
+    "h": 8
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"LIC-101.OP\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "LIC-101.OP oil valve"
+    },
+    {
+     "refId": "B",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"LIC-102.OP\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "LIC-102.OP water dump"
+    },
+    {
+     "refId": "C",
+     "datasource": {
+      "type": "influxdb",
+      "uid": "septwin-influx"
+     },
+     "rawQuery": true,
+     "query": "SELECT mean(\"PIC-101.OP\") FROM \"tags\" WHERE $timeFilter GROUP BY time($__interval) fill(none)",
+     "resultFormat": "time_series",
+     "alias": "PIC-101.OP gas valve"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "custom": {
+      "lineWidth": 2,
+      "fillOpacity": 0,
+      "showPoints": "never",
+      "spanNulls": true
+     },
+     "min": 0,
+     "max": 1
+    },
+    "overrides": []
+   }
+  }
+ ]
+}

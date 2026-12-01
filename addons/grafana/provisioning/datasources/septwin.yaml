@@ -1,0 +1,15 @@
+# SepTwin time-series store (InfluxDB 1.x, InfluxQL). URL comes from the environment:
+# docker-compose sets http://influxdb:8086, the laptop scripts set http://127.0.0.1:8086.
+apiVersion: 1
+datasources:
+  - name: SepTwin InfluxDB
+    uid: septwin-influx
+    type: influxdb
+    access: proxy
+    url: ${SEPTWIN_INFLUX_URL}
+    isDefault: true
+    editable: false
+    jsonData:
+      dbName: septwin
+      httpMode: GET
+      timeInterval: 10s

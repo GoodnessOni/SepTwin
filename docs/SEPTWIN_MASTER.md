@@ -129,8 +129,8 @@ Industry: upstream oil and gas, onshore production. Process: three-phase gravity
 | --- | --- | --- | --- | --- |
 | T1 | Interface estimation error, configuration B | RMS at most 0.08 m, maximum at most 0.15 m across test scenarios | One scenario: RMS 0.051 m, max 0.142 m | Met on quiet and hidden-hazard runs: mean RMS 0.039 m, worst max 0.102 m (round 4). **Not met** on foaming, level drift and DP drift (mean RMS 0.272 m, worst max 0.591 m across those three) |
 | T2 | Early-warning lead time before water in oil passes 2% (assumed limit) | At least 15 min | One scenario: 20 min | ADV-102 raised before the limit in 12 of 12 hidden-hazard runs, median 23.0 min (round 4) |
-| T3 | False-alarm rate in normal operation | At most 1 per simulated 24 h | Not yet tested | Round 4 sweep: 1 advisory in 144 h (0.167 per 24 h), an ADV-110 sight-glass request, not a process alarm. Meets the target; breaks our earlier "zero" claim. Tuning after the sweep is being re-checked (section 6.9) |
-| T4 | What-if peak interface within 0.10 m of a second, more detailed model (DWSIM) | within 0.10 m | Not yet tested | **Not done.** No DWSIM model exists (section 10) |
+| T3 | False-alarm rate in normal operation | At most 1 per simulated 24 h | Not yet tested | Round 4 sweep: 1 advisory in 144 h (0.167 per 24 h), an ADV-110 sight-glass request, not a process alarm. Meets the target; breaks our earlier "zero" claim. After the final ADV-110 fix (`154c9ce`, 6 seeds, 144 quiet hours) the quiet runs raise 0 advisories (section 6.9) |
+| T4 | What-if peak interface within 0.10 m of a second, more detailed model (DWSIM) | within 0.10 m | Not yet tested | **Met (simulated, static cross-check):** 0.014 m against DWSIM 9.0.5 thermodynamics driving SepTwin's own vessel dynamics (`results/dwsim_crosscheck.md`). DWSIM's own dynamic mode deliberately left out |
 | T5 | Configuration A: advisory within 10 min of surge and dump valve saturation | within 10 min | Not yet tested | Surge: ADV-103 and ADV-105 on 6 of 6 runs; stuck valve: ADV-103 on 6 of 6 in the round 4 sweep. Test in `tests/test_step4_alarms.py::test_config_a_raises_visible_symptoms_within_10_min` |
 
 ### 4.3 The digital twin (proposal section 2)
@@ -435,7 +435,7 @@ Sensitivity (`results/dp_checks_sensitivity.md`, `scripts/dp_checks_sensitivity.
 - A real gas-oil ratio change and real carry-under look the same to the three outlet meters; resolved here by the water-line consistency check and by timescale (ratio changes over days to weeks, an emulsion over hours), not by new instruments. Minimal extra measurement that removes it: an oil-in-water analyser on the water outlet (fluorescence type) or a water-cut meter on the inlet.
 - No field validation of anything.
 
-### 6.9 ADV-110 tuning after the round 4 sweep (commits `fe9e5cf`, `e5ef418`, `b73860a`, `c474366`, `f01df5b`; **final verification still running at the time of writing**)
+### 6.9 ADV-110 tuning after the round 4 sweep (commits `fe9e5cf`, `e5ef418`, `b73860a`, `c474366`, `f01df5b`; final result recorded in `154c9ce`, 84 tests pass)
 
 **Why.** The round 4 close (`86f35b9`, 20:52) found a problem: ADV-110 raised in 1 of 6 quiet runs (seed 3), which broke the "0 advisories in 144 h" guarantee; it raised 13 times in the 30 gas-oil ratio and well-switch runs; and 19 times in 6 `dp_drift_with_checks` runs (repeats). It was not fixed in that commit.
 
@@ -447,15 +447,20 @@ Sensitivity (`results/dp_checks_sensitivity.md`, `scripts/dp_checks_sensitivity.
 4. not while a gas-oil ratio change is being absorbed (60 min hold);
 5. the gap is growing: at least 3 cm larger than it was about 2 h earlier (7000 to 7400 s ago), or at least 20 cm in total (quiet wander does not count as a drift).
 
-**Post-tuning checks (scratch logs `scratch/adv110d.log`, `scratch/adv110_final.log`, `scratch/adv110_pytest.log`; not part of the committed results; read at 21:59 WAT, 1 Dec):**
+**Final result (`results/findings-dec1.md`, section "ADV-110 fix (WAT 9:43 PM, 1 Dec 2026), 84 tests pass", commit `154c9ce`; 6 seeds, same sets as the round 4 sweep `86f35b9`):**
 
-- Quiet 144 h (6 seeds): 0 advisories of any kind, interface RMS 0.074 m (`adv110_final.log`; this log was still being written, only the quiet block existed at 21:59 WAT).
-- Seed 3 quiet (the run that raised ADV-110 in the round 4 sweep): now 0 raises.
-- Gas-oil ratio runs (3 seeds): `gor_step_down` 0 ADV-110, `gor_ramp` 0, `well_switch_silent` 1 request.
-- `dp_drift_with_checks` (3 seeds, 24 h scenario assumed from the 24 h `dp_drift_slow` base; duration not re-checked): ADV-110 requests at plant times [3.66, 12.25], [4.87, 9.22], [5.20, 8.94, 15.34] h (2 to 3 per run); interface RMS 0.087, 0.073, 0.115 m, mean 0.092 m; one run (seed 1) also raised a false ADV-108.
-- Test suite after the tuning (`adv110_pytest.log`): 84 test results, exit code 0. (The Round 4 close log shows 83; the extra test was added in `f01df5b`.)
+| Set | Before the fix (round 4 sweep) | After the fix |
+| --- | --- | --- |
+| Quiet, 144 h | 1 ADV-110 (seed 3) | **0** |
+| Gas-oil ratio and well-switch runs, 30 runs | 13 ADV-110, 0 ADV-102 | **3 ADV-110** (`gor_step_down` seed 4, `well_switch_silent` seeds 2 and 5, all after the 1 h settling window), **0 ADV-102** |
+| `dp_drift_with_checks`, 6 runs | 19 ADV-110 | **12 ADV-110** (1 to 3 per run) |
+| Interface RMS, 12 h checks plus ADV-110 | 0.061 m (stated as 3 seeds in the findings) | **0.080 m over 6 seeds** |
 
-**The mean 0.092 m is worse than the 0.061 m in the round 4 sweep (before the tuning), so the "0.061 m" headline may no longer hold, and the one false ADV-108 is new.** The full 6-seed re-run of quiet, gas-oil ratio, DP drift and the ADV-102 guarantee (`scratch/adv110_final.py`) had not finished. Results go into section 8.7 and the change log when it finishes. **Treat all ADV-110 numbers as UNCERTAIN until then.**
+Also in the same result: ADV-102 still 12 of 12 hidden hazards, median lead 23.0 min; false ADV-109 0 in these runs; **one false ADV-108 remains in `dp_drift_with_checks` seed 1 (not fixed)**. The 3 leftover ADV-110 in the gas-oil ratio and silent well-switch runs fall after the 1 h settling window; the findings note that a longer hold would hide a real drift that starts at the same time. Rules in force: 30 min on-delay; the gap must have grown 3 cm in 2 h (or be 20 cm); held during a detected gas-oil ratio change; no second request within 8 h unless the gap has grown another 3 cm.
+
+**Earlier interim checks** (3 seeds, scratch logs, superseded by the table above): quiet seed 3 raised 0; `dp_drift_with_checks` seeds 0 to 2 interface RMS 0.087, 0.073, 0.115 m (mean 0.092 m) and one false ADV-108 in seed 1. The 84th test passes (the Round 4 close log shows 83).
+
+**What is still open:** the full 132-run campaign was not re-run after the fix, so `results/evaluation*.md` still hold the pre-fix ADV-110 counts (C2); the 0.061 m (round 4 table lists 6 runs, the findings text says 3 seeds) against 0.080 m (6 seeds) difference is not reconciled (C3); one false ADV-108 remains.
 
 ### 6.10 Standards basis for the alarm changes (sources cited in `results/findings-dec1.md`; the pages were read by the research worker, not re-read for this file)
 
@@ -550,7 +555,7 @@ The emulsion layer growth law (rate proportional to layer volume) is from Khatri
 | ADV-102 raised before 2% limit (hidden hazards, surge and stuck valve) | at least 15 min lead (T2) | 12 of 12, median 20.6 min (surge 18.8, stuck 21.8) | 12 of 12, 23.3 min | 12 of 12, 23.2 min | 12 of 12, **23.0 min** (surge 24.3, stuck 22.3) |
 | Instruments only (dump valve at 95% of capacity) | n/a | 50%, 24.8 min | not recorded | not recorded | 50%, 24.7 min |
 | 2-hourly grab sample | n/a | 0%, median -14.5 min | n/a | n/a | 0%, -14.5 min |
-| Quiet running, 6 x 24 h | at most 1 per 24 h (T3) | 0 | 0 | 0 | **1** (ADV-110, seed 3) = 0.167 per 24 h |
+| Quiet running, 6 x 24 h | at most 1 per 24 h (T3) | 0 | 0 | 0 | **1** (ADV-110, seed 3) = 0.167 per 24 h in the sweep; **0 after the final ADV-110 fix (`154c9ce`)** |
 | Interface RMS, quiet and hidden-hazard runs | at most 0.08 m, max at most 0.15 m (T1) | 0.048 m, worst max 0.138 m | 0.038 m, 0.102 m | 0.039 m (inferred), 0.102 m | **0.039 m, worst max 0.102 m** |
 | Foaming scenario RMS | n/a | 0.519 m | 0.106 m | 0.111 m | 0.105 m |
 | Level drift RMS | n/a | 0.460 m | 0.461 m (flagged low confidence) | same | 0.461 m |
@@ -580,9 +585,9 @@ Honest notes: the "0.039 m" in round 3 is not directly quoted in my sources, onl
 | gor_step, gor_ramp, gor_step_down | 0.053, 0.058, 0.080 | ADV-110 0, 3, 3 | no false ADV-102 or ADV-109 |
 | well_switch, well_switch_silent | 0.062, 0.089 | ADV-110 2, 5 | no false ADV-102 or ADV-109 |
 | dp_drift_slow (30 Pa/h, 24 h, no checks) | 0.268 | ADV-101 6, ADV-102 22 (false), ADV-110 6 | not solved without an operator check |
-| dp_drift_with_checks | **0.061** (before the ADV-110 tuning; later check suggests about 0.09) | ADV-110 19 | operator answers each request |
+| dp_drift_with_checks | 0.061 in the sweep; **0.080 over 6 seeds after the ADV-110 fix (`154c9ce`)** | ADV-110 19 in the sweep; **12 after the fix** | operator answers each request; one false ADV-108 remains (seed 1) |
 
-Totals: ADV-101 29, ADV-102 49, ADV-103 18, ADV-104 0, ADV-105 12, ADV-106 12, ADV-107 12, ADV-108 6, ADV-109 10, ADV-110 60. False ADV-108 0 in 96 non-emulsion runs; false ADV-109 0 in 96 non-emulsion runs. ADV-104 (blow-by) is never exercised by any scenario: **it is untested in evaluation** (only in unit tests, if any: UNCERTAIN). Repeat raises (same advisory twice in one run): 32 in 114 runs; fast re-raises (within 10 min of its own clear): 13. Gas-oil ratio and well-switch runs: 30 runs, 13 ADV-110 raises, 0 ADV-109, 0 ADV-102. In emulsion runs the top-sensor case still raised ADV-109 in 4 of 6 runs although ADV-108 should suppress it (`evaluation_round4_dec1.md`, raise table, `emulsion` row; cause not investigated here).
+Totals: ADV-101 29, ADV-102 49, ADV-103 18, ADV-104 0, ADV-105 12, ADV-106 12, ADV-107 12, ADV-108 6, ADV-109 10, ADV-110 60. False ADV-108 0 in 96 non-emulsion runs; false ADV-109 0 in 96 non-emulsion runs. ADV-104 (blow-by) is never exercised by any scenario: **it is untested in evaluation** (only in unit tests, if any: UNCERTAIN). Repeat raises (same advisory twice in one run): 32 in 114 runs; fast re-raises (within 10 min of its own clear): 13. Gas-oil ratio and well-switch runs: 30 runs, 13 ADV-110 raises in the sweep (3 after the final fix), 0 ADV-109, 0 ADV-102. In emulsion runs the top-sensor case still raised ADV-109 in 4 of 6 runs although ADV-108 should suppress it (`evaluation_round4_dec1.md`, raise table, `emulsion` row; cause not investigated here).
 
 ### 8.4 Configuration A (existing instruments only), round 4: 6 runs each
 
@@ -611,9 +616,9 @@ Reading: the twin cannot fix a drifting DP cell alone; with an operator who answ
 
 Main campaign: twin knows the gas-oil ratio exactly. With a 5% wrong assumption (47.5 vs 50; 3 seeds, round 1): quiet 0.040 m, surge 0.027, stuck valve 0.021, foaming 0.098, level drift 0.463, slugging 0.060, after the learned correction state was added. That was run only once, on 3 seeds, before rounds 2 to 4.
 
-### 8.8 Post-tuning status (ADV-110)
+### 8.8 Final ADV-110 status (`154c9ce`, 84 tests pass)
 
-See section 6.9. Quiet 144 h: 0 advisories, RMS 0.074 m. Tests 84 pass. DP drift with checks: RMS about 0.09 m (3 seeds) and one false ADV-108. Pending final full re-run. **Do not quote the round 4 ADV-110 numbers as final.**
+See section 6.9 for the table. In words: quiet running 1 to 0 advisories in 144 h; gas-oil ratio and well-switch runs 13 to 3 ADV-110 in 30 runs with 0 ADV-102; `dp_drift_with_checks` 19 to 12 ADV-110 in 6 runs with interface RMS 0.080 m over 6 seeds (the earlier 0.061 m was 3 seeds per the findings); ADV-102 12 of 12 with median lead 23.0 min; false ADV-109 0; one false ADV-108 remains in `dp_drift_with_checks` seed 1. The post-fix numbers come from the check recorded in `results/findings-dec1.md`, not from a re-run of the 132-run campaign.
 
 ### 8.9 The demo's own numbers (24 Nov build, not re-verified)
 
@@ -639,8 +644,8 @@ Seed 2 surge on `demo/REHEARSAL.md`: ADV-102 about 01:39 and 2% crossing about 0
 | L10 | Alarm count | Ten advisories for one vessel is more than the proposal's about five; ADV-110 is a check request. No measured operator workload. |
 | L11 | One vessel, steady design | One simulated horizontal three-phase vessel, one well type. Single-phase foaming and sand, scale, wax, chemical dosing, heater-treater behaviour are not modelled. |
 | L12 | Hosted demo | Render deployment status is unknown (C9); the demo runs locally. |
-| L13 | No DWSIM cross-check | T4 not done. |
-| L14 | No hardware-in-the-loop | OPC UA, soft PLC, Grafana, InfluxDB not built (section 10). |
+| L13 | DWSIM cross-check is static only | T4 met with DWSIM's thermodynamics (densities, gas split) driving SepTwin's dynamics; DWSIM dynamic mode deliberately left out; surrogate fluid, not a real assay. |
+| L14 | No hardware-in-the-loop | OPC UA (simulated server, read-only client), InfluxDB and Grafana are built as optional additions; soft PLC and edge PC not built (section 10). |
 | L15 | Standards | The twin is designed to follow ISA-18.2, ISA-101, ISA-95, ISA/IEC 62443 and ISA-84 principles. It is not certified or audited against any standard. The standards were not exercised by an external reviewer. |
 | L16 | Cost | NGN figures are team estimates, not vendor quotations. |
 | L17 | Real-data claims in outreach | The Dec 1 emails say the design was "checked against Cranfield data". That means data-handling and foam-detector checks only (section 11). |
@@ -653,22 +658,22 @@ Seed 2 surge on `demo/REHEARSAL.md`: ADV-102 about 01:39 and 2% crossing about 0
 
 | Item | In the proposal plan | Status | Why not yet (honest) | Can be built without field access? |
 | --- | --- | --- | --- | --- |
-| DWSIM cross-check, target T4 (what-if within 0.10 m) | Weeks 3 to 5, 11 to 12 | **Not built.** No DWSIM model in the repo. Needs DWSIM (Windows or Mono) installed and a three-phase separator model to build and compare | Time; no step in rounds 1 to 4 targeted it | Yes, on a laptop, with some effort; DWSIM does not model the interface dynamics as finely as our plant, so T4 as worded may be hard (UNCERTAIN) |
-| OPC UA read-only server and `asyncua` client, Modbus | Weeks 13 to 14 | Not built | Needs a soft PLC; no step in rounds 1 to 4 targeted it | Yes, simulated server on the laptop |
-| InfluxDB plus Grafana ISA-101 displays | Weeks 11 to 12 | Not built (demo uses a hand-written HTML page, `septwin/demo/static/index.html`) | Demo-first approach; HTML demo is faster to control for a 5-minute slot | Yes, in Docker (a Grafana mock-up would be a re-skin of the existing API) |
+| DWSIM cross-check, target T4 (what-if within 0.10 m) | Weeks 3 to 5, 11 to 12 | **Built 1 Dec (static).** DWSIM 9.0.5 run headless; T4 met at 0.014 m; calibration profile added, off by default (`results/dwsim_crosscheck.md`, `results/calibration_eval.md`). **DWSIM dynamic mode deliberately left out** (owner's decision, 1 Dec): the static cross-check is enough for the pitch | n/a | Done on the build box |
+| OPC UA read-only server and `asyncua` client, Modbus | Weeks 13 to 14 | **OPC UA built 1 Dec** as an optional addition (simulated plant server, read-only SepTwin reader, writes refused at 3 layers, tested). Modbus not built | Modbus: not needed for the pitch | Done |
+| InfluxDB plus Grafana ISA-101 displays | Weeks 11 to 12 | **Built 1 Dec** as an optional addition (InfluxDB 1.8 plus provisioned Grafana dashboard, `results/grafana_dashboard.png`); the main demo still uses `septwin/demo/static/index.html` | Demo-first approach; HTML demo is faster to control for a 5-minute slot | Yes, in Docker (a Grafana mock-up would be a re-skin of the existing API) |
 | Hardware-in-the-loop on an edge PC with a soft PLC (OpenPLC) | Week 14 | Not built | Needs hardware and time | Partly (soft PLC on the laptop; no edge PC) |
 | Usability test with students or engineers | Week 15 | Not done | Needs participants; owner raised this on 1 Dec | Yes with students; engineers would need access |
-| Security hardening tests (write attempt rejected, port scan) | Week 13 | Not built (design only: the twin code has no write path; `tests/test_step3_twin.py` forbids importing the plant) | No OPC UA layer yet | After OPC UA exists |
+| Security hardening tests (write attempt rejected, port scan) | Week 13 | Partly: write attempts over OPC UA are tested and refused (`tests/test_additions_opcua.py`); no port scan | Port scan not done | Yes |
 | Mode-aware alarming (ISA-88-style operating modes) | Proposal mentions only the idea | Not built | Marked not applicable | n/a |
 | Real separator data | Considered | **Not obtained.** Outreach emails dated 1 Dec (section 11) | Real data from a station is not public | Needs a partner |
 | Use of 3W, Volve and UNIVPM data to set simulator inputs | Implied by `data/README.md` | Not done (section 7.3) | Not needed for logic tests; not connected | Yes, small change |
 | Foam detector v3 into the twin | Experiment only | Not integrated | Only 8/21 semi-synthetic foam events; needs real foam data | Partly |
-| Full ADV-110 tuning verification | n/a | In progress (6.9) | Final run unfinished at time of writing | Yes |
+| Full 132-run campaign re-run after the final ADV-110 fix | n/a | Not done (the fix was checked on the affected sets only, `154c9ce`) | Time | Yes |
 | Hosted live demo | `render.yaml` prepared | Unknown (C9) | A Render deploy failed on 1 Dec; the cause was not investigated by the writer | Yes |
 | Alarm count rationalisation (reduce ten advisories) | Proposal said about five | Not done | Each advisory was added to fix a failure found in testing | Yes, as a design review |
 | A start date and calendar for the 16 weeks | Not stated | n/a | The proposal gives no start date | n/a |
 
-As this file was written, another worker had an untracked `septwin/addons/` folder (subfolders `grafana`, `opcua`, plus `run.py`, `session.py`) and `/workspace/septwin-tools/` (DWSIM and Grafana downloads). Those items may make some rows above out of date; they were not read or tested by the writer (C21). Check them before saying "not built".
+Update 1 Dec, 22:50 WAT: the `septwin/addons/` work is now committed and tested (OPC UA, Grafana/InfluxDB, DWSIM cross-check, calibration profile); see `docs/ADDITIONS_RUNBOOK.md` and the change log. `/workspace/septwin-tools/` holds the downloaded DWSIM, InfluxDB and Grafana binaries (not in the repo).
 
 The 16-week plan is a plan for a student project that continues after the proposal; the first-round deliverable was the proposal itself.
 
@@ -687,7 +692,7 @@ The 16-week plan is a plan for a student project that continues after the propos
 
 What the emails asked: Ehinmowo: where to get real separator or test rig data, whether the department has a rig, whether this could fit a research project (possibly PTDF 2026), offer of code access. PTDF: (1) connect us with an operator, research centre or programme that can share anonymised separator readings (level, interface level, differential pressure, pressures and flows), even for one day; (2) eligibility for a team of undergraduates, since a senior UNILAG Petroleum and Gas Engineering academic is being approached to lead.
 
-**Claims made in those emails that need care** (C7): "it caught all 12 test upsets about 20 minutes early with no false alarms". Current numbers: 12 of 12, median 23.0 min (the code at the time was the round 4 sweep, 83 tests). The sweep had one non-process advisory (ADV-110 sight-glass request) in 144 quiet hours, so "no false alarms" is true for process advisories and not for the check request. "Checked its data handling on Cranfield's public three-phase rig datasets" is accurate (foam detector, flatline, noise; section 7.4). The PTDF email says "checked it against public test rig data from Cranfield", which is looser: it was not checked for interface accuracy because those rigs have no oil or interface.
+**Claims made in those emails that need care** (C7): "it caught all 12 test upsets about 20 minutes early with no false alarms". Current numbers: 12 of 12, median 23.0 min (the code at the time was the round 4 sweep, 83 tests). The sweep had one non-process advisory (ADV-110 sight-glass request) in 144 quiet hours, so "no false alarms" was true for process advisories and not for the check request; after the final ADV-110 fix (`154c9ce`) the quiet runs raise nothing. "Checked its data handling on Cranfield's public three-phase rig datasets" is accurate (foam detector, flatline, noise; section 7.4). The PTDF email says "checked it against public test rig data from Cranfield", which is looser: it was not checked for interface accuracy because those rigs have no oil or interface.
 
 ### 11.2 Funding and data routes found (research worker, `results/findings-dec1.md` "Nigeria routes"; URLs as stated there)
 
@@ -834,8 +839,8 @@ Other facts from this file that may be used, but are not industry statistics: th
 3. **Isn't the plant model just the twin's model?** Largely, yes: same correlations (L1). We state this. A better test is DWSIM or real data (planned, section 10).
 4. **Why the 2% water-in-oil limit?** It is an assumed test limit, not a spec. Real stations set it by contract or pipeline specification.
 5. **Why 23 minutes?** Because the interface rises before the water reaches the oil outlet. It is the median over 12 simulated runs (surge and stuck valve). On the demo seed it was about 16 min on the older build (not re-run).
-6. **How many alarms? Won't operators drown?** Ten advisories, one of them (ADV-110) only asks for a sight-glass look. Quiet 144 h: one advisory, 0.167 per 24 h in the round 4 sweep (0 after the latest tuning check). The proposal said about five. There is no operator workload test (L10).
-7. **What if DPT-101 drifts?** The twin cannot know alone: a drifting cell and a real water rise look the same. We ask the operator for a sight-glass reading and re-zero from it. With answers the error falls from 0.26 m to about 0.06 to 0.09 m; without answers the false warnings stay (sections 6.7, 8.6).
+6. **How many alarms? Won't operators drown?** Ten advisories, one of them (ADV-110) only asks for a sight-glass look. Quiet 144 h: one advisory, 0.167 per 24 h in the round 4 sweep; 0 after the final ADV-110 fix (`154c9ce`). The proposal said about five. There is no operator workload test (L10).
+7. **What if DPT-101 drifts?** The twin cannot know alone: a drifting cell and a real water rise look the same. We ask the operator for a sight-glass reading and re-zero from it. With answers the error falls from 0.26 m to about 0.06 to 0.08 m (0.080 m over 6 seeds after the final ADV-110 fix); without answers the false warnings stay (sections 6.7, 8.6).
 8. **Why one DP transmitter and what does it cost?** It makes the interface observable. Our estimate is NGN 2.5 million for the transmitter and manifold (and 7,015,000 for the pilot kit), not a quote.
 9. **Why not just buy a radar level or nucleonic profiler?** Those are real alternatives with better stated accuracy (Rosemount 5300 radar plus or minus 3 mm; Tracerco Profiler plus or minus 1%: section 6.2, datasheet figures as read by the research worker). They need new nozzles and hot work, which is the brownfield problem we address. We have not benchmarked against them.
 10. **Is it safe? Can it affect the plant?** It is read-only and advisory; the code has no write path and a test forbids the twin importing the plant (`tests/test_step3_twin.py`). No OPC UA layer has been built, so the network security claim is a design intent, not a tested result (L14).
@@ -845,7 +850,7 @@ Other facts from this file that may be used, but are not industry statistics: th
 14. **What about foam?** The twin learns the level-sensor offset and raises ADV-107 in simulation. On real air-water rig data the foam detector is blind about 70% of the time to avoid false alarms; we do not claim real foam detection (L5).
 15. **What about emulsion?** Detected in simulation (ADV-108 at about 1.6 h, ADV-109 at about 2.55 h for the harder case). A 4 cm band is too thin to detect by pressure (physics). All emulsion parameters are assumed.
 16. **What did you do after the proposal?** Section 6: foam fix, emulsion, carry-under, gas-oil ratio and well-switch handling, anti-chatter, valve check, sight-glass checks.
-17. **What is not built?** DWSIM cross-check, OPC UA, Grafana and InfluxDB, hardware-in-the-loop, user testing (section 10).
+17. **What is not built?** Hardware-in-the-loop, user testing, DWSIM dynamic mode (deliberately left out; the static cross-check meets T4), field validation (section 10). OPC UA, Grafana/InfluxDB and the DWSIM static cross-check were built on 1 Dec as optional additions (`docs/ADDITIONS_RUNBOOK.md`).
 18. **Why only one of you?** David Gilbert is co-author of the proposal; the owner plans to present alone (C5). Answer from the owner, not this file.
 19. **Why was ISA's problem choice yours?** ISA did not assign the separator problem; we chose it. Do not suggest ISA proposed it.
 20. **How much is it worth and who pays?** Costs are our estimates (section 4.6). No customer or business case has been tested.
@@ -859,17 +864,17 @@ Other facts from this file that may be used, but are not industry statistics: th
 | ID | What | Where | What to do |
 | --- | --- | --- | --- |
 | C1 | `PLAN.md` still says "design plan only, not yet built"; `README.md` and `docs/DAVID_BRIEFING.md/.docx` use 24 Nov numbers (six advisories, 72 tests, ML MAE 0.496 vs 2.707, lead 20.6 min, "DP drift not built"); `PROGRESS.md` stops at step 8; `docs/HOSTING.md` says not deployed | repo root and `docs/` | **David's briefing is out of date**; update or replace from this file before David or anyone relies on it |
-| C2 | `results/evaluation.md` is the round 3 campaign (90 runs); the round 4 sweep (132 runs) is `evaluation_round4_dec1.md`; the round 4 sweep predates the ADV-110 tuning commits `fe9e5cf` to `f01df5b` | `results/` | Re-run and overwrite after the ADV-110 verification |
-| C3 | ADV-110 post-tuning results are incomplete (section 6.9); `dp_drift_with_checks` RMS about 0.09 m vs 0.061 m in the sweep; one false ADV-108 in one run | `scratch/` logs, not committed | Finish the full 6-seed re-run before quoting |
+| C2 | `results/evaluation.md` is the round 3 campaign (90 runs); the round 4 sweep (132 runs) is `evaluation_round4_dec1.md`; the round 4 sweep predates the ADV-110 tuning commits `fe9e5cf` to `f01df5b`, so its ADV-110 counts (60 raises; quiet 1; GOR runs 13; checks 19) are superseded by `154c9ce` (0; 3; 12) | `results/` | Re-run the 132-run campaign and overwrite `results/evaluation*.md` |
+| C3 | ADV-110 final result is in `154c9ce` (section 6.9). Open points: the 0.061 m (round 4 table lists 6 runs, findings text says 3 seeds) against 0.080 m (6 seeds) is not reconciled; one false ADV-108 remains in `dp_drift_with_checks` seed 1; the numbers come from a check on the affected sets, not a full re-run | `results/findings-dec1.md` | Re-run the full campaign; quote 0.080 m, not 0.061 m |
 | C4 | The website says the final is "TOP 5 STUDENTS"; the emails and brief say six finalists (20 to 6 to 2) | section 2 | Follow the emails; confirm with ISA if it matters |
 | C5 | The 27 Nov confirmation (sent 16:50 WAT, after the 4:00 PM deadline) told ISA that David would attend; the owner now plans to present alone. The website allows individual or groups of up to 2. No ISA reply on David's passport photo was found | Gmail, section 2 | Owner to decide whether to tell ISA; the solo-presenter WhatsApp message to David is still open (parent knows) |
 | C6 | The proposal's first-run script is not on the machine; the rebuilt simulator does not reproduce the proposal's numbers exactly (rebuild: 2% crossing at 2.03 h; proposal: 1.94 h, alarm at 1.61 h, RMS 0.051 m, max 0.142 m, config A RMS 0.52 m; what-if peak 1.046 m and 65.8 min above 2%) | `PLAN.md`, section 4 | Do not say the demo is the proposal's run; say it is a rebuild |
-| C7 | Outreach emails claim "caught all 12 test upsets about 20 minutes early with no false alarms" (current median 23.0 min; one ADV-110 check request in 144 quiet hours) and "checked against Cranfield" (foam and data handling only) | section 11.1 | Use the precise wording in the pitch |
+| C7 | Outreach emails claim "caught all 12 test upsets about 20 minutes early with no false alarms" (current median 23.0 min; the round 4 sweep had one ADV-110 check request in 144 quiet hours, 0 after the final fix) and "checked against Cranfield" (foam and data handling only) | section 11.1 | Use the precise wording in the pitch |
 | C8 | Documented data uses vs code: 3W, Volve, UNIVPM and Zlobin are downloaded and cited but not used to set simulator inputs. On 1 Dec, OG told Goodness that 3W shaped inflow surges, Volve set water-cut ranges and UNIVPM gave noise and faults; that was wrong (those uses are only stated as intentions in `data/README.md`) and has been corrected to him. | section 7.3 | Say only what section 7.2 says, or wire the data in first. Do not repeat the earlier claim. |
 | C9 | `docs/HOSTING.md` says not deployed; Render emailed a failed deploy for service `septwin` (commit `29f579d`, 20:02 WAT). Whether a live demo exists is unknown; Render MCP needs a workspace id and was not queried | Gmail `1a232fcbaa8b3d2b` | Check Render before promising a link |
 | C10 | `demo/REHEARSAL.md` timings (about 16 min lead on seed 2) and `demo/septwin-fallback.mp4` (3 min 43 s, 24 Nov) predate the 1 Dec upgrades | `demo/` | Re-run the rehearsal and re-record if used |
 | C11 | Plant and twin share the same correlations (same-model test); the main campaign gives the twin the exact gas-oil ratio; the 5% gas-oil ratio sensitivity was run on 3 seeds once | `physics.py` | State in the pitch (L1) |
-| C12 | 16-week plan has no start date; DWSIM weeks 3 to 5 not done; T4 untested | section 4.7, 10 | Do not claim T4 |
+| C12 | 16-week plan has no start date; T4 now met by a static DWSIM cross-check (1 Dec) | section 4.7, 10 | Claim T4 as "met, simulated, static"; do not claim a DWSIM dynamic check |
 | C13 | Ten advisories now; the proposal rationalised about five; ADV-110 is a check request, not a process alarm | section 6.1 | Explain in the pitch |
 | C14 | The 23 Nov video submission is from owner memory notes only; no Gmail receipt found | section 2 | Confirm with the Google Form record |
 | C15 | ML is worse than physics on crossed hazard runs in round 4 (0.575 vs 0.422 pp) though better on all runs (0.107 vs 0.162) | section 8.2 | Do not present ML as the core |
@@ -878,7 +883,7 @@ Other facts from this file that may be used, but are not industry statistics: th
 | C18 | ADV-104 (blow-by) is never exercised by any evaluation scenario (0 raises in every round 4 scenario; whether any scenario is capable of driving total level below 0.70 m was not checked) | section 8.3 | State as untested in evaluation, or add a scenario |
 | C19 | Round 3 interface RMS (about 0.039 m) is inferred, not quoted from a source; the proposal target T1 is met only on quiet and hidden-hazard runs, not on foaming, level drift and DP drift | section 8.2 | Quote the round 4 figures only |
 | C20 | `requirements.txt` lacks pandas and pyarrow, which the real-data scripts import; the local venv has them (pandas 3.1.2, pyarrow 26.0.1) | `requirements.txt` | Add them if the data scripts are to be reproducible |
-| C21 | Another worker's untracked directory `septwin/addons/` and `/workspace/septwin-tools/` (DWSIM and Grafana downloads) exist on the box. They are not described in this file because the writer did not read them | repo, `/workspace/septwin-tools/` | Add a section once those items are real and tested |
+| C21 | Resolved 1 Dec, 22:50 WAT: `septwin/addons/` is committed and described in `docs/ADDITIONS_RUNBOOK.md`; `/workspace/septwin-tools/` holds downloads only | repo | none |
 
 ---
 
@@ -888,3 +893,5 @@ Other facts from this file that may be used, but are not industry statistics: th
 | --- | --- | --- |
 | 1 Dec 2026, evening | File created from the repo at commit `f01df5b`, the ISA emails, the proposal PDF, the video script and owner memory notes. Sections 1 to 16 written; section 12 left pending (C17); ADV-110 verification pending (C3) | OG (Grok Bot), delegated by the owner's request of 1 Dec |
 | 1 Dec 2026, 22:10 WAT | Section 12 filled with the six industry facts checked by the research worker on 1 Dec (not re-fetched here), plus the "not usable" list. Section 7.3 and C8 updated: OG's 1 Dec claim that 3W, Volve and UNIVPM shaped simulator inputs was wrong and has been corrected to the owner. C17 closed. | OG (Grok Bot), same request |
+| 1 Dec 2026, 22:40 WAT | Final ADV-110 result recorded (`154c9ce`, 84 tests pass): sections 6.9, 8.2, 8.3, 8.8, 10, 14, C2, C3, C7 and T3 updated. Quiet 144 h 1 to 0; gas-oil ratio and well-switch 13 to 3 ADV-110 in 30 runs, 0 ADV-102; `dp_drift_with_checks` 19 to 12; interface RMS 0.080 m over 6 seeds (earlier 0.061 m was 3 seeds per the findings); ADV-102 12 of 12, median 23.0 min; false ADV-109 0; one false ADV-108 remains (seed 1). | OG (Grok Bot), parent steering of 1 Dec |
+| 1 Dec 2026, 22:50 WAT | Three optional additions committed (off by default, own commands; plain demo and its tests unchanged): (1) read-only OPC UA link, simulated plant server plus SepTwin reader feeding the same dashboard, identical values, timestamps, twin and what-if results to the direct path, writes refused at 3 layers; (2) InfluxDB 1.8 plus provisioned Grafana dashboard, rendered on the box (`results/grafana_dashboard.png`); (3) DWSIM 9.0.5 static cross-check: T4 met (0.014 m against 0.10 m); vessel oil 828 kg/m3 not 850, separator gas ratio 39.7 not 50 Sm3/m3. Plus a calibration profile (off by default) with a well-test procedure: against the DWSIM fluid, worst ADV-102 lead 8.4 to 15.7 min, interface RMS 0.058 to 0.028 m (0.014 m with brine); against the design fluid it adds bias and 3 to 6 false ADV-110 in 36 h, hence pilot-only (`results/calibration_eval.md`). **DWSIM dynamic mode deliberately left out** (owner's decision; static cross-check enough for the pitch). T4, L13, L14, section 10, Q17, C12, C21 updated. Runbook incl. Windows: `docs/ADDITIONS_RUNBOOK.md`. | Grok Bot executor, owner's "Build all three" (1 Dec) |

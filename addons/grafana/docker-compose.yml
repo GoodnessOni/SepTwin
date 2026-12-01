@@ -1,0 +1,33 @@
+# SepTwin time-series stack with Docker: InfluxDB 1.8 + Grafana, both on localhost only.
+#   docker compose -f addons/grafana/docker-compose.yml up -d
+# Pull the images while you still have internet (docker compose ... pull); after that it runs offline.
+services:
+  influxdb:
+    image: influxdb:1.8
+    ports:
+      - "127.0.0.1:8086:8086"
+    environment:
+      INFLUXDB_DB: septwin
+      INFLUXDB_REPORTING_DISABLED: "true"
+      INFLUXDB_HTTP_LOG_ENABLED: "false"
+      INFLUXDB_DATA_QUERY_LOG_ENABLED: "false"
+    volumes:
+      - septwin-influx:/var/lib/influxdb
+  grafana:
+    image: grafana/grafana-oss:13.3.2
+    depends_on:
+      - influxdb
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      SEPTWIN_INFLUX_URL: http://influxdb:8086
+      SEPTWIN_GRAFANA_DASHBOARDS: /var/lib/grafana/dashboards/septwin
+      GF_SERVER_HTTP_ADDR: 0.0.0.0        # inside the container; the host port is bound to 127.0.0.1
+    volumes:
+      - ./grafana.ini:/etc/grafana/grafana.ini:ro
+      - ./provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards:/var/lib/grafana/dashboards/septwin:ro
+      - septwin-grafana:/var/lib/grafana
+volumes:
+  septwin-influx:
+  septwin-grafana:

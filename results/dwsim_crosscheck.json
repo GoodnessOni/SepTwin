@@ -1,0 +1,362 @@
+{
+ "A_split_and_densities": {
+  "oil_density_vessel": {
+   "septwin": 850.0,
+   "dwsim": 828.1693789182121
+  },
+  "oil_density_stock_tank": {
+   "septwin": null,
+   "dwsim": 849.9999999999281
+  },
+  "water_density": {
+   "septwin_plant": 1020.0,
+   "septwin_twin": 1010.0,
+   "dwsim_fresh": 992.5613715823428,
+   "teos10_fresh": 992.6547945618222,
+   "teos10_35gkg": 1018.2713427785757,
+   "teos10_50gkg": 1029.33274621444
+  },
+  "gas_released_at_separator_sm3_per_m3_oil": {
+   "septwin": 50.0,
+   "dwsim": 39.69851348860157,
+   "dwsim_total_incl_stock_tank_per_sto": 49.99999999998266
+  },
+  "gas_rate_sm3h_at_100m3h_40pct": {
+   "septwin": 3000.0,
+   "dwsim": 2381.9108093153436
+  },
+  "gas_Z": {
+   "septwin": 1.0,
+   "dwsim": 0.9715239261693526
+  },
+  "gas_density": {
+   "septwin_ideal_with_dwsim_mw": 8.171017470830568,
+   "dwsim": 8.410515943800057
+  },
+  "shrinkage_sto_per_vessel_oil": {
+   "septwin": 1.0,
+   "dwsim": 0.9629405294764677
+  },
+  "water_cut_vessel": {
+   "septwin": 0.4,
+   "dwsim": 0.4000000000001893
+  },
+  "hydrocarbon_in_water_molfrac": {
+   "septwin_cu_base_volfrac": 0.0005,
+   "dwsim": 0.0004139867369492567
+  },
+  "liquid_density_method_sensitivity": {
+   "Rackett_and_ExpData/Rackett_and_ExpData": {
+    "sep_oil_density": 855.3576863646917,
+    "sep_water_density": 991.6183715524238,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 824.1053583733974,
+    "gor_sep_per_sep_oil": 41.00179204172339,
+    "gor_sep_per_sto": 39.97040887836838,
+    "gor_total": 48.47678578665772,
+    "shrinkage_sto_per_sep_oil": 1.0258036680708857,
+    "wc_sep": 0.40800649779416415,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 58.09284645147981,
+    "water_vol_m3h": 40.038038828542994,
+    "gas_sm3h": 2381.9108093153436
+   },
+   "COSTALD/COSTALD": {
+    "sep_oil_density": 828.1693789182121,
+    "sep_water_density": 992.5613715823428,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 849.9999999999281,
+    "gor_sep_per_sep_oil": 39.69851348860157,
+    "gor_sep_per_sto": 41.2263398137213,
+    "gor_total": 49.99999999998266,
+    "shrinkage_sto_per_sep_oil": 0.9629405294764677,
+    "wc_sep": 0.4000000000001893,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 59.99999999998109,
+    "water_vol_m3h": 40.00000000001895,
+    "gas_sm3h": 2381.9108093153436
+   },
+   "Rackett_and_ExpData/EOS": {
+    "sep_oil_density": 855.3576863646917,
+    "sep_water_density": 991.6183715524238,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 824.1053583733974,
+    "gor_sep_per_sep_oil": 41.00179204172339,
+    "gor_sep_per_sto": 39.97040887836838,
+    "gor_total": 48.47678578665772,
+    "shrinkage_sto_per_sep_oil": 1.0258036680708857,
+    "wc_sep": 0.40800649779416415,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 58.09284645147981,
+    "water_vol_m3h": 40.038038828542994,
+    "gas_sm3h": 2381.9108093153436
+   },
+   "EOS/EOS": {
+    "sep_oil_density": 728.3405793597362,
+    "sep_water_density": 839.7458843937131,
+    "sep_gas_density": 8.410515943800057,
+    "sep_gas_Z": 0.9715239261693526,
+    "sep_gas_mw": 19.316700047140458,
+    "sto_density": 745.4550656865707,
+    "gor_sep_per_sep_oil": 34.91319414849296,
+    "gor_sep_per_sto": 36.15574571042011,
+    "gor_total": 43.85029798155149,
+    "shrinkage_sto_per_sep_oil": 0.9656333581976418,
+    "wc_sep": 0.40933272962711564,
+    "water_in_sep_oil_molfrac": 0.0,
+    "hc_in_sep_water_molfrac": 0.0004139867369492567,
+    "oil_viscosity_Pa_s": 0.0014926790174265734,
+    "oil_vol_m3h": 68.2238009843668,
+    "water_vol_m3h": 47.27913003345915,
+    "gas_sm3h": 2381.9108093153436
+   }
+  },
+  "full_vlle_mutual_solubility": {
+   "GibbsMinimization3P": {
+    "converged_three_phase": false,
+    "vapor_molfrac": 0.17324939395618744,
+    "oil_liquid_molfrac": 0.0,
+    "aqueous_molfrac": 0.8267506060438126,
+    "water_in_oil_molfrac": 0.0,
+    "hc_in_water_molfrac": 5.400335226779518e-07,
+    "water_in_gas_molfrac": 0.012146938407866842
+   },
+   "NestedLoopsImmiscible": {
+    "converged_three_phase": true,
+    "vapor_molfrac": 0.03789444734087987,
+    "oil_liquid_molfrac": 0.1335183960185402,
+    "aqueous_molfrac": 0.8285871566405799,
+    "water_in_oil_molfrac": 0.0,
+    "hc_in_water_molfrac": 0.00041398673694958976,
+    "water_in_gas_molfrac": 0.006715888978850932
+   }
+  }
+ },
+ "B_dp_interface_static": {
+  "dwsim_oil_brine35": {
+   "true_h_i": 0.6,
+   "twin_static_h_i": 0.5219,
+   "error_m": -0.0781
+  },
+  "dwsim_oil_fresh": {
+   "true_h_i": 0.6,
+   "twin_static_h_i": 0.4255,
+   "error_m": -0.1745
+  },
+  "septwin_plant": {
+   "true_h_i": 0.6,
+   "twin_static_h_i": 0.6375,
+   "error_m": 0.0375
+  }
+ },
+ "C_cases": {
+  "0_septwin_design": {
+   "adv102_s": 5695.0,
+   "true_2pct_crossing_s": 6910.0,
+   "lead_min": 20.2,
+   "low_confidence_s_before_fork": 0,
+   "state_at_fork": {
+    "twin_h_i": 0.8252,
+    "true_h_i": 0.8148
+   },
+   "whatif": {
+    "do_nothing": {
+     "twin_peak_interface_m": 1.0744,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    },
+    "choke_20pct": {
+     "twin_peak_interface_m": 0.8282,
+     "true_peak_interface_m": 0.8144,
+     "true_peak_water_in_oil_pct": 0.16,
+     "true_min_above_2pct": 0.0
+    },
+    "lower_sp_0.45": {
+     "twin_peak_interface_m": 1.0744,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    }
+   }
+  },
+  "1_plant_dwsim_twin_uncalibrated": {
+   "adv102_s": 5849.0,
+   "true_2pct_crossing_s": 6911.0,
+   "lead_min": 17.7,
+   "low_confidence_s_before_fork": 0,
+   "state_at_fork": {
+    "twin_h_i": 0.7124,
+    "true_h_i": 0.8149
+   },
+   "whatif": {
+    "do_nothing": {
+     "twin_peak_interface_m": 1.0758,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    },
+    "choke_20pct": {
+     "twin_peak_interface_m": 0.7156,
+     "true_peak_interface_m": 0.8144,
+     "true_peak_water_in_oil_pct": 0.15,
+     "true_min_above_2pct": 0.0
+    },
+    "lower_sp_0.45": {
+     "twin_peak_interface_m": 1.0758,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    }
+   }
+  },
+  "2_plant_dwsim_twin_gor_water_calibrated": {
+   "adv102_s": 5939.0,
+   "true_2pct_crossing_s": 6911.0,
+   "lead_min": 16.2,
+   "low_confidence_s_before_fork": 0,
+   "state_at_fork": {
+    "twin_h_i": 0.6895,
+    "true_h_i": 0.8149
+   },
+   "whatif": {
+    "do_nothing": {
+     "twin_peak_interface_m": 1.0752,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    },
+    "choke_20pct": {
+     "twin_peak_interface_m": 0.6927,
+     "true_peak_interface_m": 0.8144,
+     "true_peak_water_in_oil_pct": 0.15,
+     "true_min_above_2pct": 0.0
+    },
+    "lower_sp_0.45": {
+     "twin_peak_interface_m": 1.0752,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    }
+   }
+  },
+  "3_plant_dwsim_twin_fully_calibrated": {
+   "adv102_s": 5698.0,
+   "true_2pct_crossing_s": 6911.0,
+   "lead_min": 20.2,
+   "low_confidence_s_before_fork": 0,
+   "state_at_fork": {
+    "twin_h_i": 0.7932,
+    "true_h_i": 0.8149
+   },
+   "whatif": {
+    "do_nothing": {
+     "twin_peak_interface_m": 1.0736,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    },
+    "choke_20pct": {
+     "twin_peak_interface_m": 0.7963,
+     "true_peak_interface_m": 0.8144,
+     "true_peak_water_in_oil_pct": 0.15,
+     "true_min_above_2pct": 0.0
+    },
+    "lower_sp_0.45": {
+     "twin_peak_interface_m": 1.0736,
+     "true_peak_interface_m": 1.0732,
+     "true_peak_water_in_oil_pct": 16.01,
+     "true_min_above_2pct": 69.9
+    }
+   }
+  }
+ },
+ "C_T4": {
+  "1_plant_dwsim_twin_uncalibrated/do_nothing": {
+   "septwin_design_whatif_peak_m": 1.0744,
+   "dwsim_property_plant_true_peak_m": 1.0732,
+   "diff_m": 0.0012,
+   "twin_in_case_peak_m": 1.0758,
+   "twin_in_case_vs_truth_m": 0.0026
+  },
+  "1_plant_dwsim_twin_uncalibrated/choke_20pct": {
+   "septwin_design_whatif_peak_m": 0.8282,
+   "dwsim_property_plant_true_peak_m": 0.8144,
+   "diff_m": 0.0138,
+   "twin_in_case_peak_m": 0.7156,
+   "twin_in_case_vs_truth_m": -0.0988
+  },
+  "1_plant_dwsim_twin_uncalibrated/lower_sp_0.45": {
+   "septwin_design_whatif_peak_m": 1.0744,
+   "dwsim_property_plant_true_peak_m": 1.0732,
+   "diff_m": 0.0012,
+   "twin_in_case_peak_m": 1.0758,
+   "twin_in_case_vs_truth_m": 0.0026
+  },
+  "2_plant_dwsim_twin_gor_water_calibrated/do_nothing": {
+   "septwin_design_whatif_peak_m": 1.0744,
+   "dwsim_property_plant_true_peak_m": 1.0732,
+   "diff_m": 0.0012,
+   "twin_in_case_peak_m": 1.0752,
+   "twin_in_case_vs_truth_m": 0.002
+  },
+  "2_plant_dwsim_twin_gor_water_calibrated/choke_20pct": {
+   "septwin_design_whatif_peak_m": 0.8282,
+   "dwsim_property_plant_true_peak_m": 0.8144,
+   "diff_m": 0.0138,
+   "twin_in_case_peak_m": 0.6927,
+   "twin_in_case_vs_truth_m": -0.1217
+  },
+  "2_plant_dwsim_twin_gor_water_calibrated/lower_sp_0.45": {
+   "septwin_design_whatif_peak_m": 1.0744,
+   "dwsim_property_plant_true_peak_m": 1.0732,
+   "diff_m": 0.0012,
+   "twin_in_case_peak_m": 1.0752,
+   "twin_in_case_vs_truth_m": 0.002
+  },
+  "3_plant_dwsim_twin_fully_calibrated/do_nothing": {
+   "septwin_design_whatif_peak_m": 1.0744,
+   "dwsim_property_plant_true_peak_m": 1.0732,
+   "diff_m": 0.0012,
+   "twin_in_case_peak_m": 1.0736,
+   "twin_in_case_vs_truth_m": 0.0004
+  },
+  "3_plant_dwsim_twin_fully_calibrated/choke_20pct": {
+   "septwin_design_whatif_peak_m": 0.8282,
+   "dwsim_property_plant_true_peak_m": 0.8144,
+   "diff_m": 0.0138,
+   "twin_in_case_peak_m": 0.7963,
+   "twin_in_case_vs_truth_m": -0.0181
+  },
+  "3_plant_dwsim_twin_fully_calibrated/lower_sp_0.45": {
+   "septwin_design_whatif_peak_m": 1.0744,
+   "dwsim_property_plant_true_peak_m": 1.0732,
+   "diff_m": 0.0012,
+   "twin_in_case_peak_m": 1.0736,
+   "twin_in_case_vs_truth_m": 0.0004
+  }
+ },
+ "T4_tolerance_m": 0.1,
+ "T4_worst_abs_diff_m": 0.0138,
+ "T4_met": true,
+ "fork_t_s": 6000.0,
+ "horizon_s": 10800.0,
+ "dt_s": 5.0,
+ "plant_params_dwsim": {
+  "rho_oil": 828.1693789182121,
+  "rho_water": 1018.2713427785757,
+  "gor_sm3_per_m3": 39.69851348860157
+ }
+}
