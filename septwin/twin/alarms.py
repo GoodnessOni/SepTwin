@@ -208,8 +208,11 @@ class AlarmEngine:
                    "inlet water cut or inflow rising")
             cause["ADV-102"] = (f"Interface {band} rising {100 * o.rate_hi_m_per_min:.1f} cm/min; "
                                 f"water in oil {100 * o.water_in_oil:.1f}%, 2% limit {ttl_txt}. Likely cause: {why}.")
-        c["ADV-103"] = sat or stuck
+        vf = bool(getattr(o, "dump_valve_fault", False))
+        c["ADV-103"] = sat or stuck or vf
         cause["ADV-103"] = (f"FT-101W {qw:.0f} m3/h, dump capacity {self.dump_cap:.0f} m3/h." if sat else
+                            f"FT-101W does not follow LIC-102 output (gap {100 * getattr(o, 'dump_valve_gap', 0.0):+.0f}% "
+                            "of capacity for 5 min): dump valve stuck or slow. Check the valve locally." if vf and not stuck else
                             f"Estimated interface {o.h_i:.2f} m and rising, but FT-101W steady at {self._qw_f:.0f} m3/h: "
                             "dump valve stuck, or DPT-101 drifting. Check the valve locally.")
         c["ADV-104"] = self._hyst(A["ADV-104"].cond, False, o.h_l, *BLOWBY_LEVEL)

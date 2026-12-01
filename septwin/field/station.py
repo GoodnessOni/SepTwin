@@ -57,5 +57,6 @@ class Station:
         self.plant.gas_valve.command = self.pic.update(raw["PT-101"], dt)
         self.plant.water_valve.command = self.lc_int.update(self.inst.local_interface(truth), dt)
         self.truth = truth
-        return self.inst.publish(raw, {"LIC-101.OP": self.lic.output, "PIC-101.OP": self.pic.output},
+        return self.inst.publish(raw, {"LIC-101.OP": self.lic.output, "PIC-101.OP": self.pic.output,
+                                       "LIC-102.OP": self.lc_int.output},
                                  truth, self.t)

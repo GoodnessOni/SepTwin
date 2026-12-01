@@ -56,6 +56,8 @@ class TwinOutput:
     carryunder_m3h: float = 0.0   # oil leaving through the water line (gas vs oil line balance)
     oiw_carryunder: float = 0.0   # oil in water implied by it, fraction
     carryunder_ready: bool = False
+    dump_valve_gap: float = 0.0   # FT-101W minus what LIC-102.OP asks for, fraction of capacity
+    dump_valve_fault: bool = False
 
 
 class SepTwin:
@@ -77,6 +79,7 @@ class SepTwin:
         self.foam_det.flow_floor = [100.0]
         self.emul = EmulsionMonitor(self.p.interface_sp, self.p.dump_capacity_m3h)
         self.cu = CarryUnderMonitor()
+        self._dv = dict(op=None, qw=None, k=1.0, gap=0.0, t_bad=0.0, fault=False, age=0.0)
         self._hl_s = None
         self._hl_rate = 0.0
         self._foam_prev = False
@@ -247,6 +250,7 @@ class SepTwin:
         wio = wio_ml if use_ml_wio else wio_phys
         if use_ml_oiw:
             oiw = oiw_ml
+        self._dump_valve_check(v, ok, dt)
         # oil carry-under from the gas / oil-line balance (works with any interface sensor)
         if self._hl_s is not None:
             self._hl_rate += min(1.0, dt / 300.0) * ((hl - self._hl_s) / dt - self._hl_rate)
@@ -272,10 +276,37 @@ class SepTwin:
             lt_bias_m=lt_bias_m, dp_bias_pa=dp_bias_pa, foam_suspected=bool(self.foam_suspected or self._prov),
             emulsion_m=emul_l, emulsion_range_m=self.emul.thickness_range_m(),
             emulsion_delta_m=self.emul.delta if emul_ok else 0.0,
-            carryunder_m3h=self.cu.carry_m3h, oiw_carryunder=self.cu.oiw, carryunder_ready=self.cu.ready)
+            carryunder_m3h=self.cu.carry_m3h, oiw_carryunder=self.cu.oiw, carryunder_ready=self.cu.ready,
+            dump_valve_gap=self._dv["gap"], dump_valve_fault=self._dv["fault"])
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
         return out
+
+    def _dump_valve_check(self, v, ok, dt):
+        """Dump valve against its own controller: FT-101W should follow LIC-102.OP x capacity.
+
+        The ratio k (valve characteristic, meter scaling) is learned slowly while they agree.
+        A gap above 10% of capacity for 300 s means the valve is not doing what the
+        interface controller asks (stuck, sluggish, or a failed positioner)."""
+        d = self._dv
+        if not (ok("FT-101W") and "LIC-102.OP" in v and v["LIC-102.OP"] is not None):
+            return
+        cap = self.p.dump_capacity_m3h
+        op, qw = float(v["LIC-102.OP"]), v["FT-101W"] / cap
+        a = min(1.0, dt / 60.0)
+        d["op"] = op if d["op"] is None else d["op"] + a * (op - d["op"])
+        d["qw"] = qw if d["qw"] is None else d["qw"] + a * (qw - d["qw"])
+        d["age"] += dt
+        d["gap"] = d["qw"] - d["k"] * d["op"]
+        if abs(d["gap"]) < 0.03 and d["op"] > 0.05 and not d["fault"]:
+            d["k"] += min(1.0, dt / 7200.0) * (d["qw"] / max(d["op"], 1e-3) - d["k"])
+        bad = abs(d["gap"]) > (0.06 if d["fault"] else 0.10)
+        d["t_bad"] = d["t_bad"] + dt if bad else 0.0
+        if not d["fault"] and d["t_bad"] >= 300.0 and d["age"] > 600.0:
+            d["fault"] = True
+        d["t_good"] = d.get("t_good", 0.0) + dt if not bad else 0.0
+        if d["fault"] and d["t_good"] >= 600.0:
+            d["fault"] = False
 
     def _lt_dp_update(self, v, ok, dt):
         if not (self.cfg.dp_fitted and ok("LT-101") and ok("DPT-101") and ok("FT-101W")):
