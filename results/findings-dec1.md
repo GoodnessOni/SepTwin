@@ -67,3 +67,16 @@ Quiet+hazard: mean RMS 0.048 -> 0.038, worst max 0.138 -> 0.102. False advisorie
 ADV-102: 12/12 before limit (both); median lead 20.6 -> 23.3 min. ML water-in-oil MAE 0.496 -> 0.132 pp.
 dp_drift still raises false ADV-101/102 (6/9 raises, same as before). dp_zero_shift (+124 Pa step), 3 seeds: 0.100 vs old 0.109.
 Tests: 72 passed.
+
+## 6b Published accuracy (verified on source pages)
+- Rosemount 5300 guided wave radar: +/-3 mm reference accuracy (water, reference conditions). https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/level/documents/doc-rosemount-00813-0100-4530.pdf
+- Tracerco Profiler: +/-1% typical (application dependent), 30 mm resolution. https://www.tracerco.com/wp-content/uploads/2019/09/Profiler-Product-Datasheet-LR.pdf
+- Pressure-based regression, lab separator (Arvoh et al. 2013): RMSEP 17.7 mm oil/water, 14.5 mm gas/liquid. doi:10.1016/j.seppur.2013.01.045
+- Kalman filter with hypothesis test, small lab tank: under 2 to 3.5% error, 3.3% false alarms. doi:10.55981/jet.682
+- Not found: Drexelbrook RF admittance interface accuracy figure; field number for electrical tomography profiler (OTC 31315).
+
+## Nigeria routes
+- NUPRC production monitoring: https://www.nuprc.gov.ng/npms
+- PTDF 2026 research grant (themes 2.6 digital twins, 2.7 brownfield retrofit; deadline 10 Feb 2027; lead must be senior academic): https://oilandgasresearch.ptdf.gov.ng/guidelines
+- NCDMB US$50M R&D fund: https://www.ncdmb.gov.ng/us50m-nigerian-content-research-development-fund-approved/
+- UNILAG Petroleum and Gas Engineering (Dr A. B. Ehinmowo, flow assurance): http://engineering.unilag.edu.ng/department/petroleum-and-gas-engineering/
