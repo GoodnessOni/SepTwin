@@ -43,3 +43,13 @@ def test_operator_checks_close_dp_drift_gap():
     for aid in ("ADV-101", "ADV-102", "ADV-108"):
         assert not _raises(after, aid), aid
     assert _raises(after, "ADV-110")      # the twin asked for the check
+
+
+def test_adv110_at_most_once_per_eight_hours_and_silent_in_gor():
+    after = run(sc.dp_drift_with_checks(), seed=0, ml=ml.load(), log_every=10)
+    t110 = [e["t"] for e in after.events if e.get("event") == "raise" and e.get("id") == "ADV-110"]
+    assert t110, "still asks for a check"
+    for a, b in zip(t110, t110[1:]):
+        assert b - a >= 8 * 3600 - 1, (a, b)
+    log = run(sc.gor_step(), seed=0, ml=ml.load(), log_every=10)
+    assert not _raises(log, "ADV-110")
