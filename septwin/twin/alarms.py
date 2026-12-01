@@ -76,6 +76,15 @@ RATIONALISATION = {
         "Check the band with try-cocks or sample points at several heights; check demulsifier injection and inlet "
         "temperature; if confirmed, lower the interface setpoint. Rule out a DPT-101 zero shift.",
         60, 600, 600, True, True),
+    "ADV-109": AlarmDef(
+        "ADV-109", "Oil leaving with the produced water (carry-under) suspected", "medium",
+        "Less oil leaves through the oil line than the gas flow says is coming in, at steady level: the difference "
+        "is leaving through the water line. Typical cause: an emulsion band at the water outlet, which a displacer "
+        "or DP interface reading cannot see.",
+        "Take a produced-water sample (oil in water) and check the interface with try-cocks; check demulsifier "
+        "injection and inlet temperature; consider lowering the interface setpoint. Rule out a well change that "
+        "altered the gas-oil ratio.",
+        60, 600, 600, True, True),
 }
 
 # thresholds (set, clear); clear is the deadband edge
@@ -88,6 +97,7 @@ BLOWBY_LEVEL = (0.70, 0.75)
 INFLOW_HIGH = (125.0, 118.0)
 LT_OFFSET_M = (0.05, 0.03)
 EMULSION_DELTA_M = (0.04, 0.025)   # drop of the DP interface below normal (assumed)
+CARRYUNDER_OIW = (0.05, 0.03)      # oil in water implied by the gas / oil-line balance
 
 
 class _Alarm:
@@ -230,6 +240,15 @@ class AlarmEngine:
             cause["ADV-108"] = (f"DP interface {100 * dlt:.0f} cm below its normal position while the dump loop "
                                 f"is in control: emulsion band about {lo:.2f} to {hi_:.2f} m thick "
                                 "(water fraction 0.5 to 0.8 assumed), or a DPT-101 zero shift or denser water.")
+        others9 = [k for k in ("ADV-101", "ADV-102", "ADV-103", "ADV-105", "ADV-106", "ADV-107") if A[k].active]
+        if others9:
+            self._busy9_until = o.t + 1800.0
+        cu = getattr(o, "oiw_carryunder", 0.0) if getattr(o, "carryunder_ready", False) else 0.0
+        quiet9 = o.t >= getattr(self, "_busy9_until", -1.0) and not getattr(o, "foam_suspected", False)
+        c["ADV-109"] = quiet9 and self._hyst(A["ADV-109"].cond, True, cu, *CARRYUNDER_OIW)
+        cause["ADV-109"] = (f"Oil line {getattr(o, 'carryunder_m3h', 0.0):.1f} m3/h short of the oil implied by FT-101G "
+                            f"at steady level: about {100 * cu:.0f}% oil in the produced water "
+                            "(gas-oil ratio learned in normal running), or the gas-oil ratio changed.")
         c["ADV-106"] = o.confidence == "low"
         cause["ADV-106"] = "; ".join(o.confidence_reasons)
         return c, cause

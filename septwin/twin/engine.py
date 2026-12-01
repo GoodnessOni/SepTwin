@@ -12,6 +12,7 @@ from .ekf import SeparatorEKF
 from .residuals import Residuals, DataQuality, Ewma
 from .foam import FoamDetector
 from .emulsion import EmulsionMonitor
+from .carryunder import CarryUnderMonitor
 
 RHO_W_SIGMA = 10.0        # assumed 1-sigma uncertainty of produced water density, kg/m3
 OFFSPEC_WIO = 0.02        # assumed off-spec limit, testing only
@@ -52,6 +53,9 @@ class TwinOutput:
     emulsion_m: float = 0.0       # estimated emulsion band thickness (phi assumed 0.65)
     emulsion_range_m: tuple = (0.0, 0.0)   # for phi 0.5 to 0.8
     emulsion_delta_m: float = 0.0  # drop of the DP interface below its normal position
+    carryunder_m3h: float = 0.0   # oil leaving through the water line (gas vs oil line balance)
+    oiw_carryunder: float = 0.0   # oil in water implied by it, fraction
+    carryunder_ready: bool = False
 
 
 class SepTwin:
@@ -72,6 +76,9 @@ class SepTwin:
                                      floor=0.01, max_step=0.2)
         self.foam_det.flow_floor = [100.0]
         self.emul = EmulsionMonitor(self.p.interface_sp, self.p.dump_capacity_m3h)
+        self.cu = CarryUnderMonitor()
+        self._hl_s = None
+        self._hl_rate = 0.0
         self._foam_prev = False
         self._foam_change_t = None
         self._prov = False
@@ -240,6 +247,17 @@ class SepTwin:
         wio = wio_ml if use_ml_wio else wio_phys
         if use_ml_oiw:
             oiw = oiw_ml
+        # oil carry-under from the gas / oil-line balance (works with any interface sensor)
+        if self._hl_s is not None:
+            self._hl_rate += min(1.0, dt / 300.0) * ((hl - self._hl_s) / dt - self._hl_rate)
+        self._hl_s = hl
+        if self.cfg.carryunder_monitor and ok("FT-101G") and ok("FT-101O") and ok("FT-101W"):
+            # not gated on the twin's interface rate: carry-under itself upsets the water balance
+            gate = (not self.foam_suspected and not self._prov and abs(self._hl_rate) * 60.0 < 0.005
+                    and not low)
+            self.cu.update(v["FT-101G"], v["FT-101O"], v["FT-101W"], wio, dt, gate, freeze=delta > 0.025)
+            if self.cu.ready and self.cu.oiw > 0.02:
+                oiw = max(oiw, self.cu.oiw)
         out = TwinOutput(
             t=m.t, h_l=hl, h_i=hi, h_i_band=band, interface_available=self.cfg.dp_fitted,
             q_in_m3h=qin, wc=wc, rate_hi_m_per_min=rate * 60.0, time_to_limit_min=ttl,
@@ -253,7 +271,8 @@ class SepTwin:
             ml_status=ml_status, soft_sensor_source="ml" if use_ml_wio else "physics",
             lt_bias_m=lt_bias_m, dp_bias_pa=dp_bias_pa, foam_suspected=bool(self.foam_suspected or self._prov),
             emulsion_m=emul_l, emulsion_range_m=self.emul.thickness_range_m(),
-            emulsion_delta_m=self.emul.delta if emul_ok else 0.0)
+            emulsion_delta_m=self.emul.delta if emul_ok else 0.0,
+            carryunder_m3h=self.cu.carry_m3h, oiw_carryunder=self.cu.oiw, carryunder_ready=self.cu.ready)
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
         return out

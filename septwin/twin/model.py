@@ -30,7 +30,8 @@ class TwinConfig:
     foam_thr_on: float = 1.8
     foam_thr_off: float = 1.4
     foam_persist_s: float = 300.0
-    emulsion_monitor: bool = True      # emulsion band estimate and ADV-108
+    emulsion_monitor: bool = True        # emulsion band estimate and ADV-108
+    carryunder_monitor: bool = True      # oil carry-under (gas vs oil line) and ADV-109
     gor_assumed: float | None = None   # None: design GOR; set to test a GOR error
 
 

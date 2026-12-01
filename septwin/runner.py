@@ -15,7 +15,8 @@ TRUTH_KEYS = ("h_l", "h_i", "q_in_m3h", "wc", "water_in_oil", "oil_in_water", "b
               "u_water", "foam", "q_water_m3h", "h_w", "h_e", "emul_l")
 TWIN_KEYS = ("h_l", "h_i", "h_i_band", "q_in_m3h", "wc", "time_to_limit_min",
              "water_in_oil", "water_in_oil_phys", "water_in_oil_ml", "oil_in_water", "blowby",
-             "lt_bias_m", "dp_bias_pa", "foam_suspected", "emulsion_m")
+             "lt_bias_m", "dp_bias_pa", "foam_suspected", "emulsion_m",
+             "carryunder_m3h", "oiw_carryunder", "carryunder_ready")
 
 
 @dataclass

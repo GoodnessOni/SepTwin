@@ -127,7 +127,9 @@ class SeparatorPlant:
         n_bb = bb * p.bb_gas_kmol_s
 
         dv_l = q_in - q_oil - q_w - q_lco
-        water_out = q_w + wio * (q_oil + q_lco)
+        # the water line carries oil droplets (oil in water); that oil leaves the oil inventory,
+        # so in steady state the oil line flow drops by the same amount (carry-under)
+        water_out = q_w * (1.0 - oiw) + wio * (q_oil + q_lco)
         dv_w = wc * q_in - water_out
         self.v_l += dt * dv_l
         self.v_w += dt * dv_w
