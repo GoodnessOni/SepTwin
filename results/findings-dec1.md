@@ -191,3 +191,18 @@ https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/market
 https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/level/documents/dl-rmt-5300-level-transmitter-guided-wave-radar-78542.pdf
 Even then a 4 cm band is at the edge (Emerson's minimum separable top layer is 25 mm). Honest answer: a 4 cm band is
 also of little process consequence; the twin targets bands that matter (tens of cm) and says so.
+
+## Round 3 step 5: 6-seed evaluation, 90 runs (SIMULATED), results/evaluation.md (round 2 kept as evaluation_round2_dec1.md)
+Guarantees: quiet 0 advisories in 144 h (same); ADV-102 12/12 before the limit, median lead 23.2 min (was 23.3).
+| Item | Round 2 | Round 3 |
+| emulsion_displacer detected | 0/6 | 6/6 by ADV-109, median 2.55 h (band starts 1.0 h) |
+| emulsion_displacer oil-in-water MAE | 13.36 pp | 1.11 pp (truth up to 25.9%) |
+| emulsion (top sensor) oil-in-water MAE | 2.2 pp | 1.24 pp (truth up to 5.6%) |
+| emulsion (top sensor) ADV-108 | 6/6, 1.59 h | 6/6, 1.59 h; ADV-109 also in 5/6, 1.45 h |
+| emulsion_thin (4 cm) | 0 alarms | 0 alarms (true oil in water 0.0%: no consequence to see) |
+| false ADV-109 in 54 non-emulsion runs | n/a | 0 |
+| false ADV-108 in 54 non-emulsion runs | 2 | 2 (stuck dump valve, unchanged) |
+| foaming interface RMS | 0.111 m | 0.111 m |
+Worse: ML water-in-oil MAE 0.108 -> 0.118 pp; one ML test fails (ML 0.0080 vs physics 0.0073 x 1.1 on a surge run) because
+the ML layer was trained on the old plant, where oil in water did not leave the oil inventory. Next: retrain and re-check.
+ADV-109 chatters a little in the top-sensor emulsion case (11 raises in 6 runs).
