@@ -106,7 +106,7 @@ INFLOW_HIGH = (125.0, 118.0)
 LT_OFFSET_M = (0.05, 0.03)
 EMULSION_DELTA_M = (0.04, 0.025)   # drop of the DP interface below normal (assumed)
 CARRYUNDER_OIW = (0.05, 0.02)
-LOOP_GAP_M = (0.12, 0.07)          # DP interface vs setpoint; 12 cm is above normal quiet wander
+LOOP_GAP_M = (0.10, 0.06)          # 10 cm; 30 min on-delay filters quiet wander
 
 
 class _Alarm:
@@ -285,17 +285,12 @@ class AlarmEngine:
             recent = getattr(o, "sg_age_s", math.inf) < 7200.0
             calm = getattr(o, "dump_valve_checked", False) and not getattr(o, "dump_valve_fault", False) \
                 and qw_rise < 2.0 and not self._sat
-            # at most one request per episode: no re-request within 8 h unless the gap has grown
-            # by at least 3 cm since the last request (same drift getting worse)
+            # at most one request per episode: no re-request within 8 h
             last_t = getattr(self, "_110_t", -1e18)
-            last_g = getattr(self, "_110_gap", 0.0)
-            cooldown = (o.t - last_t) < 8 * 3600.0 and abs(gap) < last_g + 0.03
+            cooldown = (o.t - last_t) < 8 * 3600.0
             settling = bool(getattr(o, "gor_change", False))
             c["ADV-110"] = (calm and not recent and not cooldown and not settling
                             and self._hyst(A["ADV-110"].cond, True, abs(gap), *LOOP_GAP_M))
-            if c["ADV-110"] and not A["ADV-110"].active:
-                # remember this episode when the on-delay is about to start, and again at raise
-                self._110_pending_gap = abs(gap)
             cause["ADV-110"] = (f"DP interface estimate {100 * gap:+.0f} cm from setpoint while the dump loop is calm "
                                 f"(last check: {getattr(o, 'sg_verdict', 'none')}).")
         c["ADV-106"] = o.confidence == "low"
@@ -326,7 +321,6 @@ class AlarmEngine:
                 a.active_since = o.t
                 if aid == "ADV-110":
                     self._110_t = o.t
-                    self._110_gap = getattr(self, "_110_pending_gap", abs(getattr(o, "dp_loop_gap_m", 0.0)))
             elif (was and a.off_timer >= a.d.off_delay_s
                   and o.t - (a.active_since if a.active_since is not None else -math.inf) >= a.d.min_active_s):
                 a.active = False
