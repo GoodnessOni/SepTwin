@@ -255,3 +255,16 @@ one-minute criterion, but it is still two raises for one event, so it is fixed t
   control room; suppressing would also hide a real hazard. Fixed what can be: the cause text now says the dump loop is
   not opening, so DPT-101 or the local interface transmitter is wrong, check with try-cocks or the sight glass.
   Minimal extra: a periodic sight-glass or try-cock reading entered into the twin (LG-101 input already exists).
+
+## Round 4 full sweep (6 seeds, 120 runs, SIMULATED): results/evaluation_round4_dec1.md
+Guarantees: quiet 0 advisories in 144 h; ADV-102 12/12 before the limit, median lead 23.0 min (round 3: 23.2).
+ML water-in-oil MAE 0.097 pp (round 3: 0.105). 82 tests pass.
+- GOR runs (step up, ramp, step down, well switch announced and silent): 30 runs, 0 advisories (before: ADV-109 in
+  gor_step and gor_ramp, false ADV-102/103 chains in gor_step_down and well switches).
+- ADV-109: emulsion_displacer 6/6, median 2.55 h (same as round 3, so no lead lost); emulsion top sensor 4 raises in
+  6 runs (round 3: 11 in 6); 0 false in 84 non-emulsion runs.
+- ADV-108: 0 false in 84 non-emulsion runs (round 3: 2, stuck valve); 6/6 true emulsion, median 1.59 h (same).
+- stuck_dump_valve ADV-103 now median about 0.95 h instead of 1.5 h (valve stuck at 0.5 h).
+- dp_drift ADV-103: 0 (round 3: 7). dp_drift still ADV-101 6 and ADV-102 9 (3 repeat raises): next step.
+- Worse: emulsion (top sensor) oil-in-water MAE 1.30 -> 1.65 pp, because the water-line consistency check now holds
+  back the carry-under figure when the water line does not confirm it.
