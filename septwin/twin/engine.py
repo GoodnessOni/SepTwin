@@ -75,6 +75,14 @@ class SepTwin:
         self._foam_prev = False
         self._foam_change_t = None
         self._prov = False
+        self._ltdp_f = None
+        self._ltdp_base = None
+        self._ltdp_above = 0.0
+        self._lt_s = self._sc_f = self._sc_b = None
+        self._sc_ratio = 1.0
+        self._ltdp_rel = 0.0
+        self._sc_age = 0.0
+        self.lt_dp_disagree_m = 0.0
         self._prov_start = None
         self.res = Residuals()
         self.dq = DataQuality(cfg.max_tag_age_s, cfg.flatline_samples)
@@ -112,8 +120,15 @@ class SepTwin:
             self.foam_det.update(v["LT-101"] if ok("LT-101") else float("nan"), dt, [gas])
         # Foam (or a failing LT) shows as extra sample-to-sample scatter on LT-101.
         if self.cfg.foam_detector == "v2":
-            self.foam_suspected = self.cfg.lt_bias and self.foam_det.suspected
+            # second, independent evidence: LT-101 against the level implied by DPT-101 with the
+            # interface at its setpoint (the dump loop holds it there). Foam lifts LT-101 but
+            # adds almost no weight, so LT-101 reads above the DP level.
+            self._lt_dp_update(v, ok, dt)
+            path_b = self._ltdp_above >= 300.0 and self._sc_ratio > 1.4
+            self.foam_suspected = self.cfg.lt_bias and (self.foam_det.suspected or path_b)
             jitter = max(1.0, self.foam_det.ratio)
+            if self.foam_det.excused and self._ltdp_rel > 0.03:
+                jitter = max(jitter, self._sc_ratio)
         else:
             self.foam_suspected = self.cfg.lt_bias and jitter > 1.8
         # The LT-101 bias is only learnable while foam is building up or collapsing,
@@ -136,10 +151,14 @@ class SepTwin:
             prov = (not self.foam_det.suspected and not self.foam_det.excused
                     and (self.foam_det.ratio > self.foam_det.thr_on
                          or (self._prov and self.foam_det.ratio > self.foam_det.thr_off)))
+            # while the scatter path is excused (inlet flow changing), LT-101 above the DP level
+            # together with raised scatter opens provisional learning instead
+            prov = prov or (not self.foam_suspected and self.foam_det.excused
+                            and self._ltdp_rel > 0.03 and self._sc_ratio > 1.4)
             if prov and not self._prov:
                 self.ekf.freeze_gas_scale()
                 self._prov_start = m.t
-            if not prov and not self.foam_det.suspected and self.foam_det.ratio < self.foam_det.thr_off:
+            if not prov and not self.foam_suspected and self.foam_det.ratio < self.foam_det.thr_off:
                 self._prov_start = None
             self._prov = prov
             learning = learning or prov
@@ -238,6 +257,35 @@ class SepTwin:
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
         return out
+
+    def _lt_dp_update(self, v, ok, dt):
+        if not (self.cfg.dp_fitted and ok("LT-101") and ok("DPT-101") and ok("FT-101W")):
+            return
+        p = self.p
+        in_ctrl = 0.05 * p.dump_capacity_m3h < v["FT-101W"] < 0.90 * p.dump_capacity_m3h
+        h_dp = ((v["DPT-101"] - float(self.ekf.x[5])) / 9.81 - (p.rho_water - p.rho_oil) * p.interface_sp) / p.rho_oil
+        d = v["LT-101"] - h_dp
+        # own LT-101 scatter, with a baseline that only learns while LT-101 and DP agree
+        lt = v["LT-101"]
+        e = 0.0 if self._lt_s is None else abs(lt - self._lt_s)   # sample-to-sample step: blind to slow drift
+        self._lt_s = lt
+        self._sc_f = e if self._sc_f is None else self._sc_f + min(1.0, dt / 300.0) * (e - self._sc_f)
+        if self._sc_b is None:
+            self._sc_b = max(self._sc_f, 1e-4)
+        self._ltdp_f = d if self._ltdp_f is None else self._ltdp_f + min(1.0, dt / 120.0) * (d - self._ltdp_f)
+        if self._ltdp_base is None:
+            self._ltdp_base = self._ltdp_f
+        rel = self._ltdp_f - self._ltdp_base
+        self.lt_dp_disagree_m = rel
+        self._ltdp_rel = rel
+        if rel < 0.03 and not getattr(self, "foam_suspected", False):
+            self._sc_age += dt
+            tau_b = 300.0 if self._sc_age < 1800.0 else 14400.0     # fast warm-up, then slow
+            self._sc_b += min(1.0, dt / tau_b) * (max(self._sc_f, 1e-4) - self._sc_b)
+        self._sc_ratio = self._sc_f / self._sc_b if self._sc_age >= 1800.0 else 1.0
+        if in_ctrl and rel < 0.03 and not getattr(self, "foam_suspected", False):
+            self._ltdp_base += min(1.0, dt / 14400.0) * (self._ltdp_f - self._ltdp_base)
+        self._ltdp_above = self._ltdp_above + dt if (in_ctrl and rel > 0.05) else 0.0
 
     def features(self, hl, hi, qin, wc, qo, qw, rate):
         r = self.res.values()
