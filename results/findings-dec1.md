@@ -237,3 +237,21 @@ first-out / consequential alarm suppression: https://www.emerson.com/is/content/
 EEMUA 191 logical suppression section 6.3.2: https://www.eemua.org/getattachment/9d3f8071-55c3-49bf-a74a-3bf6ad4a2e0f/Contents-EEMUA-Publication-191-Edition4-November-2024.pdf
 Plain note: ADV-109's pattern (raise, clear, raise again hours later) is "repeating", not chattering by the strict
 one-minute criterion, but it is still two raises for one event, so it is fixed the same way.
+
+## Round 4 progress 2 (SIMULATED, 3 seeds unless stated)
+- GOR detector made robust: first version (5% gas vs liquid, 2 min vs 30 min) fired 7 to 14 times per run in
+  surge, sluggish valve, slugging and stuck valve. Now two paths (fast: oil-to-gas ratio jump over 10% for 2 min;
+  slow: over 5% for 15 min, 10 min vs 60 min averages), gated on steady level and no liquid swing over 15%.
+  Fires once in gor_step, gor_step_down, well_switch_silent; 0 in slugging, emulsion, emulsion_displacer.
+- New scenarios well_switch (GOR -15%, inflow -10 m3/h, water cut 0.40 to 0.45, announced by WELL-SEL tag) and
+  well_switch_silent (same, not announced). Before: false ADV-102 + ADV-103 chains in 3/3 runs. After: 0/3 and 0/3.
+- Found and fixed: sluggish_dump_valve re-raised ADV-102 a second time (about 2.2 h) after my first valve-check
+  version; removed the valve fault from the ADV-102 look-ahead. Now 1 ADV-102 per run.
+- Found and fixed: "dump valve stuck" logic (ADV-103) fired whenever the interface ESTIMATE was high with steady dump
+  flow, including dp_drift (7 false ADV-103 in 6 runs in round 3) and well_switch_silent. Now it needs the valve to be
+  seen not following LIC-102.OP. dp_drift 3 seeds: 0 ADV-103.
+- Not fixable with these instruments: dp_drift still raises ADV-101 and ADV-102 (the twin's interface estimate follows
+  the drifting DP cell). DPT-101 drifting up and the local interface transmitter reading low look the same from the
+  control room; suppressing would also hide a real hazard. Fixed what can be: the cause text now says the dump loop is
+  not opening, so DPT-101 or the local interface transmitter is wrong, check with try-cocks or the sight glass.
+  Minimal extra: a periodic sight-glass or try-cock reading entered into the twin (LG-101 input already exists).
