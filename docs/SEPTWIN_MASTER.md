@@ -505,6 +505,8 @@ Not downloaded: the IEEE DataPort copy of the Cranfield facility data (needs a l
 
 The repo documentation (`data/README.md`) lists intended uses ("realistic slugging inflow shapes", "realistic water cut ranges", "tank level noise and fault examples"). The code does not do these things for 3W, Volve or UNIVPM. In this file the honest line is: real public data was used to test the foam detector, flatline rule and noise assumptions; Volve and 3W were inspected, not used to set simulator inputs. If a slide says otherwise, the code must be changed first (planned item, section 10).
 
+**Correction already given to the owner.** On 1 Dec 2026, before this file was written, OG (the assistant) told Goodness that Petrobras 3W shaped the inflow surges, that Volve set the water-cut ranges, and that UNIVPM gave the noise and fault examples. That was wrong: those uses are listed as intentions in `data/README.md` but are not implemented in the code (see C8). The correction has been given to him. Use only section 7.2 from now on.
+
 ### 7.4 Real-data results (`results/real_data_check.md`, `results/foam_model_real.md`; scripts `scripts/real_data_check.py`, `scripts/foam_scatter_model.py`)
 
 Test conditions: 42 real series (four PRONTO LI502 files plus 38 Cranfield 2015 series), 87.3 hours in total, **no foam anywhere, so every flag is a false trigger**; no interface reading anywhere.
@@ -705,24 +707,69 @@ Real data from a station is hard to get; we asked on 1 Dec; the request for real
 
 ## 12. Opening statistics and industry evidence (checked Dec 1, 2026)
 
-**STATUS: INCOMPLETE. READ THIS FIRST.** The parent agent asked that this section carry six checked facts (with their caveats and a "not usable" list) found by the research worker on 1 Dec. **The text of those six facts was not available to the writer of this file** (it was in an earlier conversation turn that was lost when the working context was compacted; the transcript search tool returned no record; no file on the box holds it; `/workspace/isnac-pitch-research/` contains only `proposal-full.txt`). To avoid inventing statistics, none are written here.
+**Plain words.** These six facts were checked by the research worker on 1 Dec 2026 and were written into this file the same evening from that list. **They were not re-fetched or re-read by the writer of this file.** Use only what is written below, with the caveat spoken in the same breath. Fact 1 is the recommended opener. Do not use anything in the "Not usable" list, and do not say "Shell took seven years".
 
-What to do: paste the research worker's six facts, with the source URL, date read and caveat for each, into the table below and delete this status block. Each row must say: the fact, who published it, the URL, the date it was read, what it does NOT show, and whether it may be used as an opening line.
+Honesty rules that apply to any opening line (accepted by the owner on 30 Nov): ISA did not assign the separator problem; say "many older stations", not "most"; do not invent a percentage of Nigerian stations; the NGN 2.5 million DP transmitter is our estimate and not "cheap"; read-only advisory and ISA-18.2 alarms are normal practice, not our unique selling point.
 
-| # | Fact (exact wording and number) | Source and URL | Date read | Caveat (what it does not prove) | May use in the opening? |
-| --- | --- | --- | --- | --- | --- |
-| 1 | PENDING | | | | |
-| 2 | PENDING | | | | |
-| 3 | PENDING | | | | |
-| 4 | PENDING | | | | |
-| 5 | PENDING | | | | |
-| 6 | PENDING | | | | |
+### 12.1 The six checked facts
 
-Not usable list: PENDING.
+All six were read on 1 Dec 2026 by the research worker, and were not re-fetched here.
 
-Statements from the owner's accepted honesty rules that apply to any opening statistic: ISA did not assign the separator problem; say "many older stations", not "most"; do not claim an invented percentage; the NGN 2.5 million DP transmitter is our estimate and not "cheap"; read-only advisory and ISA-18.2 alarms are normal practice, not our unique selling point.
+**1. Recommended opener. NEITI, sediment and water not more than 0.5% at the terminals.**
 
-Verified-by-me facts that may be used (these are from the repo and sources in this file, not statistics about the industry): the datasheet figures in section 6.2 are as read by the research worker, not by me; the PIA text in section 11.2 was checked by me by web search on 1 Dec.
+- Fact: NEITI Oil and Gas Industry Audit 2017 (published Nov 2019), section 2.1: "The gas is first removed from the crude oil at flow stations... Water is later removed from crude oil leaving an exportable crude oil base, sediment and water not more than 0.5% at the terminals."
+- Source: Nigeria Extractive Industries Transparency Initiative (NEITI). https://eiti.org/sites/default/files/attachments/oga-2017-report.pdf
+- Caveat: the audit year is 2017; no newer official table was found; no naira penalty is given. This is a sales-specification fact, not a cost of separator upsets.
+- May use: **yes, as the recommended opener.** It shows why the oil-water cut matters in Nigeria, in an official source, without inventing a cost.
+
+**2. SPE JPT, separators are the backbone of the upstream facility.**
+
+- Fact: Graeme Smith, "Savvy Separator: Operational Troubleshooting of Separators", SPE Journal of Petroleum Technology, 26 Jan 2017: separators "are the backbone of the upstream facility"; poor performance gives liquids in the gas, "high BS&W in the oil not meeting sales specification targets, and high OIW", with "serious knock-on effects, ranging from equipment damage to large losses in revenue."
+- Source: https://jpt.spe.org/savvy-separator-series-operational-troubleshooting-separators
+- Caveat: not Nigeria-specific. No cost figure. "Large losses" is qualitative.
+- May use: yes, as industry context after fact 1. Do not attach a naira or dollar amount to it.
+
+**3. Equinor, Johan Sverdrup: more than NOK two billion in the first year.**
+
+- Fact: Equinor news, 5 Oct 2020: digital technologies at Johan Sverdrup "increased earnings by more than NOK two billion" in the first year, partly via "the digital twin, which is a virtual copy of the platform". Equinor also describes an Echo digital twin on 53 facilities.
+- Sources: https://www.equinor.com/news/archive/20201005-johan-sverdrup-first-year and https://www.equinor.com/energy/digital-twin
+- Caveat: a new Norwegian offshore field, not a Nigerian brownfield flow station. Several digital tools were combined; the NOK two billion is not a digital-twin-only figure.
+- May use: yes, only if the caveats are said with it. Do not imply SepTwin would deliver a similar return.
+
+**4. IEA, digital technologies could decrease production costs 10% to 20%.**
+
+- Fact: International Energy Agency, *Digitalisation and Energy*, 5 Nov 2017: "Widespread use of digital technologies could decrease production costs between 10% and 20%."
+- Source: https://www.iea.org/reports/digitalisation-and-energy
+- Caveat: the word is "could". The report is from 2017. The range includes subsurface work, not only surface facilities or separators.
+- May use: only with "could", the year, and "includes subsurface". Do not present 10 to 20% as a SepTwin result.
+
+**5. Older Nigerian stations still exist; some have been described as pneumatic.**
+
+- Fact: NNPC Industry History (archived 12 Sep 2015): oil discovered at Oloibiri in 1956, production from 1958. SPE ATCE 2024 paper: Ughelli East, Ughelli West and Utorogu were discovered in 1959, 1960 and 1964 and are still producing. Lee Engineering project page (NPDC Odidi and Jones Creek): "Upgrading of the flow station from Pneumatic operations to electrically operated".
+- Sources: https://web.archive.org/web/20150912082300/http://www.nnpcgroup.com/NNPCBusiness/BusinessInformation/OilGasinNigeria/IndustryHistory.aspx ; SPE ATCE 2024 abstract: https://onepetro.org/SPEATCE/proceedings-abstract/24ATCE/24ATCE/D031S041R003/563561 ; Lee Engineering (undated contractor page, example only): https://lee-engineering.net/projects/revamp-of-odidi-cpf-and-jones-creek-flow-station/
+- Caveat: these show that some fields and stations are old, and that at least one contractor describes a pneumatic-to-electric upgrade. They do not show how many Nigerian stations cannot see the interface, or that "most" are pneumatic. The Lee Engineering page is undated and is a contractor's own project page.
+- May use: yes, to support "many older stations". **Never upgrade this to "most".**
+
+**6. Shell Nyhamna digital twin: about 100 million Norwegian kroner; implementation took six months.**
+
+- Fact: Kongsberg, 10 Oct 2019, about 100 million Norwegian kroner for a dynamic digital twin, with virtual sensors for non-instrumented parts. Chemical Processing, 17 Apr 2023: the front-end implementation "has taken six months"; a "significant", commercially sensitive reduction in maintenance downtime.
+- Sources: https://www.kongsberg.com/news/news-archive/2019/kongsberg-digital-and-shell-signs-agreement-on-kognifai-dynamic-digital-twin/ and https://www.chemicalprocessing.com/design-simulation/article/33003499/training-on-digital-twins-reveals-performance-gaps-opportunities
+- Caveat: no published figure for the downtime saving. The plant is a Norwegian gas processing plant, not a Nigerian flow station. **"Shell took seven years" is unconfirmed: do not use that phrase.**
+- May use: yes, as an example that a large operator paid for a twin and that a published implementation took months, not years. Do not invent a timeline or a saving.
+
+### 12.2 Not usable (checked Dec 1, 2026; do not put these in the pitch)
+
+- No official Nigerian figure was found for the cost or frequency of separator upsets, or for produced-water volume.
+- Emerson vendor maths of the form "0.1% = $8 million": vendor calculation, not an official or field-measured figure.
+- McKinsey 2014 "$220 to 260 million" "up to" brownfield figure: old and general, not separator-specific.
+- A McKinsey refining digital-twin figure: wrong sector (refining, not upstream separation).
+- "Shell took seven years": unconfirmed; do not use (see fact 6).
+
+### 12.3 How to use fact 1 as the opener (suggested wording, not a script that must be read word for word)
+
+"In Nigeria, export crude has to leave the terminals with sediment and water not more than 0.5 percent. That is from the NEITI Oil and Gas Industry Audit for 2017, published in 2019. The gas comes off at the flow station, and the water is taken out so the crude can meet that limit. At many older stations the oil-water boundary inside the separator is not on the control-room screen, so the station finds out late. We have not found an official naira cost for those events, and we will not invent one."
+
+Other facts from this file that may be used, but are not industry statistics: the datasheet figures in section 6.2 (as read by the research worker, not by the writer of this file); the Petroleum Industry Act text in section 11.2 (checked by web search on 1 Dec).
 
 ---
 
@@ -818,7 +865,7 @@ Verified-by-me facts that may be used (these are from the repo and sources in th
 | C5 | The 27 Nov confirmation (sent 16:50 WAT, after the 4:00 PM deadline) told ISA that David would attend; the owner now plans to present alone. The website allows individual or groups of up to 2. No ISA reply on David's passport photo was found | Gmail, section 2 | Owner to decide whether to tell ISA; the solo-presenter WhatsApp message to David is still open (parent knows) |
 | C6 | The proposal's first-run script is not on the machine; the rebuilt simulator does not reproduce the proposal's numbers exactly (rebuild: 2% crossing at 2.03 h; proposal: 1.94 h, alarm at 1.61 h, RMS 0.051 m, max 0.142 m, config A RMS 0.52 m; what-if peak 1.046 m and 65.8 min above 2%) | `PLAN.md`, section 4 | Do not say the demo is the proposal's run; say it is a rebuild |
 | C7 | Outreach emails claim "caught all 12 test upsets about 20 minutes early with no false alarms" (current median 23.0 min; one ADV-110 check request in 144 quiet hours) and "checked against Cranfield" (foam and data handling only) | section 11.1 | Use the precise wording in the pitch |
-| C8 | Documented data uses vs code: 3W, Volve, UNIVPM and Zlobin are downloaded and cited but not used to set simulator inputs; chat claims that 3W shaped inflow surges, Volve set water-cut ranges and UNIVPM gave noise and faults are not backed by code | section 7.3 | Say only what section 7.2 says, or wire the data in first |
+| C8 | Documented data uses vs code: 3W, Volve, UNIVPM and Zlobin are downloaded and cited but not used to set simulator inputs. On 1 Dec, OG told Goodness that 3W shaped inflow surges, Volve set water-cut ranges and UNIVPM gave noise and faults; that was wrong (those uses are only stated as intentions in `data/README.md`) and has been corrected to him. | section 7.3 | Say only what section 7.2 says, or wire the data in first. Do not repeat the earlier claim. |
 | C9 | `docs/HOSTING.md` says not deployed; Render emailed a failed deploy for service `septwin` (commit `29f579d`, 20:02 WAT). Whether a live demo exists is unknown; Render MCP needs a workspace id and was not queried | Gmail `1a232fcbaa8b3d2b` | Check Render before promising a link |
 | C10 | `demo/REHEARSAL.md` timings (about 16 min lead on seed 2) and `demo/septwin-fallback.mp4` (3 min 43 s, 24 Nov) predate the 1 Dec upgrades | `demo/` | Re-run the rehearsal and re-record if used |
 | C11 | Plant and twin share the same correlations (same-model test); the main campaign gives the twin the exact gas-oil ratio; the 5% gas-oil ratio sensitivity was run on 3 seeds once | `physics.py` | State in the pitch (L1) |
@@ -827,7 +874,7 @@ Verified-by-me facts that may be used (these are from the repo and sources in th
 | C14 | The 23 Nov video submission is from owner memory notes only; no Gmail receipt found | section 2 | Confirm with the Google Form record |
 | C15 | ML is worse than physics on crossed hazard runs in round 4 (0.575 vs 0.422 pp) though better on all runs (0.107 vs 0.162) | section 8.2 | Do not present ML as the core |
 | C16 | The 30 Nov prep meeting, the round 1 build discussion and the NUPRC draft could not be read from the transcripts; they are known only from owner memory notes and the repo | section 2.3, 11 | Treat details as UNCERTAIN |
-| C17 | Section 12 (opening statistics) is empty: the research worker's six facts were not available to this writer | section 12 | Parent to supply the text |
+| C17 | Section 12 was empty in the first edition of this file because the research worker's six facts were not in the writer's working context. Filled the same evening (1 Dec, about 22:10 WAT) from the list the parent supplied, marked as not re-fetched. | section 12 | Closed for the six facts. Re-open only if a source is later found to be wrong. |
 | C18 | ADV-104 (blow-by) is never exercised by any evaluation scenario (0 raises in every round 4 scenario; whether any scenario is capable of driving total level below 0.70 m was not checked) | section 8.3 | State as untested in evaluation, or add a scenario |
 | C19 | Round 3 interface RMS (about 0.039 m) is inferred, not quoted from a source; the proposal target T1 is met only on quiet and hidden-hazard runs, not on foaming, level drift and DP drift | section 8.2 | Quote the round 4 figures only |
 | C20 | `requirements.txt` lacks pandas and pyarrow, which the real-data scripts import; the local venv has them (pandas 3.1.2, pyarrow 26.0.1) | `requirements.txt` | Add them if the data scripts are to be reproducible |
@@ -840,3 +887,4 @@ Verified-by-me facts that may be used (these are from the repo and sources in th
 | Date and time (WAT) | Change | By |
 | --- | --- | --- |
 | 1 Dec 2026, evening | File created from the repo at commit `f01df5b`, the ISA emails, the proposal PDF, the video script and owner memory notes. Sections 1 to 16 written; section 12 left pending (C17); ADV-110 verification pending (C3) | OG (Grok Bot), delegated by the owner's request of 1 Dec |
+| 1 Dec 2026, 22:10 WAT | Section 12 filled with the six industry facts checked by the research worker on 1 Dec (not re-fetched here), plus the "not usable" list. Section 7.3 and C8 updated: OG's 1 Dec claim that 3W, Volve and UNIVPM shaped simulator inputs was wrong and has been corrected to the owner. C17 closed. | OG (Grok Bot), same request |
