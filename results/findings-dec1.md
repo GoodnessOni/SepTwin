@@ -133,3 +133,19 @@ in control; ADV-108.
 - Twin oil-in-water MAE in emulsion runs 2.2 pp (truth up to 5.8%): carry-under estimate still poor.
 - Tests: all pass (step 4 alarm count 8; ADV-107 text uses provisional foam flag).
 - PUSHED 1 Dec: origin https://github.com/GoodnessOni/SepTwin main 998503b..9f8046b (no force). Raw data not committed (data/* ignored).
+
+# Round 3 (1 Dec, after 13:44): solve foam blind time, emulsion displacer/thin, oil-in-water
+Plan: (1) learned expected-scatter model from real Cranfield data, split by series; (2) oil carry-under monitor from
+FT-101O vs FT-101G (oil leaving by the water line shows as less oil-line flow per unit gas); (3) thin band physics check.
+
+## Round 3 step 1: foam detector v3 on REAL held-out data (scripts/foam_scatter_model.py -> results/foam_model_real.md)
+Expected level scatter learned (gradient boosting) from inlet air/water level, change and fluctuation, separator pressure
+noise and valve noise; split by series, stratified so each condition (normal, 6 seeded faults incl. slugging) is in training;
+threshold picked out-of-sample (leave-one-series-out) for <= 0.5 false triggers/day on training series.
+Held out: 20 real series, 42.8 h (no foam):
+- v2: 11.0% flagged, 5.05 false triggers/day, blind 54.7%.
+- v3: 7.0% flagged, 1.68 false triggers/day, blind 7.8% (warm-up only, never excused).
+- Semi-synthetic foam (simulated foam signature, scatter up to 4x, added to real held-out series): v2 6/21, v3 8/21.
+Honest reading: unexplained normal scatter on these rigs varies about 4-5x, so a 4x foam scatter rise cannot be
+separated reliably by scatter alone, whatever the model. Scatter is weak evidence; a second independent signal is needed.
+In-sample thresholds (first attempt) gave 21/21 detection but 10 false triggers/day on held-out: overfitting, discarded.
