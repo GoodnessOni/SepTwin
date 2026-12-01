@@ -198,7 +198,7 @@ class AlarmEngine:
             self._stuck = stuck
             # with the dump valve out of authority (saturated or not responding) the rise
             # will not self-correct, so the advisory looks further ahead
-            no_authority = sat or stuck or bool(getattr(o, "dump_valve_fault", False))
+            no_authority = sat or stuck
             k = 0 if not A["ADV-102"].cond else 1
             ttl_lim = CARRY_TTL_MIN[k] + (25.0 if no_authority else 0.0)
             hi_min = CARRY_HI_MIN[k] - (0.09 if no_authority else 0.0)

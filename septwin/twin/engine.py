@@ -81,7 +81,8 @@ class SepTwin:
         self.foam_det.flow_floor = [100.0]
         self.emul = EmulsionMonitor(self.p.interface_sp, self.p.dump_capacity_m3h)
         self.cu = CarryUnderMonitor()
-        self._gr = dict(gf=None, gs=None, lf=None, ls=None, of=None, os=None, until=-1.0, n=0, last=-1e9)
+        self._gr = dict(gf=None, gs=None, lf=None, ls=None, of=None, os=None,
+                        gf2=None, gs2=None, lf2=None, ls2=None, of2=None, os2=None, until=-1.0, n=0, last=-1e9)
         self._dv = dict(op=None, qw=None, k=1.0, gap=0.0, t_bad=0.0, fault=False, age=0.0)
         self._hl_s = None
         self._hl_rate = 0.0
@@ -310,24 +311,38 @@ class SepTwin:
         def ew(k, x, tau):
             d[k] = x if d[k] is None else d[k] + min(1.0, dt / tau) * (x - d[k])
         g, qo, qw = v["FT-101G"], v["FT-101O"], v["FT-101W"]
-        ew("gf", g, 120.0); ew("gs", g, 1800.0)
-        ew("lf", qo + qw, 120.0); ew("ls", qo + qw, 1800.0)
-        ew("of", qo, 120.0); ew("os", qo, 1800.0)
+        ew("gf", g, 600.0); ew("gs", g, 3600.0)
+        ew("lf", qo + qw, 600.0); ew("ls", qo + qw, 3600.0)
+        ew("of", qo, 600.0); ew("os", qo, 3600.0)
+        ew("gf2", g, 120.0); ew("gs2", g, 1800.0)
+        ew("lf2", qo + qw, 120.0); ew("ls2", qo + qw, 1800.0)
+        ew("of2", qo, 120.0); ew("os2", qo, 1800.0)
         rel = lambda a, b: abs(a / max(b, 1e-6) - 1.0)
+        # fast path for a clear step (well switch): ratio jump over 10% within minutes
+        jump = (abs((d["gf2"] / max(d["gs2"], 1e-6) - 1.0) - (d["of2"] / max(d["os2"], 1e-6) - 1.0)) > 0.10
+                and rel(d["lf2"], d["ls2"]) < 0.15 and abs(self._hl_rate) * 60.0 < 0.005)
         # gas moved by more than the oil line explains: the oil-to-gas ratio itself jumped
         dg = d["gf"] / max(d["gs"], 1e-6) - 1.0
         do = d["of"] / max(d["os"], 1e-6) - 1.0
-        step = (abs(dg - do) > 0.05 and not self.foam_suspected and not self._prov and t > 1800.0)
+        # level steady and no large liquid swing (surges and slugs move gas and oil with
+        # different lags and would look like a ratio change)
+        calm = abs(self._hl_rate) * 60.0 < 0.005 and rel(d["lf"], d["ls"]) < 0.15
+        step = (abs(dg - do) > 0.05 and calm and not self.foam_suspected and not self._prov and t > 3600.0)
         d["t_on"] = d.get("t_on", 0.0) + dt if step else 0.0
+        d["t_jump"] = d.get("t_jump", 0.0) + dt if (jump and not self.foam_suspected and not self._prov
+                                                    and t > 1800.0) else 0.0
         # a real carry-under moves flow from the oil line to the water line; if that pattern is
         # present, a gas wobble is not allowed to re-learn it away
         cu_real = self.cu.consistent and self.cu.oiw > 0.02
-        if d["t_on"] >= 300.0 and t - d["last"] > 600.0 and not cu_real:
+        if (d["t_on"] >= 900.0 or d["t_jump"] >= 120.0) and t - d["last"] > 1800.0 and not cu_real:
             d["last"] = t
             d["n"] += 1
             d["until"] = t + 3600.0
             self.ekf.reopen_gas_scale(0.2)
             self.cu.rebase()
+            d["gs"], d["os"], d["ls"] = d["gf"], d["of"], d["lf"]   # new normal from here
+            d["gs2"], d["os2"], d["ls2"] = d["gf2"], d["of2"], d["lf2"]
+            d["t_on"] = d["t_jump"] = 0.0
         self.gor_change = t < d["until"]
 
     def _dump_valve_check(self, v, ok, dt):
