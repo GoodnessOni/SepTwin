@@ -159,3 +159,35 @@ Worst-case test (scatter path forced "excused" all the time, as if the inlet flo
 - foaming: without path B flagged 0%, interface RMS 0.514 m; with path B flagged 73%, RMS 0.116 m.
 - quiet, level_drift, surge: 0% flagged both ways (no new false foam).
 Limitation: real Cranfield rigs have no DP on the same vessel, so path B is checked in simulation only.
+
+## Round 3 step 3: emulsion seen through its consequence, oil carry-under (SIMULATED)
+Plant fix first: the simulated water line now really carries its oil (before, oil in water was reported but not removed
+from the oil inventory, so the oil line flow did not drop). Mass balance still closes (balance test).
+New monitor septwin/twin/carryunder.py: oil in = FT-101G / gas-oil ratio, oil out of the oil line = FT-101O x (1 - water
+in oil). The ratio (oil line / gas) is learned in normal running and frozen while carry-under is suspected; the gap is
+oil leaving with the water. Gated: no foam, steady total level, steady inlet and dump flow, twin confidence normal.
+Works with ANY interface sensor (displacer, DP or none), because it uses only the three outlet flow meters.
+New advisory ADV-109 "Oil leaving with the produced water (carry-under) suspected": set 5% oil in water, clear 3%, 600 s.
+First check, seed 0:
+- emulsion_displacer: twin oil-in-water MAE 10.88 pp before the monitor, 1.19 pp with it (truth up to 25.9%).
+- quiet 6 h: largest estimate 2.4% (truth 0), below the 5% set point. surge: largest 1.5%.
+- slugging: monitor never valid (flows never steady), so it stays silent there by design.
+Limit, plainly: a real change in gas-oil ratio (well switch) looks the same as carry-under to these meters. Gas-oil ratio
+normally changes over days to weeks and an emulsion over hours; the ratio is learned slowly (6 h) and the advisory text
+says "or the gas-oil ratio changed". Minimal extra measurement that removes this: an oil-in-water analyser on the water
+outlet (fluorescence type) or a water-cut meter on the inlet.
+
+## Round 3 step 4: the 4 cm band (physics, not fixable with DP)
+4 cm band, water fraction 0.75: the mass-equivalent interface the DP cell sees moves only (1 - 0.75) x 4 cm = 1 cm, which
+is 170 kg/m3 x 9.81 x 0.01 m = about 17 Pa. Rosemount 3051 installed total performance is 0.14% of span (about 35 Pa on a
+25 kPa span) and 10-year stability 0.2% of URL:
+https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/pressure/documents/doc-rosemount-3051-00813-0105-4001.pdf
+So 17 Pa is below what the DP cell can promise: not reliably detectable by DP, and no algorithm changes that. The flow
+balance does not see it either, because a 4 cm band leaves about 3 cm less free water and almost no extra oil in water.
+Minimal extra measurement: a guided wave radar interface transmitter that reports both the emulsion top and the water
+interface (Emerson describes measuring both with one probe in a desalter, and says layers under 50 mm do not stop the
+interface measurement):
+https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/marketing/products/level/documents/doc-rosemount-00830-2300-4530.pdf
+https://www.emerson.com/is/content/emerson/en/measurement-instrumentation/technical/products/level/documents/dl-rmt-5300-level-transmitter-guided-wave-radar-78542.pdf
+Even then a 4 cm band is at the edge (Emerson's minimum separable top layer is 25 mm). Honest answer: a 4 cm band is
+also of little process consequence; the twin targets bands that matter (tens of cm) and says so.
