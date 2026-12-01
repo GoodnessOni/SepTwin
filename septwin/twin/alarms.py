@@ -92,7 +92,7 @@ RATIONALISATION = {
         "interface transmitter is wrong, and carry-over advisories may be false or missed until it is checked.",
         "Read the interface on the sight glass or try-cocks and enter it as LG-101; the twin then re-zeroes "
         "DPT-101 or reports the local interface transmitter as faulty.",
-        60, 900, 60, False, True),
+        60, 900, 1800, False, True, 3600.0),
 }
 
 # thresholds (set, clear); clear is the deadband edge
@@ -255,7 +255,10 @@ class AlarmEngine:
                 self._busy_until = o.t + 1800.0
             res = getattr(o, "residuals", {}) or {}
             resid_ok = all(abs(res.get(k, 0.0)) < 0.25 for k in ("LT-101", "DPT-101"))
-            quiet = (o.t >= getattr(self, "_busy_until", -1.0)) and resid_ok
+            # designed suppression: no emulsion verdict in the hour after an operator interface
+            # check moved the DP zero (the monitor is re-learning its normal position)
+            quiet = ((o.t >= getattr(self, "_busy_until", -1.0)) and resid_ok
+                     and getattr(o, "sg_age_s", math.inf) > 3600.0)
             c["ADV-108"] = quiet and self._hyst(A["ADV-108"].cond, True, dlt, *EMULSION_DELTA_M)
             lo, hi_ = getattr(o, "emulsion_range_m", (0.0, 0.0))
             cause["ADV-108"] = (f"DP interface {100 * dlt:.0f} cm below its normal position while the dump loop "

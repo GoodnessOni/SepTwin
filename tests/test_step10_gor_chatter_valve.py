@@ -33,3 +33,13 @@ def test_chatter_counter():
     ev = [{"id": "ADV-109", "event": "raise", "t": 0}, {"id": "ADV-109", "event": "clear", "t": 100},
           {"id": "ADV-109", "event": "raise", "t": 400}]
     assert chatter_counts(ev) == (1, 1)
+
+
+def test_operator_checks_close_dp_drift_gap():
+    from septwin.runner import interface_errors
+    before = run(sc.dp_drift_slow(), seed=0, ml=ml.load(), log_every=10)
+    after = run(sc.dp_drift_with_checks(), seed=0, ml=ml.load(), log_every=10)
+    assert interface_errors(after)[0] < 0.5 * interface_errors(before)[0]
+    for aid in ("ADV-101", "ADV-102", "ADV-108"):
+        assert not _raises(after, aid), aid
+    assert _raises(after, "ADV-110")      # the twin asked for the check

@@ -34,7 +34,8 @@ DEFAULT_SEEDS = (0, 1, 2, 3, 4, 5)
 HAZARD_NAMES = ("surge", "stuck_dump_valve")
 OTHER_NAMES = ("sluggish_dump_valve", "foaming", "slugging", "level_drift",
                "dp_drift", "outage", "emulsion", "emulsion_displacer", "emulsion_thin",
-               "gor_step", "gor_ramp", "gor_step_down", "well_switch", "well_switch_silent")
+               "gor_step", "gor_ramp", "gor_step_down", "well_switch", "well_switch_silent",
+               "dp_drift_slow", "dp_drift_with_checks")
 GOR_NAMES = ("gor_step", "gor_ramp", "gor_step_down", "well_switch", "well_switch_silent")
 EMULSION_NAMES = ("emulsion", "emulsion_displacer", "emulsion_thin")
 ALL_EVAL_NAMES = ("quiet",) + HAZARD_NAMES + OTHER_NAMES

@@ -224,6 +224,9 @@ class SepTwin:
             (self.h_lim - hi) / rate_cap / 60.0 if rate_cap > 1e-6 else math.inf)
         s_param = hi * RHO_W_SIGMA / (self.p.rho_water - self.p.rho_oil)
         band = 2.0 * math.sqrt(self.ekf.P[1, 1] + s_param ** 2)
+        if m.t < self._sg.get("emul_hold_until", -1.0):
+            self.emul.base = None
+            self.emul.delta = 0.0
         if self.cfg.dp_fitted and self.cfg.emulsion_monitor:
             self.emul.update(hi, rate * 60.0, qw, ok("DPT-101") and not self.foam_suspected, dt)
         rv = self.res.values()
@@ -334,19 +337,23 @@ class SepTwin:
             # weighted correction of the interface; the DP zero takes the same correction
             var = float(self.ekf.P[1, 1])
             w = var / (var + self.SG_SIGMA_M ** 2)
+            if abs(r) > self.SG_SIGMA_M:
+                w = max(w, 0.5)       # the filter is over-confident about a slow drift
             if d["verdict"] == "DPT-101 wrong":
                 w = max(w, 0.8)
             dh = w * r
             db = -(p.rho_water - p.rho_oil) * 9.81 * dh
             self.ekf.x[1] += dh
             self.ekf.x[5] += db
-            if d["verdict"] == "DPT-101 wrong" and d["t_corr_last"] is not None:
-                # a second correction in the same direction: learn a drift rate
-                d["rate"] += db / max(t - d["t_corr_last"], 600.0)
-            if d["verdict"] == "DPT-101 wrong":
-                d["t_corr_last"] = t
-            if d["t_corr_last"] is None:
-                d["t_corr_last"] = t
+            # the emulsion monitor re-learns its normal position after a correction (the DP
+            # interface it watches has just been moved)
+            if abs(dh) > 0.01:
+                d["emul_hold_until"] = t + 7200.0     # let the filter settle for 2 h first
+            # repeated corrections in the same direction mean a steady drift: learn its rate
+            # (integral action with gain 0.5, from the time of the previous check)
+            if d["t_corr_last"] is not None and t - d["t_corr_last"] > 3 * 3600.0:
+                d["rate"] += 0.7 * db / (t - d["t_corr_last"])
+            d["t_corr_last"] = t
         d["t_last"], d["n"], d["last_resid"] = t, d["n"] + 1, r
 
     def _gor_check(self, v, ok, dt, t):
