@@ -232,7 +232,7 @@ class SepTwin:
             residuals=self.res.values(), tag_status=status,
             confidence="low" if low else "normal", confidence_reasons=reasons,
             ml_status=ml_status, soft_sensor_source="ml" if use_ml_wio else "physics",
-            lt_bias_m=lt_bias_m, dp_bias_pa=dp_bias_pa, foam_suspected=bool(self.foam_suspected),
+            lt_bias_m=lt_bias_m, dp_bias_pa=dp_bias_pa, foam_suspected=bool(self.foam_suspected or self._prov),
             emulsion_m=emul_l, emulsion_range_m=self.emul.thickness_range_m(),
             emulsion_delta_m=self.emul.delta if emul_ok else 0.0)
         if self.alarms is not None:

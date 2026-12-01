@@ -131,3 +131,4 @@ in control; ADV-108.
 - Emulsion thin (4 cm): 0 ADV-108. Emulsion with displacer sensor: 0/6 detected, true oil in water up to 26% - NOT solved.
 - False ADV-108 in non-emulsion runs: 2 of 54 (both stuck_dump_valve, real low interface).
 - Twin oil-in-water MAE in emulsion runs 2.2 pp (truth up to 5.8%): carry-under estimate still poor.
+- Tests: all pass (step 4 alarm count 8; ADV-107 text uses provisional foam flag).
