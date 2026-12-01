@@ -13,7 +13,7 @@ from .. import physics as ph
 from .faults import SensorDrift, SensorFreeze
 
 BASIC_TAGS = ("PT-101", "TT-101", "LT-101", "FT-101G", "FT-101O", "FT-101W",
-              "LIC-101.OP", "PIC-101.OP")
+              "LIC-101.OP", "PIC-101.OP", "LIC-102.OP")
 
 
 @dataclass
