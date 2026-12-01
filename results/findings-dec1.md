@@ -122,3 +122,12 @@ in control; ADV-108.
   u.oluwasegun@ptdf.gov.ng. Source: https://oilandgasresearch.ptdf.gov.ng/guidelines
 - Dr Adegboyega Bolu Ehinmowo, UNILAG, aehinmowo@unilag.edu.ng; PhD Cranfield University 07/2015, Energy (Oil and Gas
   Engineering) - same university as the PRONTO / 2015 benchmark rig. Source: https://engineering.unilag.edu.ng/staff/adegboyega-bolu-ehinmowo/education/
+
+## Round 2 FINAL full campaign (6 seeds, config B, simulated) -> results/evaluation.md (90 runs)
+- Quiet: 0 advisories in 144 h. ADV-102: 12/12 before limit, median lead 23.3 min (unchanged). ML water-in-oil MAE 0.108 pp.
+- Foaming RMS 0.111 m with foam detector v2 (0.106 with v1; 0.519 on 24 Nov build).
+- Emulsion (band-top sensor): ADV-108 in 6/6 runs, median 1.59 h (band started 1.0 h), band 0.21 m at alarm,
+  band estimate error 0.083 m after 2.5 h. Before: no emulsion advisory existed (0/6).
+- Emulsion thin (4 cm): 0 ADV-108. Emulsion with displacer sensor: 0/6 detected, true oil in water up to 26% - NOT solved.
+- False ADV-108 in non-emulsion runs: 2 of 54 (both stuck_dump_valve, real low interface).
+- Twin oil-in-water MAE in emulsion runs 2.2 pp (truth up to 5.8%): carry-under estimate still poor.
