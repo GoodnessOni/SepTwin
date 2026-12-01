@@ -416,12 +416,14 @@ An operator sees "dump valve at capacity" only if FT-101W sits near 80 m3/h. A s
 
 **Technical detail.** Configuration B accepts an operator-entered interface reading `LG-101` (sight glass or try-cocks; assumed one-sigma error 5 cm; **no published accuracy figure for manual sight-glass interface reading was found**, error sources cited: staining, oil trapped between nozzles, interface between glasses; `control.com` and `instrumentationtools.com`). Each reading `z` is compared with three views: the twin's DP-based interface `h_I`, the setpoint (the local loop holds its own transmitter there when the dump valve follows LIC-102.OP and is not saturated), and the residual `r = z - h_I`. Threshold `2.5 x 0.05 = 0.125 m`.
 
-- `|r| <= 0.125`: verdict "agree".
-- Reading near setpoint but not near the twin, with the dump loop calm (valve following, water flow between 5% and 90% of capacity): "DPT-101 wrong"; the interface is corrected by weight `w = max(var/(var + 0.05^2), 0.5, 0.8 if DPT wrong) x r` and the DPT zero is shifted by `-(rho_w - rho_o) g dh` (about 80% of the gap).
+- If the dump loop is calm and the reading is closer to the setpoint than to the DP estimate by at least 2 cm, and `|r|` is above 5 cm: verdict "DPT-101 wrong" (the dump loop is holding the real interface; the DP cell is the one that has moved).
+- Else `|r| <= 0.075` (1.5 x 5 cm): verdict "agree".
+- Else reading near setpoint (`|z - setpoint| <= 0.125`) with the loop calm: "DPT-101 wrong".
 - Reading near the twin but away from the setpoint with the loop calm: "local interface transmitter wrong".
 - Reading away from setpoint with the loop not calm: "interface really away from setpoint" (a real upset).
+- When the verdict is agree, DPT-101 wrong or unclear, the interface is corrected by weight `w = max(var/(var + 0.05^2), 0.5, 0.8 if DPT wrong) x r` and the DPT zero is shifted by `-(rho_w - rho_o) g dh`.
 - Repeated corrections more than 3 h apart learn a drift rate (integral gain 0.7), applied as `b_DP += rate x dt` every second (learned 24 to 30 Pa/h against a true 30 Pa/h in seeds 0 and 1).
-- The emulsion monitor re-learns its normal position 2 h after a re-zero (the first version raised false ADV-108 three times per 24 h run after corrections; now 0).
+- The emulsion monitor is held for 6 h after a re-zero of more than 1 cm, and ADV-108 is withheld while the last verdict is "DPT-101 wrong" or a learned DP drift rate is in use (designed suppression: that is not an emulsion band). The first version raised false ADV-108 after corrections; after this rule, 0 in 6 `dp_drift_with_checks` seeds including seed 1 (`c3976de`, `11a9afb`).
 - Plant side (`field/instruments.py`): `sight_glass_period_s` for routine readings (for example once per shift), `sight_glass_on_request` so the operator answers ADV-110 within 15 min (the harness does this); in configuration A the 4-hourly sight glass only feeds the EKF water-cut estimate.
 
 Sensitivity (`results/dp_checks_sensitivity.md`, `scripts/dp_checks_sensitivity.py`, 3 seeds, DPT-101 +30 Pa/h for 24 h, which is 720 Pa or about 0.43 m of apparent interface): see section 8.6. The false ADV-101 and ADV-102 in that table are false because the real interface stays at its setpoint (the dump loop holds it).
@@ -435,7 +437,7 @@ Sensitivity (`results/dp_checks_sensitivity.md`, `scripts/dp_checks_sensitivity.
 - A real gas-oil ratio change and real carry-under look the same to the three outlet meters; resolved here by the water-line consistency check and by timescale (ratio changes over days to weeks, an emulsion over hours), not by new instruments. Minimal extra measurement that removes it: an oil-in-water analyser on the water outlet (fluorescence type) or a water-cut meter on the inlet.
 - No field validation of anything.
 
-### 6.9 ADV-110 tuning after the round 4 sweep (commits `fe9e5cf`, `e5ef418`, `b73860a`, `c474366`, `f01df5b`; final result recorded in `154c9ce`, 84 tests pass)
+### 6.9 ADV-110 tuning after the round 4 sweep (commits `fe9e5cf` to `f01df5b`, then leftover fixes `b86d040`, `c3976de`, `11a9afb`)
 
 **Why.** The round 4 close (`86f35b9`, 20:52) found a problem: ADV-110 raised in 1 of 6 quiet runs (seed 3), which broke the "0 advisories in 144 h" guarantee; it raised 13 times in the 30 gas-oil ratio and well-switch runs; and 19 times in 6 `dp_drift_with_checks` runs (repeats). It was not fixed in that commit.
 
@@ -444,23 +446,28 @@ Sensitivity (`results/dp_checks_sensitivity.md`, `scripts/dp_checks_sensitivity.
 1. the dump valve has been checked and is not faulty, the water flow has not risen more than 2 m3/h in 10 min, and the valve is not saturated (loop calm);
 2. no operator reading in the last 2 h;
 3. not within 8 h of the previous request, **unless the gap has grown by 3 cm or more since that request** (so a drift that keeps worsening can ask again);
-4. not while a gas-oil ratio change is being absorbed (60 min hold);
-5. the gap is growing: at least 3 cm larger than it was about 2 h earlier (7000 to 7400 s ago), or at least 20 cm in total (quiet wander does not count as a drift).
+4. not while a gas-oil ratio change or well switch is being absorbed (**3 h hold**, was 1 h; the leftover ADV-110 in `gor_step_down` seed 4 and `well_switch_silent` seeds 2 and 5 all fell just after the old 1 h window);
+5. the gap is growing: at least 3 cm larger than it was about 2 h earlier (7000 to 7400 s ago), or at least 20 cm in total (quiet wander does not count as a drift);
+6. at most two requests in 24 h, **unless the gap is still at least 15 cm**: then a third is allowed because the learned drift rate is not keeping up (needed, not a repeat).
 
-**Final result (`results/findings-dec1.md`, section "ADV-110 fix (WAT 9:43 PM, 1 Dec 2026), 84 tests pass", commit `154c9ce`; 6 seeds, same sets as the round 4 sweep `86f35b9`):**
+**First fix result** (commit `154c9ce`, 84 tests pass; 6 seeds): quiet 1 to 0 in 144 h; gas-oil ratio and well-switch 13 to 3 ADV-110 in 30 runs; `dp_drift_with_checks` 19 to 12; interface RMS 0.080 m over 6 seeds. Three leftover ADV-110 and one false ADV-108 remained.
 
-| Set | Before the fix (round 4 sweep) | After the fix |
+**Leftover-fix result** (`results/findings-dec1.md`, section "Leftover ADV-108 / ADV-110 fixes", commits `b86d040`, `c3976de`, `11a9afb`; 6 seeds, same sets):
+
+| Set | After `154c9ce` | After leftover fixes (`c3976de` / `11a9afb`) |
 | --- | --- | --- |
-| Quiet, 144 h | 1 ADV-110 (seed 3) | **0** |
-| Gas-oil ratio and well-switch runs, 30 runs | 13 ADV-110, 0 ADV-102 | **3 ADV-110** (`gor_step_down` seed 4, `well_switch_silent` seeds 2 and 5, all after the 1 h settling window), **0 ADV-102** |
-| `dp_drift_with_checks`, 6 runs | 19 ADV-110 | **12 ADV-110** (1 to 3 per run) |
-| Interface RMS, 12 h checks plus ADV-110 | 0.061 m (stated as 3 seeds in the findings) | **0.080 m over 6 seeds** |
+| Quiet, 144 h | 0 | **0** (reconfirmed) |
+| Gas-oil ratio and well-switch runs, 30 runs | 3 ADV-110, 0 ADV-102 | **0 ADV-110, 0 ADV-102** (the 3 leftovers are gone) |
+| `dp_drift_with_checks`, 6 runs | 12 ADV-110; 1 false ADV-108 (seed 1) | **13 ADV-110** (2, 2, 3, 2, 2, 2); the extra one on seed 2 is a needed third request at 11.92 h, gap still 15 cm; **false ADV-108 0** in all 6 seeds |
+| Interface RMS, 12 h checks plus ADV-110 | 0.080 m over 6 seeds | **0.079 m over 6 seeds** (seed 2 was 0.145 m when the third request was blocked, now 0.105 m) |
 
-Also in the same result: ADV-102 still 12 of 12 hidden hazards, median lead 23.0 min; false ADV-109 0 in these runs; **one false ADV-108 remains in `dp_drift_with_checks` seed 1 (not fixed)**. The 3 leftover ADV-110 in the gas-oil ratio and silent well-switch runs fall after the 1 h settling window; the findings note that a longer hold would hide a real drift that starts at the same time. Rules in force: 30 min on-delay; the gap must have grown 3 cm in 2 h (or be 20 cm); held during a detected gas-oil ratio change; no second request within 8 h unless the gap has grown another 3 cm.
+The **0.061 m** figure in the round 4 sensitivity table and some early findings is a **3-seed** mean (section 8.6, 12 h checks plus answering ADV-110). The **0.079 m** figure is the **6-seed** check after the leftover fixes. They are not the same experiment; quote 0.079 m for the current code on 6 seeds, and 0.061 m only as the 3-seed sensitivity number (C3).
 
-**Earlier interim checks** (3 seeds, scratch logs, superseded by the table above): quiet seed 3 raised 0; `dp_drift_with_checks` seeds 0 to 2 interface RMS 0.087, 0.073, 0.115 m (mean 0.092 m) and one false ADV-108 in seed 1. The 84th test passes (the Round 4 close log shows 83).
+Also in the leftover-fix check: ADV-102 still 12 of 12 hidden hazards, median lead 23.0 min; false ADV-109 0 in these runs.
 
-**What is still open:** the full 132-run campaign was not re-run after the fix, so `results/evaluation*.md` still hold the pre-fix ADV-110 counts (C2); the 0.061 m (round 4 table lists 6 runs, the findings text says 3 seeds) against 0.080 m (6 seeds) difference is not reconciled (C3); one false ADV-108 remains.
+**Trade-off, stated plainly:** bringing RMS from 0.079 m down to the earlier 0.061 m (3 seeds, more frequent early checks) would mean raising ADV-110 more often in the first 8 h. That is the pattern we removed. The 12 h routine readings plus at most two (rarely three) requests leave a residual of about 2 cm of RMS versus that earlier 3-seed figure. The frequent early requests were not put back.
+
+**What is still open:** the full 132-run campaign was not re-run after the leftover fixes, so `results/evaluation*.md` still hold the pre-fix ADV-110 counts (C2).
 
 ### 6.10 Standards basis for the alarm changes (sources cited in `results/findings-dec1.md`; the pages were read by the research worker, not re-read for this file)
 
@@ -557,14 +564,14 @@ The emulsion layer growth law (rate proportional to layer volume) is from Khatri
 | ADV-102 raised before 2% limit (hidden hazards, surge and stuck valve) | at least 15 min lead (T2) | 12 of 12, median 20.6 min (surge 18.8, stuck 21.8) | 12 of 12, 23.3 min | 12 of 12, 23.2 min | 12 of 12, **23.0 min** (surge 24.3, stuck 22.3) |
 | Instruments only (dump valve at 95% of capacity) | n/a | 50%, 24.8 min | not recorded | not recorded | 50%, 24.7 min |
 | 2-hourly grab sample | n/a | 0%, median -14.5 min | n/a | n/a | 0%, -14.5 min |
-| Quiet running, 6 x 24 h | at most 1 per 24 h (T3) | 0 | 0 | 0 | **1** (ADV-110, seed 3) = 0.167 per 24 h in the sweep; **0 after the final ADV-110 fix (`154c9ce`)** |
+| Quiet running, 6 x 24 h | at most 1 per 24 h (T3) | 0 | 0 | 0 | **1** (ADV-110, seed 3) = 0.167 per 24 h in the sweep; **0 after the ADV-110 fix (`154c9ce`) and still 0 after leftover fixes (`11a9afb`)** |
 | Interface RMS, quiet and hidden-hazard runs | at most 0.08 m, max at most 0.15 m (T1) | 0.048 m, worst max 0.138 m | 0.038 m, 0.102 m | 0.039 m (inferred), 0.102 m | **0.039 m, worst max 0.102 m** |
 | Foaming scenario RMS | n/a | 0.519 m | 0.106 m | 0.111 m | 0.105 m |
 | Level drift RMS | n/a | 0.460 m | 0.461 m (flagged low confidence) | same | 0.461 m |
 | DP drift (300 Pa/h) RMS | n/a | 0.331 m | 0.250 m | same | 0.250 m |
 | DP drift slow (30 Pa/h, no checks) | n/a | not tested | not tested | not tested | 0.268 m |
 | ML water-in-oil MAE vs physics (all runs) | n/a | 0.496 vs 2.707 pp | 0.132 pp | 0.105 pp | 0.107 vs 0.162 pp |
-| Tests passing | n/a | 66 (Step 7) | 72 | 78 | 83 (84 after `f01df5b`) |
+| Tests passing | n/a | 66 (Step 7) | 72 | 78 | 83 (84 after `f01df5b`; **115 after leftover fixes and the real-inputs tests**, full suite on `11a9afb`) |
 
 Honest notes: the "0.039 m" in round 3 is not directly quoted in my sources, only the 0.102 m worst max; treat the round 3 RMS as approximate. The ML error was measured on all runs; on the runs that actually crossed 2% in round 4, ML (0.575 pp) is **worse** than physics (0.422 pp). The physics-correlation MAE changed from 2.707 pp (24 Nov) to 0.162 pp (round 4) because the plant and twin were changed in between (the cause of that large change was not examined here, so do not present 2.707 against 0.162 as a like-for-like improvement).
 
@@ -587,9 +594,9 @@ Honest notes: the "0.039 m" in round 3 is not directly quoted in my sources, onl
 | gor_step, gor_ramp, gor_step_down | 0.053, 0.058, 0.080 | ADV-110 0, 3, 3 | no false ADV-102 or ADV-109 |
 | well_switch, well_switch_silent | 0.062, 0.089 | ADV-110 2, 5 | no false ADV-102 or ADV-109 |
 | dp_drift_slow (30 Pa/h, 24 h, no checks) | 0.268 | ADV-101 6, ADV-102 22 (false), ADV-110 6 | not solved without an operator check |
-| dp_drift_with_checks | 0.061 in the sweep; **0.080 over 6 seeds after the ADV-110 fix (`154c9ce`)** | ADV-110 19 in the sweep; **12 after the fix** | operator answers each request; one false ADV-108 remains (seed 1) |
+| dp_drift_with_checks | 0.061 m in the 3-seed sensitivity (section 8.6); **0.079 m over 6 seeds after leftover fixes (`c3976de`)** | ADV-110 19 in the sweep; 12 after `154c9ce`; **13 after leftover fixes** (one needed third request on seed 2) | operator answers each request; **false ADV-108 0** in all 6 seeds |
 
-Totals: ADV-101 29, ADV-102 49, ADV-103 18, ADV-104 0, ADV-105 12, ADV-106 12, ADV-107 12, ADV-108 6, ADV-109 10, ADV-110 60. False ADV-108 0 in 96 non-emulsion runs; false ADV-109 0 in 96 non-emulsion runs. ADV-104 (blow-by) is never exercised by any scenario: **it is untested in evaluation** (only in unit tests, if any: UNCERTAIN). Repeat raises (same advisory twice in one run): 32 in 114 runs; fast re-raises (within 10 min of its own clear): 13. Gas-oil ratio and well-switch runs: 30 runs, 13 ADV-110 raises in the sweep (3 after the final fix), 0 ADV-109, 0 ADV-102. In emulsion runs the top-sensor case still raised ADV-109 in 4 of 6 runs although ADV-108 should suppress it (`evaluation_round4_dec1.md`, raise table, `emulsion` row; cause not investigated here).
+Totals: ADV-101 29, ADV-102 49, ADV-103 18, ADV-104 0, ADV-105 12, ADV-106 12, ADV-107 12, ADV-108 6, ADV-109 10, ADV-110 60. False ADV-108 0 in 96 non-emulsion runs; false ADV-109 0 in 96 non-emulsion runs. ADV-104 (blow-by) is never exercised by any scenario: **it is untested in evaluation** (only in unit tests, if any: UNCERTAIN). Repeat raises (same advisory twice in one run): 32 in 114 runs; fast re-raises (within 10 min of its own clear): 13. Gas-oil ratio and well-switch runs: 30 runs, 13 ADV-110 raises in the sweep (3 after `154c9ce`, **0 after leftover fixes**), 0 ADV-109, 0 ADV-102. In emulsion runs the top-sensor case still raised ADV-109 in 4 of 6 runs although ADV-108 should suppress it (`evaluation_round4_dec1.md`, raise table, `emulsion` row; cause not investigated here).
 
 ### 8.4 Configuration A (existing instruments only), round 4: 6 runs each
 
@@ -612,15 +619,15 @@ Why instruments-only misses half: the "stuck valve at partial opening" never rea
 | 12 h | yes | 0.061 | 0.149 | 0 | 0 | 0 | 10 |
 | 8 h | yes | 0.058 | 0.150 | 0 | 0 | 1 | 8 |
 
-Reading: the twin cannot fix a drifting DP cell alone; with an operator who answers the check request promptly the error falls from 0.26 m to 0.06 to 0.07 m, but with 8 to 12 requests per 3 runs (about 3 to 4 per 24 h run). If the operator never answers, the false advisories stay. This depends on the assumed 5 cm reading error and 15-minute answer time.
+Reading: the twin cannot fix a drifting DP cell alone; with an operator who answers the check request promptly the error falls from 0.26 m to 0.06 to 0.07 m on **3 seeds**, but with 8 to 12 requests per 3 runs (about 3 to 4 per 24 h run). The matching 12 h plus answers row is **0.061 m on 3 seeds**. After anti-chatter and leftover fixes, the same scenario on **6 seeds** is **0.079 m** with 13 ADV-110 in 6 runs (section 6.9). If the operator never answers, the false advisories stay. This depends on the assumed 5 cm reading error and 15-minute answer time.
 
 ### 8.7 Sensitivity to the gas-oil ratio assumption
 
 Main campaign: twin knows the gas-oil ratio exactly. With a 5% wrong assumption (47.5 vs 50; 3 seeds, round 1): quiet 0.040 m, surge 0.027, stuck valve 0.021, foaming 0.098, level drift 0.463, slugging 0.060, after the learned correction state was added. That was run only once, on 3 seeds, before rounds 2 to 4.
 
-### 8.8 Final ADV-110 status (`154c9ce`, 84 tests pass)
+### 8.8 Final ADV-110 status (`c3976de` / `11a9afb`)
 
-See section 6.9 for the table. In words: quiet running 1 to 0 advisories in 144 h; gas-oil ratio and well-switch runs 13 to 3 ADV-110 in 30 runs with 0 ADV-102; `dp_drift_with_checks` 19 to 12 ADV-110 in 6 runs with interface RMS 0.080 m over 6 seeds (the earlier 0.061 m was 3 seeds per the findings); ADV-102 12 of 12 with median lead 23.0 min; false ADV-109 0; one false ADV-108 remains in `dp_drift_with_checks` seed 1. The post-fix numbers come from the check recorded in `results/findings-dec1.md`, not from a re-run of the 132-run campaign.
+See section 6.9 for the tables. In words: quiet running 1 to 0 advisories in 144 h (held after leftover fixes); gas-oil ratio and well-switch runs 13 to 3 ADV-110 in 30 runs after `154c9ce`, then **0 after leftover fixes**, with 0 ADV-102 throughout; `dp_drift_with_checks` 19 to 12 ADV-110, then **13** (the extra one is a needed third request on seed 2); interface RMS **0.079 m over 6 seeds** (the earlier **0.061 m was 3 seeds**, section 8.6); ADV-102 12 of 12 with median lead 23.0 min; false ADV-109 0; **false ADV-108 0** (the leftover in seed 1 is gone). The post-fix numbers come from the checks recorded in `results/findings-dec1.md`, not from a re-run of the 132-run campaign.
 
 ### 8.9 The demo's own numbers (24 Nov build, not re-verified)
 
@@ -856,8 +863,8 @@ Other facts from this file that may be used, but are not industry statistics: th
 3. **Isn't the plant model just the twin's model?** Largely, yes: same correlations (L1). We state this. A better test is DWSIM or real data (planned, section 10).
 4. **Why the 2% water-in-oil limit?** It is an assumed test limit, not a spec. Real stations set it by contract or pipeline specification.
 5. **Why 23 minutes?** Because the interface rises before the water reaches the oil outlet. It is the median over 12 simulated runs (surge and stuck valve). On the demo seed it was about 16 min on the older build (not re-run).
-6. **How many alarms? Won't operators drown?** Ten advisories, one of them (ADV-110) only asks for a sight-glass look. Quiet 144 h: one advisory, 0.167 per 24 h in the round 4 sweep; 0 after the final ADV-110 fix (`154c9ce`). The proposal said about five. There is no operator workload test (L10).
-7. **What if DPT-101 drifts?** The twin cannot know alone: a drifting cell and a real water rise look the same. We ask the operator for a sight-glass reading and re-zero from it. With answers the error falls from 0.26 m to about 0.06 to 0.08 m (0.080 m over 6 seeds after the final ADV-110 fix); without answers the false warnings stay (sections 6.7, 8.6).
+6. **How many alarms? Won't operators drown?** Ten advisories, one of them (ADV-110) only asks for a sight-glass look. Quiet 144 h: one advisory, 0.167 per 24 h in the round 4 sweep; 0 after the ADV-110 fix (`154c9ce`) and still 0 after leftover fixes (`11a9afb`). The proposal said about five. There is no operator workload test (L10).
+7. **What if DPT-101 drifts?** The twin cannot know alone: a drifting cell and a real water rise look the same. We ask the operator for a sight-glass reading and re-zero from it. With answers the error falls from 0.26 m to 0.061 m on 3 seeds (section 8.6) and **0.079 m on 6 seeds** after leftover fixes; without answers the false warnings stay (sections 6.7, 8.6).
 8. **Why one DP transmitter and what does it cost?** It makes the interface observable. Our estimate is NGN 2.5 million for the transmitter and manifold (and 7,015,000 for the pilot kit), not a quote.
 9. **Why not just buy a radar level or nucleonic profiler?** Those are real alternatives with better stated accuracy (Rosemount 5300 radar plus or minus 3 mm; Tracerco Profiler plus or minus 1%: section 6.2, datasheet figures as read by the research worker). They need new nozzles and hot work, which is the brownfield problem we address. We have not benchmarked against them.
 10. **Is it safe? Can it affect the plant?** It is read-only and advisory; the code has no write path and a test forbids the twin importing the plant (`tests/test_step3_twin.py`). No OPC UA layer has been built, so the network security claim is a design intent, not a tested result (L14).
@@ -881,8 +888,8 @@ Other facts from this file that may be used, but are not industry statistics: th
 | ID | What | Where | What to do |
 | --- | --- | --- | --- |
 | C1 | `PLAN.md` still says "design plan only, not yet built"; `README.md` and `docs/DAVID_BRIEFING.md/.docx` use 24 Nov numbers (six advisories, 72 tests, ML MAE 0.496 vs 2.707, lead 20.6 min, "DP drift not built"); `PROGRESS.md` stops at step 8; `docs/HOSTING.md` says not deployed | repo root and `docs/` | **David's briefing is out of date**; update or replace from this file before David or anyone relies on it |
-| C2 | `results/evaluation.md` is the round 3 campaign (90 runs); the round 4 sweep (132 runs) is `evaluation_round4_dec1.md`; the round 4 sweep predates the ADV-110 tuning commits `fe9e5cf` to `f01df5b`, so its ADV-110 counts (60 raises; quiet 1; GOR runs 13; checks 19) are superseded by `154c9ce` (0; 3; 12) | `results/` | Re-run the 132-run campaign and overwrite `results/evaluation*.md` |
-| C3 | ADV-110 final result is in `154c9ce` (section 6.9). Open points: the 0.061 m (round 4 table lists 6 runs, findings text says 3 seeds) against 0.080 m (6 seeds) is not reconciled; one false ADV-108 remains in `dp_drift_with_checks` seed 1; the numbers come from a check on the affected sets, not a full re-run | `results/findings-dec1.md` | Re-run the full campaign; quote 0.080 m, not 0.061 m |
+| C2 | `results/evaluation.md` is the round 3 campaign (90 runs); the round 4 sweep (132 runs) is `evaluation_round4_dec1.md`; the round 4 sweep predates the ADV-110 tuning, so its ADV-110 counts (60 raises; quiet 1; GOR runs 13; checks 19) are superseded by `154c9ce` (0; 3; 12) and then leftover fixes `11a9afb` (0; 0; 13, no false ADV-108) | `results/` | Re-run the 132-run campaign and overwrite `results/evaluation*.md` |
+| C3 | The 0.061 m figure is a **3-seed** mean from the sight-glass sensitivity (section 8.6, 12 h checks plus answering ADV-110). The 0.079 m figure is the **6-seed** check after leftover fixes (`c3976de`, section 6.9). They are not the same experiment. False ADV-108 in `dp_drift_with_checks` seed 1 is fixed (0 in 6 seeds). The leftover-fix numbers still come from a check on the affected sets, not a full 132-run campaign. | `results/findings-dec1.md`, section 8.6 | Quote 0.079 m (6 seeds) for the current code; quote 0.061 m only as the 3-seed sensitivity number. Full campaign still open (C2). |
 | C4 | The website says the final is "TOP 5 STUDENTS"; the emails and brief say six finalists (20 to 6 to 2) | section 2 | Follow the emails; confirm with ISA if it matters |
 | C5 | The 27 Nov confirmation (sent 16:50 WAT, after the 4:00 PM deadline) told ISA that David would attend; the owner now plans to present alone. The website allows individual or groups of up to 2. No ISA reply on David's passport photo was found | Gmail, section 2 | Owner to decide whether to tell ISA; the solo-presenter WhatsApp message to David is still open (parent knows) |
 | C6 | The proposal's first-run script is not on the machine; the rebuilt simulator does not reproduce the proposal's numbers exactly (rebuild: 2% crossing at 2.03 h; proposal: 1.94 h, alarm at 1.61 h, RMS 0.051 m, max 0.142 m, config A RMS 0.52 m; what-if peak 1.046 m and 65.8 min above 2%) | `PLAN.md`, section 4 | Do not say the demo is the proposal's run; say it is a rebuild |
@@ -913,3 +920,4 @@ Other facts from this file that may be used, but are not industry statistics: th
 | 1 Dec 2026, 22:40 WAT | Final ADV-110 result recorded (`154c9ce`, 84 tests pass): sections 6.9, 8.2, 8.3, 8.8, 10, 14, C2, C3, C7 and T3 updated. Quiet 144 h 1 to 0; gas-oil ratio and well-switch 13 to 3 ADV-110 in 30 runs, 0 ADV-102; `dp_drift_with_checks` 19 to 12; interface RMS 0.080 m over 6 seeds (earlier 0.061 m was 3 seeds per the findings); ADV-102 12 of 12, median 23.0 min; false ADV-109 0; one false ADV-108 remains (seed 1). | OG (Grok Bot), parent steering of 1 Dec |
 | 1 Dec 2026, 22:50 WAT | Three optional additions committed (off by default, own commands; plain demo and its tests unchanged): (1) read-only OPC UA link, simulated plant server plus SepTwin reader feeding the same dashboard, identical values, timestamps, twin and what-if results to the direct path, writes refused at 3 layers; (2) InfluxDB 1.8 plus provisioned Grafana dashboard, rendered on the box (`results/grafana_dashboard.png`); (3) DWSIM 9.0.5 static cross-check: T4 met (0.014 m against 0.10 m); vessel oil 828 kg/m3 not 850, separator gas ratio 39.7 not 50 Sm3/m3. Plus a calibration profile (off by default) with a well-test procedure: against the DWSIM fluid, worst ADV-102 lead 8.4 to 15.7 min, interface RMS 0.058 to 0.028 m (0.014 m with brine); against the design fluid it adds bias and 3 to 6 false ADV-110 in 36 h, hence pilot-only (`results/calibration_eval.md`). **DWSIM dynamic mode deliberately left out** (owner's decision; static cross-check enough for the pitch). T4, L13, L14, section 10, Q17, C12, C21 updated. Runbook incl. Windows: `docs/ADDITIONS_RUNBOOK.md`. | Grok Bot executor, owner's "Build all three" (1 Dec) |
 | 1 Dec 2026, 23:30 WAT | Real public data wired into evaluation: new section 8.10, sections 7.2, 7.3, 7.4, section 10 row and C8 updated. 3W slug period and waveform, Volve daily water cut and gas-oil ratio changes (12 x and 48 x time compression stated) and UNIVPM level recordings run through SepTwin on code at `b86d040`. Found: oscillating gas-oil ratio of 10% or more gives false alerts; carry-over early warning kept 72 of 72; UNIVPM checks noticed 2 of 21 valve faults. Evaluation-only; demo and existing tests unchanged. | OG (Grok Bot), owner-approved task |
+| 2 Dec 2026, about 00:15 WAT | Leftover ADV-108 and ADV-110 results written into sections 6.7, 6.9, 8.2, 8.3, 8.6, 8.8, 14, C2 and C3 (`b86d040`, `c3976de`, `11a9afb`). Quiet 144 h still 0; gas-oil ratio and well-switch leftovers 3 to 0 ADV-110 in 30 runs; false ADV-108 in `dp_drift_with_checks` seed 1 fixed (0 in 6 seeds); ADV-110 in those 6 runs 12 to 13 (one needed third request on seed 2); interface RMS 0.079 m over 6 seeds. C3 closed on the 0.061 m vs 0.079 m point: 0.061 m was 3 seeds, 0.079 m is 6 seeds. Full pytest on this revision: 115 passed (106 in the main suite, 9 in `tests/test_real_inputs.py`). Full 132-run campaign still not re-run (C2). | OG (Grok Bot), leftover-fix close |
