@@ -61,6 +61,7 @@ class TwinOutput:
     dump_valve_checked: bool = False   # LIC-102.OP available and the check warmed up
     sg_verdict: str = "none"      # last operator interface check: which instrument is wrong
     sg_age_s: float = float("inf")   # time since the last operator interface check
+    sg_dp_drift: bool = False        # last check said DPT-101 is drifting, or a rate is in use
     dp_loop_gap_m: float = 0.0    # twin interface minus setpoint while the dump loop is calm
     gor_change: bool = False      # gas moved without the liquid: gas-oil ratio change
     carryunder_consistent: bool = False   # water line shows the same carry-under as the gas balance
@@ -299,6 +300,7 @@ class SepTwin:
             dump_valve_gap=self._dv["gap"], dump_valve_fault=self._dv["fault"],
             dump_valve_checked=self._dv["age"] > 600.0,
             sg_verdict=self._sg["verdict"],
+            sg_dp_drift=bool(self._sg.get("rate", 0.0) or self._sg.get("verdict")=="DPT-101 wrong"),
             sg_age_s=(m.t - self._sg["t_last"]) if self._sg["t_last"] is not None else float("inf"),
             dp_loop_gap_m=(hi - self.p.interface_sp) if (self._dv["age"] > 600.0 and not self._dv["fault"]) else 0.0,
             gor_change=bool(getattr(self, "gor_change", False)), carryunder_consistent=self.cu.consistent)
@@ -325,7 +327,11 @@ class SepTwin:
         k3 = 2.5 * self.SG_SIGMA_M
         loop_ok = (self._dv["age"] > 600.0 and not self._dv["fault"]
                    and ok("FT-101W") and 0.05 * p.dump_capacity_m3h < v["FT-101W"] < 0.90 * p.dump_capacity_m3h)
-        if abs(r) <= k3:
+        # the reading is closer to the setpoint the dump loop is holding than to the DP estimate:
+        # DPT-101 is the one that is wrong, even if the gap is only a little over reading noise
+        if loop_ok and abs(z - sp) < abs(hi - sp) - 0.02 and abs(r) > self.SG_SIGMA_M:
+            d["verdict"] = "DPT-101 wrong"
+        elif abs(r) <= 1.5 * self.SG_SIGMA_M:
             d["verdict"] = "agree"
         elif loop_ok and abs(z - sp) <= k3:
             d["verdict"] = "DPT-101 wrong"
@@ -348,7 +354,7 @@ class SepTwin:
             # the emulsion monitor re-learns its normal position after a correction (the DP
             # interface it watches has just been moved)
             if abs(dh) > 0.01:
-                d["emul_hold_until"] = t + 7200.0     # let the filter settle for 2 h first
+                d["emul_hold_until"] = t + 6 * 3600.0   # let the filter and any learned drift rate settle
             # repeated corrections in the same direction mean a steady drift: learn its rate
             # (integral action with gain 0.5, from the time of the previous check)
             if d["t_corr_last"] is not None and t - d["t_corr_last"] > 3 * 3600.0:
@@ -371,7 +377,7 @@ class SepTwin:
                 # trend advisories briefly while the estimates settle
                 d["last"] = t
                 d["n"] += 1
-                d["until"] = t + 3600.0
+                d["until"] = t + 3 * 3600.0
                 d["well_t"] = t
                 self.ekf.reopen_gas_scale(0.2)
                 self.cu.rebase()
@@ -405,7 +411,7 @@ class SepTwin:
         if (d["t_on"] >= 900.0 or d["t_jump"] >= 120.0) and t - d["last"] > 1800.0 and not cu_real:
             d["last"] = t
             d["n"] += 1
-            d["until"] = t + 3600.0
+            d["until"] = t + 3 * 3600.0
             self.ekf.reopen_gas_scale(0.2)
             self.cu.rebase()
             d["gs"], d["os"], d["ls"] = d["gf"], d["of"], d["lf"]   # new normal from here

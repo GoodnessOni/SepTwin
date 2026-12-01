@@ -257,8 +257,12 @@ class AlarmEngine:
             resid_ok = all(abs(res.get(k, 0.0)) < 0.25 for k in ("LT-101", "DPT-101"))
             # designed suppression: no emulsion verdict in the hour after an operator interface
             # check moved the DP zero (the monitor is re-learning its normal position)
+            # designed suppression: a sight-glass check already said DPT-101 is drifting,
+            # or a learned DP zero rate is being applied; that is not an emulsion band
+            dp_known = bool(getattr(o, "sg_dp_drift", False)
+                           or getattr(o, "sg_verdict", "none") == "DPT-101 wrong")
             quiet = ((o.t >= getattr(self, "_busy_until", -1.0)) and resid_ok
-                     and getattr(o, "sg_age_s", math.inf) > 3600.0)
+                     and getattr(o, "sg_age_s", math.inf) > 3600.0 and not dp_known)
             c["ADV-108"] = quiet and self._hyst(A["ADV-108"].cond, True, dlt, *EMULSION_DELTA_M)
             lo, hi_ = getattr(o, "emulsion_range_m", (0.0, 0.0))
             cause["ADV-108"] = (f"DP interface {100 * dlt:.0f} cm below its normal position while the dump loop "
@@ -288,8 +292,14 @@ class AlarmEngine:
             # at most one request per episode: no re-request within 8 h
             last_t = getattr(self, "_110_t", -1e18)
             last_g = getattr(self, "_110_gap", 0.0)
-            # 8 h silence after a request, unless the gap has grown by 3 cm (drift still getting worse)
-            cooldown = (o.t - last_t) < 8 * 3600.0 and abs(gap) < last_g + 0.03
+            # 8 h silence after a request, unless the gap has grown by 3 cm (drift still getting worse).
+            # At most two requests in 24 h: a first check, then one confirm if the rate is wrong.
+            n24 = getattr(self, "_110_n24", 0)
+            t0 = getattr(self, "_110_t0", -1e18)
+            if o.t - t0 >= 24 * 3600.0:
+                n24 = 0
+            capped = n24 >= 2
+            cooldown = capped or ((o.t - last_t) < 8 * 3600.0 and abs(gap) < last_g + 0.03)
             settling = bool(getattr(o, "gor_change", False))
             # quiet wander can sit over 10 cm; a real drift grows. Compare with the gap 2 h ago.
             if not hasattr(self, "_gap_hist"):
@@ -329,6 +339,11 @@ class AlarmEngine:
                 a.active = True
                 a.active_since = o.t
                 if aid == "ADV-110":
+                    if o.t - getattr(self, "_110_t0", -1e18) >= 24 * 3600.0:
+                        self._110_t0, self._110_n24 = o.t, 0
+                    if getattr(self, "_110_t0", None) is None or getattr(self, "_110_n24", 0) == 0:
+                        self._110_t0 = o.t
+                    self._110_n24 = getattr(self, "_110_n24", 0) + 1
                     self._110_t = o.t
                     self._110_gap = abs(getattr(o, "dp_loop_gap_m", 0.0))
             elif (was and a.off_timer >= a.d.off_delay_s
