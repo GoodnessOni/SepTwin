@@ -125,8 +125,9 @@ def test_outage_is_visible_on_the_existing_demo_api():
 
 
 def test_ml_falls_back_to_physics_when_confidence_is_low():
-    # foaming marks low confidence; the selected index must be the physics correlation
-    log = run(sc.foaming(), seed=0, ml=MODEL, log_every=10)
+    # an outage marks low confidence; the selected index must be the physics correlation
+    # (foaming no longer does since the 1 Dec 2026 LT-101 bias state)
+    log = run(sc.outage(), seed=0, ml=MODEL, log_every=10)
     low = log.confidence_low
     assert low.any()
     # once low, water_in_oil equals the physics value (ML is still logged)
@@ -154,12 +155,11 @@ def test_demo_catalogue_includes_trust_and_outage_cases():
 
 
 def test_dp_drift_detection_gap_is_still_present():
-    """DP drift moves residuals but stays below the health limit (planned: slow-loop check)."""
-    quiet = run(sc.quiet(2), seed=2, ml=MODEL, log_every=10, alarms=False)
-    qmax = max(np.abs(quiet.residuals["LT-101"]).max(), np.abs(quiet.residuals["DPT-101"]).max())
+    """A fast DPT-101 drift (300 Pa/h, far above data-sheet stability) is only partly
+    absorbed by the DP bias state. The twin does not mark low confidence, so the
+    known gap stays open: planned slow-loop sample or sight-glass check."""
     dp = run(sc.dp_drift(), seed=2, ml=MODEL, log_every=10)
     post = dp.t > 2.0 * H
-    moved = max(np.abs(dp.residuals["LT-101"][post]).max(), np.abs(dp.residuals["DPT-101"][post]).max())
-    assert moved > 3 * qmax
-    # the known gap: model health does not trip, so this stays planned
+    err = np.abs(dp.twin["h_i"][post] - dp.truth["h_i"][post])
+    assert err.max() > 0.05            # still visibly wrong late in the run
     assert not dp.confidence_low[post].any()

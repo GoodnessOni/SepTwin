@@ -20,17 +20,17 @@
   ],
   "validation": {
     "water_in_oil": {
-      "mae_ml_pct_points": 0.1581565873503927,
-      "mae_physics_pct_points": 0.7797894250590381,
-      "above_2pct_agreement_ml": 0.996177370030581,
-      "above_2pct_agreement_physics": 0.9882541006394218,
+      "mae_ml_pct_points": 0.17092418128387477,
+      "mae_physics_pct_points": 0.2741796451246836,
+      "above_2pct_agreement_ml": 0.9972894078398665,
+      "above_2pct_agreement_physics": 0.9972199054767862,
       "val_samples_above_2pct": 591
     },
     "oil_in_water": {
-      "mae_ml_pct_points": 0.0004018680562421818,
-      "mae_physics_pct_points": 2.785356028989674,
+      "mae_ml_pct_points": 0.000186999012598247,
+      "mae_physics_pct_points": 0.048557444190034785,
       "above_2pct_agreement_ml": 1.0,
-      "above_2pct_agreement_physics": 0.8775368362524326,
+      "above_2pct_agreement_physics": 1.0,
       "val_samples_above_2pct": 0
     }
   },

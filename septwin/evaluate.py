@@ -479,7 +479,7 @@ def write_markdown(summary: dict, rows: list[dict], path: Path) -> None:
         f"- Foaming, LT drift and DP drift: mean RMS "
         f"{_fmt(s['interface_error_config_B_m']['rms_mean_foaming_or_transmitter_fault'], 3, ' m')}, "
         f"worst max {_fmt(s['interface_error_config_B_m']['max_worst_foaming_or_transmitter_fault'], 3, ' m')}. "
-        "On foaming and LT drift the twin marks low confidence; DP drift still looks like a water-cut rise (planned: slow-loop sample check).",
+        "On foaming the twin learns the LT-101 offset and raises ADV-107; on LT drift it marks low confidence; DP drift is only partly absorbed by the DPT-101 bias state and still looks like a water-cut change (planned: periodic zero check or sight-glass and grab-sample cross-check).",
         f"- All config B runs in this campaign: mean RMS "
         f"{_fmt(s['interface_error_config_B_m']['rms_mean_all'], 3, ' m')}, "
         f"worst max {_fmt(s['interface_error_config_B_m']['max_worst_all'], 3, ' m')}.",

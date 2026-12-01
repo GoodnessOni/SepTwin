@@ -29,7 +29,7 @@ def lead_min(log):
 
 
 def test_rationalisation_is_complete():
-    assert len(RATIONALISATION) == 6
+    assert len(RATIONALISATION) == 7
     for d in RATIONALISATION.values():
         assert d.priority in ("high", "medium", "low")
         assert d.consequence and d.action and d.max_response_min > 0
@@ -59,7 +59,10 @@ def test_carry_over_advisory_fires_before_the_2pct_limit_on_surge(surge_logs):
     for log in surge_logs:
         assert len(raises(log, "ADV-102")) == 1          # no chatter
         r = raises(log, "ADV-102")[0]
-        assert "dump valve at full capacity" in r["text"]
+        # Since the 1 Dec 2026 bias states, ADV-102 can fire before the dump valve
+        # saturates, so either explanation is acceptable.
+        assert ("dump valve at full capacity" in r["text"]
+                or "inlet water cut or inflow rising" in r["text"])
 
 
 def test_surge_advisories_do_not_chatter(surge_logs):
@@ -88,9 +91,12 @@ def test_low_confidence_on_outage_and_foam_withholds_firm_alarms():
     r = raises(out, "ADV-106")
     assert r and r[0]["t"] - 1.0 * H <= 15 and "not updating" in r[0]["text"]
     assert {e["id"] for e in raises(out)} == {"ADV-106"}
+    # Since 1 Dec 2026 the twin estimates the LT-101 offset that foam causes, so it
+    # keeps a good interface estimate and raises ADV-107 (LT-101 offset) instead of
+    # going to low confidence. No interface or carry-over advisory is raised.
     fo = run(sc.foaming(), seed=0, ml=MODEL, log_every=10)
-    assert {e["id"] for e in raises(fo)} == {"ADV-106"}
-    assert "LT-101" in raises(fo, "ADV-106")[0]["text"]
+    assert {e["id"] for e in raises(fo)} == {"ADV-107"}
+    assert "foam likely" in raises(fo, "ADV-107")[0]["text"]
 
 
 def test_config_a_raises_visible_symptoms_within_10_min():

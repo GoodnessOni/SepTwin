@@ -44,13 +44,25 @@ class TwinOutput:
     alarms: list = field(default_factory=list)
     ml_status: str = "off"        # "active", "degraded" (fall back to physics), or "off"
     soft_sensor_source: str = "physics"   # "ml" or "physics" for the selected water-in-oil index
+    lt_bias_m: float = 0.0        # estimated LT-101 offset (foam or drift), m
+    dp_bias_pa: float = 0.0       # estimated DPT-101 zero offset, Pa
+    foam_suspected: bool = False
 
 
 class SepTwin:
     def __init__(self, cfg: TwinConfig = TwinConfig(), ml=None):
         self.cfg = cfg
         self.p = twin_vessel(cfg)
-        self.ekf = SeparatorEKF(self.p, cfg.dp_fitted, cfg.wc_well_test)
+        self.ekf = SeparatorEKF(self.p, cfg.dp_fitted, cfg.wc_well_test,
+                                lt_bias=cfg.lt_bias, dp_bias=cfg.dp_bias, gas_meas=cfg.gas_meas,
+                                gas_rel_sigma=cfg.gas_rel_sigma, lt_bias_rw=cfg.lt_bias_rw,
+                                dp_bias_rw=cfg.dp_bias_rw, gas_scale=cfg.gas_scale,
+                                gas_scale_rw=cfg.gas_scale_rw)
+        # Foam detector: jitter of LT-101 sample-to-sample, relative to clean noise.
+        self.lt_jitter = Ewma(120.0, 1.0)
+        self._lt_prev = None
+        self._foam_prev = False
+        self._foam_change_t = None
         self.res = Residuals()
         self.dq = DataQuality(cfg.max_tag_age_s, cfg.flatline_samples)
         self.rate = Ewma(120.0)
@@ -76,21 +88,48 @@ class SepTwin:
                                 v.get("DPT-101") if self.cfg.dp_fitted else None, self.p.interface_sp)
             self._inputs = (v["FT-101O"], v["FT-101W"])
         qo, qw = self._inputs
+        if ok("LT-101"):
+            if self._lt_prev is not None:
+                d = v["LT-101"] - self._lt_prev
+                self.lt_jitter.update(min(d * d / (2 * 0.01 ** 2), 400.0), dt)
+            self._lt_prev = v["LT-101"]
+        jitter = math.sqrt(max(self.lt_jitter.x, 0.0))
+        # Foam (or a failing LT) shows as extra sample-to-sample scatter on LT-101.
+        self.foam_suspected = self.cfg.lt_bias and jitter > 1.8
+        # The LT-101 bias is only learnable while foam is building up or collapsing,
+        # because that is when the oil valve moves and the mass balance shows whether
+        # the liquid really moved. Open the bias random walk for a window after each
+        # change of foam state, then hold it.
+        if self.foam_suspected != self._foam_prev:
+            if self.foam_suspected:
+                self.ekf.freeze_gas_scale()
+            self._foam_change_t = m.t
+            self._foam_prev = self.foam_suspected
+        learning = (self._foam_change_t is not None
+                    and m.t - self._foam_change_t < self.cfg.foam_window_s)
+        if self.ekf.foam_suspected and not learning:
+            self.ekf.freeze_lt_bias()
+        self.ekf.foam_suspected = learning
+        self.ekf.hold_lt_bias = self.foam_suspected and not learning
         self.ekf.predict(qo, qw, dt)
         for tag in ("LT-101", "DPT-101"):
             if tag == "DPT-101" and not self.cfg.dp_fitted:
                 continue
             if ok(tag):
-                nu, s = self.ekf.update(tag, v[tag])
+                rs = max(1.0, jitter ** 2) if (tag == "LT-101" and self.cfg.lt_bias) else 1.0
+                nu, s = self.ekf.update(tag, v[tag], r_scale=rs)
                 self.res.add_innovation(tag, nu, s, dt)
+        if self.ekf.gas_meas and ok("FT-101G"):
+            self.ekf.update("FT-101G", v["FT-101G"])
         if "LG-101" in v and v["LG-101"] is not None and m.stamps["LG-101"] != self._lg_stamp:
             self._lg_stamp = m.stamps["LG-101"]
             self.ekf.update("LG-101", v["LG-101"])
         x = self.ekf.x
         if ok("FT-101G"):
-            self.res.add_gas(v["FT-101G"], x[2], x[3], self.p.gor_sm3_per_m3, dt)
+            self.res.add_gas(v["FT-101G"], x[2], x[3], self.p.gor_sm3_per_m3 * (1.0 + float(x[6])), dt)
 
-        hl, hi, qin, wc = (float(a) for a in x)
+        hl, hi, qin, wc = (float(a) for a in x[:4])
+        lt_bias_m, dp_bias_pa = float(x[4]), float(x[5])
         rate = self.rate.update(self.ekf.rate_hi, dt)
         if hi >= self.h_lim:
             ttl = 0.0
@@ -148,7 +187,8 @@ class SepTwin:
             lic_op=v.get("LIC-101.OP", float("nan")),
             residuals=self.res.values(), tag_status=status,
             confidence="low" if low else "normal", confidence_reasons=reasons,
-            ml_status=ml_status, soft_sensor_source="ml" if use_ml_wio else "physics")
+            ml_status=ml_status, soft_sensor_source="ml" if use_ml_wio else "physics",
+            lt_bias_m=lt_bias_m, dp_bias_pa=dp_bias_pa, foam_suspected=bool(self.foam_suspected))
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
         return out

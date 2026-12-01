@@ -89,24 +89,26 @@ def _quiet_residual_max(seconds=4 * H):
     return {k: np.abs(log.residuals[k][m]).max() for k in ("LT-101", "DPT-101")}, log
 
 
-def test_residuals_move_when_a_sensor_drifts():
+def test_sensor_drift_is_flagged_and_dp_drift_partly_absorbed():
+    """Since 1 Dec 2026 the EKF carries LT-101 and DPT-101 bias states. The LT-101 bias
+    only learns around foam changes (a free LT bias was not robust to a GOR error),
+    so a slow LT-101 drift is caught by the residual check and marked low confidence."""
     q, qlog = _quiet_residual_max()
     assert not qlog.confidence_low.any()
+    assert np.abs(qlog.twin["lt_bias_m"][qlog.t > 1800]).max() < 0.05
     lt = run(sc.level_drift(), seed=2, alarms=False, log_every=10)
-    post = lt.t > 1.0 * H
-    assert np.abs(lt.residuals["LT-101"][post]).max() > 10 * q["LT-101"]
-    assert lt.confidence_low[post].any()                 # model health check trips
+    assert lt.confidence_low[lt.t > 3.0 * H].any()
     dp = run(sc.dp_drift(), seed=2, alarms=False, log_every=10)
     post = dp.t > 1.0 * H
-    moved = max(np.abs(dp.residuals["LT-101"][post]).max() / q["LT-101"],
-                np.abs(dp.residuals["DPT-101"][post]).max() / q["DPT-101"])
-    assert moved > 3.0
+    err = np.sqrt(np.mean((dp.twin["h_i"][post] - dp.truth["h_i"][post]) ** 2))
+    assert err < 0.33            # about 0.33 m before the bias states; still not solved
 
 
-def test_foaming_and_outage_mark_low_confidence_quickly():
+def test_foaming_keeps_interface_estimate_and_outage_marks_low_confidence():
     fo = run(sc.foaming(), seed=3, alarms=False, log_every=10)
-    t_low = fo.t[fo.confidence_low]
-    assert t_low.size and t_low[0] - 1.0 * H < 30 * 60
+    post = fo.t > 1.5 * H
+    assert np.sqrt(np.mean((fo.twin["h_i"][post] - fo.truth["h_i"][post]) ** 2)) < 0.15   # about 0.52 m before
+    assert fo.twin["lt_bias_m"][post].mean() > 0.10        # LT-101 reads high in foam
     out = run(sc.outage(), seed=3, alarms=False)
     t_low = out.t[out.confidence_low]
     assert t_low[0] - 1.0 * H <= 10

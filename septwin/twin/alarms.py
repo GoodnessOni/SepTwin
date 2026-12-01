@@ -62,6 +62,13 @@ RATIONALISATION = {
         "Interface and carry-over estimates may be wrong; model-based advisories are withheld.",
         "Check the listed tags and the data link; rely on grab samples and local readings until cleared.",
         60, 10, 60, False, False),
+    "ADV-107": AlarmDef(
+        "ADV-107", "LT-101 reading offset (foam or transmitter drift)", "medium",
+        "LT-101 and LIC-101 see a level that is not there: the real liquid level is lower than displayed, "
+        "so residence time is shorter and gas blow-by margin is smaller than the screen suggests.",
+        "Check for foam (sight glass, gas line liquid, antifoam injection) or a drifting LT-101; "
+        "consider lowering the LIC-101 setpoint by the estimated offset until LT-101 is checked.",
+        30, 120, 300, False, True),
 }
 
 # thresholds (set, clear); clear is the deadband edge
@@ -72,6 +79,7 @@ CARRY_WIO = (0.010, 0.007)
 DUMP_SAT_FRAC = (0.95, 0.90)
 BLOWBY_LEVEL = (0.70, 0.75)
 INFLOW_HIGH = (125.0, 118.0)
+LT_OFFSET_M = (0.05, 0.03)
 
 
 class _Alarm:
@@ -191,6 +199,13 @@ class AlarmEngine:
         c["ADV-105"] = self._hyst(A["ADV-105"].cond, True, self._qin_f, *INFLOW_HIGH)
         cause["ADV-105"] = (f"Estimated inflow {o.q_in_m3h:.0f} m3/h (10 min average {self._qin_f:.0f}), "
                             "normal about 100 m3/h.")
+        if o.interface_available:
+            off = getattr(o, "lt_bias_m", 0.0)
+            c["ADV-107"] = self._hyst(A["ADV-107"].cond, True, abs(off), *LT_OFFSET_M)
+            src = "LT-101 scatter is high: foam likely" if getattr(o, "foam_suspected", False) else \
+                "LT-101 scatter normal: transmitter drift or slow foam"
+            cause["ADV-107"] = (f"LT-101 reads {off:+.2f} m against the mass balance and DPT-101; "
+                                f"estimated real level {o.h_l:.2f} m. {src}.")
         c["ADV-106"] = o.confidence == "low"
         cause["ADV-106"] = "; ".join(o.confidence_reasons)
         return c, cause

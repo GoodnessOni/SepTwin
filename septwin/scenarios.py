@@ -75,6 +75,17 @@ def dp_drift() -> Scenario:
                     faults=[SensorDrift("DPT-101", 1.0 * H, rate_per_h=300.0)])
 
 
+def dp_zero_shift() -> Scenario:
+    """DPT-101 zero shifts +124 Pa at 1.0 h.
+
+    124 Pa is 0.2 % of the 62.16 kPa upper range limit of a Rosemount 3051C range 2
+    cell, the published 10-year stability limit (data sheet 00813-0100-4001). It is
+    applied as a step so the bias estimator can be tested inside a 4 h run.
+    """
+    return Scenario("dp_zero_shift", "DPT-101 zero shifts +124 Pa at 1.0 h (10-year stability limit).",
+                    4 * H, faults=[SensorDrift("DPT-101", 1.0 * H, bias=124.0)])
+
+
 def outage() -> Scenario:
     return Scenario("outage", "All published tags freeze for 20 min at 1.0 h.", 3 * H,
                     faults=[SensorFreeze(1.0 * H, 1200.0)])
@@ -104,4 +115,5 @@ def trust_drift() -> Scenario:
 
 
 CATALOG = {f().name: f for f in (surge, stuck_dump_valve, sluggish_dump_valve, foaming,
-                                 slugging_flow, level_drift, dp_drift, outage, trust_drift)}
+                                 slugging_flow, level_drift, dp_drift, dp_zero_shift, outage,
+                                 trust_drift)}

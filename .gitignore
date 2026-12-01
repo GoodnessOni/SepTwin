@@ -12,3 +12,8 @@ logs/
 share/
 *.zip
 .DS_Store
+
+# downloaded datasets (re-download via data/README.md) and scratch runs
+data/*
+!data/README.md
+scratch/
