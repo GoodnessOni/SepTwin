@@ -132,3 +132,4 @@ in control; ADV-108.
 - False ADV-108 in non-emulsion runs: 2 of 54 (both stuck_dump_valve, real low interface).
 - Twin oil-in-water MAE in emulsion runs 2.2 pp (truth up to 5.8%): carry-under estimate still poor.
 - Tests: all pass (step 4 alarm count 8; ADV-107 text uses provisional foam flag).
+- PUSHED 1 Dec: origin https://github.com/GoodnessOni/SepTwin main 998503b..9f8046b (no force). Raw data not committed (data/* ignored).
