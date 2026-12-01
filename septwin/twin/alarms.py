@@ -287,7 +287,9 @@ class AlarmEngine:
                 and qw_rise < 2.0 and not self._sat
             # at most one request per episode: no re-request within 8 h
             last_t = getattr(self, "_110_t", -1e18)
-            cooldown = (o.t - last_t) < 8 * 3600.0
+            last_g = getattr(self, "_110_gap", 0.0)
+            # 8 h silence after a request, unless the gap has grown by 3 cm (drift still getting worse)
+            cooldown = (o.t - last_t) < 8 * 3600.0 and abs(gap) < last_g + 0.03
             settling = bool(getattr(o, "gor_change", False))
             # quiet wander can sit over 10 cm; a real drift grows. Compare with the gap 2 h ago.
             if not hasattr(self, "_gap_hist"):
@@ -328,6 +330,7 @@ class AlarmEngine:
                 a.active_since = o.t
                 if aid == "ADV-110":
                     self._110_t = o.t
+                    self._110_gap = abs(getattr(o, "dp_loop_gap_m", 0.0))
             elif (was and a.off_timer >= a.d.off_delay_s
                   and o.t - (a.active_since if a.active_since is not None else -math.inf) >= a.d.min_active_s):
                 a.active = False
