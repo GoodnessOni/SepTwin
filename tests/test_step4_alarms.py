@@ -29,7 +29,7 @@ def lead_min(log):
 
 
 def test_rationalisation_is_complete():
-    assert len(RATIONALISATION) == 9
+    assert len(RATIONALISATION) == 10
     for d in RATIONALISATION.values():
         assert d.priority in ("high", "medium", "low")
         assert d.consequence and d.action and d.max_response_min > 0

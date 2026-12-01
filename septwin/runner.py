@@ -50,6 +50,9 @@ def run(scenario: Scenario, dp_fitted: bool = True, seed: int = 0, ml=None,
         tr = st.truth
         if alarms:
             events.extend(twin.alarms.drain_events())
+            a110 = twin.alarms.alarms.get("ADV-110")
+            if a110 is not None and a110.active:
+                st.inst.request_sight_glass(m.t + 900.0)     # operator reads it within 15 min
         if on_step is not None:
             on_step(m, out, tr)
         if collect_features_every and k % collect_features_every == 0 and k > 600:

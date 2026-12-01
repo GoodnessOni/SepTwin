@@ -86,6 +86,13 @@ RATIONALISATION = {
         "injection and inlet temperature; consider lowering the interface setpoint. Rule out a well change that "
         "altered the gas-oil ratio.",
         60, 600, 1800, True, True, 3600.0),
+    "ADV-110": AlarmDef(
+        "ADV-110", "Interface check requested (sight glass or try-cocks)", "low",
+        "The DP-based interface estimate and the local interface loop disagree: one of DPT-101 or the local "
+        "interface transmitter is wrong, and carry-over advisories may be false or missed until it is checked.",
+        "Read the interface on the sight glass or try-cocks and enter it as LG-101; the twin then re-zeroes "
+        "DPT-101 or reports the local interface transmitter as faulty.",
+        60, 900, 60, False, True),
 }
 
 # thresholds (set, clear); clear is the deadband edge
@@ -98,7 +105,8 @@ BLOWBY_LEVEL = (0.70, 0.75)
 INFLOW_HIGH = (125.0, 118.0)
 LT_OFFSET_M = (0.05, 0.03)
 EMULSION_DELTA_M = (0.04, 0.025)   # drop of the DP interface below normal (assumed)
-CARRYUNDER_OIW = (0.05, 0.02)      # oil in water implied by the gas / oil-line balance
+CARRYUNDER_OIW = (0.05, 0.02)
+LOOP_GAP_M = (0.10, 0.06)          # DP interface estimate away from setpoint while the dump loop is calm      # oil in water implied by the gas / oil-line balance
 
 
 class _Alarm:
@@ -269,6 +277,14 @@ class AlarmEngine:
         cause["ADV-109"] = (f"Oil line {getattr(o, 'carryunder_m3h', 0.0):.1f} m3/h short of the oil implied by FT-101G "
                             f"at steady level: about {100 * cu:.0f}% oil in the produced water "
                             "(gas-oil ratio learned in normal running), or the gas-oil ratio changed.")
+        if o.interface_available:
+            gap = getattr(o, "dp_loop_gap_m", 0.0)
+            recent = getattr(o, "sg_age_s", math.inf) < 7200.0
+            calm = getattr(o, "dump_valve_checked", False) and not getattr(o, "dump_valve_fault", False) \
+                and qw_rise < 2.0 and not self._sat
+            c["ADV-110"] = calm and not recent and self._hyst(A["ADV-110"].cond, True, abs(gap), *LOOP_GAP_M)
+            cause["ADV-110"] = (f"DP interface estimate {100 * gap:+.0f} cm from setpoint while the dump loop is calm "
+                                f"(last check: {getattr(o, 'sg_verdict', 'none')}).")
         c["ADV-106"] = o.confidence == "low"
         cause["ADV-106"] = "; ".join(o.confidence_reasons)
         return c, cause

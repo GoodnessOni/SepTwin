@@ -59,6 +59,9 @@ class TwinOutput:
     dump_valve_gap: float = 0.0   # FT-101W minus what LIC-102.OP asks for, fraction of capacity
     dump_valve_fault: bool = False
     dump_valve_checked: bool = False   # LIC-102.OP available and the check warmed up
+    sg_verdict: str = "none"      # last operator interface check: which instrument is wrong
+    sg_age_s: float = float("inf")   # time since the last operator interface check
+    dp_loop_gap_m: float = 0.0    # twin interface minus setpoint while the dump loop is calm
     gor_change: bool = False      # gas moved without the liquid: gas-oil ratio change
     carryunder_consistent: bool = False   # water line shows the same carry-under as the gas balance
 
@@ -84,6 +87,8 @@ class SepTwin:
         self.cu = CarryUnderMonitor()
         self._gr = dict(gf=None, gs=None, lf=None, ls=None, of=None, os=None,
                         gf2=None, gs2=None, lf2=None, ls2=None, of2=None, os2=None, until=-1.0, n=0, last=-1e9)
+        # operator interface checks (sight glass / try-cocks, LG-101) in configuration B
+        self._sg = dict(t_last=None, rate=0.0, n=0, verdict="none", last_resid=0.0, t_corr_last=None)
         self._dv = dict(op=None, qw=None, k=1.0, gap=0.0, t_bad=0.0, fault=False, age=0.0)
         self._hl_s = None
         self._hl_rate = 0.0
@@ -193,7 +198,12 @@ class SepTwin:
             self.ekf.update("FT-101G", v["FT-101G"])
         if "LG-101" in v and v["LG-101"] is not None and m.stamps["LG-101"] != self._lg_stamp:
             self._lg_stamp = m.stamps["LG-101"]
-            self.ekf.update("LG-101", v["LG-101"])
+            if self.cfg.dp_fitted:
+                self._sight_glass_check(float(v["LG-101"]), m.t, v, ok)
+            else:
+                self.ekf.update("LG-101", v["LG-101"])
+        if self.cfg.dp_fitted and self._sg["rate"] != 0.0 and self.ekf.x is not None:
+            self.ekf.x[5] += self._sg["rate"] * dt      # learned DPT-101 zero drift rate
         x = self.ekf.x
         if ok("FT-101G"):
             self.res.add_gas(v["FT-101G"], x[2], x[3], self.p.gor_sm3_per_m3 * (1.0 + float(x[6])), dt)
@@ -285,10 +295,59 @@ class SepTwin:
             carryunder_m3h=self.cu.carry_m3h, oiw_carryunder=self.cu.oiw, carryunder_ready=self.cu.ready,
             dump_valve_gap=self._dv["gap"], dump_valve_fault=self._dv["fault"],
             dump_valve_checked=self._dv["age"] > 600.0,
+            sg_verdict=self._sg["verdict"],
+            sg_age_s=(m.t - self._sg["t_last"]) if self._sg["t_last"] is not None else float("inf"),
+            dp_loop_gap_m=(hi - self.p.interface_sp) if (self._dv["age"] > 600.0 and not self._dv["fault"]) else 0.0,
             gor_change=bool(getattr(self, "gor_change", False)), carryunder_consistent=self.cu.consistent)
         if self.alarms is not None:
             out.alarms = self.alarms.evaluate(out)
         return out
+
+    SG_SIGMA_M = 0.05     # assumed manual reading error, 1 sigma (no published figure found)
+
+    def _sight_glass_check(self, z: float, t: float, v, ok):
+        """One operator reading of the interface. Decide which instrument is wrong and
+        re-zero DPT-101 if it is the DP cell.
+
+        Three views of the interface: the reading z, the twin's DP-based estimate hi, and the
+        local interface loop, which (when the dump valve follows LIC-102 and is not saturated)
+        holds its own transmitter at the setpoint. If z agrees with the setpoint but not with
+        hi, DPT-101 is wrong. If z agrees with hi but not with the setpoint, the local interface
+        transmitter is wrong. Otherwise nothing is concluded."""
+        d = self._sg
+        p = self.p
+        hi = float(self.ekf.x[1])
+        sp = p.interface_sp
+        r = z - hi
+        k3 = 2.5 * self.SG_SIGMA_M
+        loop_ok = (self._dv["age"] > 600.0 and not self._dv["fault"]
+                   and ok("FT-101W") and 0.05 * p.dump_capacity_m3h < v["FT-101W"] < 0.90 * p.dump_capacity_m3h)
+        if abs(r) <= k3:
+            d["verdict"] = "agree"
+        elif loop_ok and abs(z - sp) <= k3:
+            d["verdict"] = "DPT-101 wrong"
+        elif abs(z - sp) > k3:
+            d["verdict"] = "local interface transmitter wrong" if loop_ok else "interface really away from setpoint"
+        else:
+            d["verdict"] = "unclear"
+        if d["verdict"] in ("agree", "DPT-101 wrong", "unclear"):
+            # weighted correction of the interface; the DP zero takes the same correction
+            var = float(self.ekf.P[1, 1])
+            w = var / (var + self.SG_SIGMA_M ** 2)
+            if d["verdict"] == "DPT-101 wrong":
+                w = max(w, 0.8)
+            dh = w * r
+            db = -(p.rho_water - p.rho_oil) * 9.81 * dh
+            self.ekf.x[1] += dh
+            self.ekf.x[5] += db
+            if d["verdict"] == "DPT-101 wrong" and d["t_corr_last"] is not None:
+                # a second correction in the same direction: learn a drift rate
+                d["rate"] += db / max(t - d["t_corr_last"], 600.0)
+            if d["verdict"] == "DPT-101 wrong":
+                d["t_corr_last"] = t
+            if d["t_corr_last"] is None:
+                d["t_corr_last"] = t
+        d["t_last"], d["n"], d["last_resid"] = t, d["n"] + 1, r
 
     def _gor_check(self, v, ok, dt, t):
         """Gas-oil ratio change detector: FT-101G moves by more than 5% against its 30 min

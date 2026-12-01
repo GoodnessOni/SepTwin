@@ -31,7 +31,9 @@ class Measurement:
 @dataclass
 class InstrumentConfig:
     dp_fitted: bool = True                    # configuration B
-    sight_glass_period_s: float | None = None  # e.g. 4 h in configuration A
+    sight_glass_period_s: float | None = None  # e.g. 4 h in configuration A, one per shift in B
+    sight_glass_offset_s: float = 0.0          # first routine reading at offset + period
+    sight_glass_on_request: bool = False       # operator also answers an ADV-110 request
     noise: NoiseParams = NOISE
     noisy: bool = True
     seed: int = 0
@@ -45,9 +47,18 @@ class Instruments:
         self.drifts = drifts or []
         self.freezes = freezes or []
         self.tags = list(BASIC_TAGS) + (["DPT-101"] if cfg.dp_fitted else []) + \
-            (["LG-101"] if cfg.sight_glass_period_s else [])
+            (["LG-101"] if (cfg.sight_glass_period_s or cfg.sight_glass_on_request) else [])
         self._pub_values, self._pub_stamps = {}, {}
         self._sg_value, self._sg_time = None, -1e18
+        self._sg_next = ((cfg.sight_glass_offset_s + cfg.sight_glass_period_s)
+                         if cfg.sight_glass_period_s else float("inf"))
+        self._sg_request = float("inf")
+        self.sg_log = []          # (t, value, reason)
+
+    def request_sight_glass(self, t_due: float):
+        """Operator answers an ADV-110 request: one reading at t_due (if not already due)."""
+        if self.cfg.sight_glass_on_request and t_due < self._sg_request:
+            self._sg_request = t_due
 
     def _n(self, sigma: float) -> float:
         return self.rng.gauss(0.0, sigma) if self.cfg.noisy else 0.0
@@ -86,11 +97,19 @@ class Instruments:
         values.update(loop_outputs)
         stamps = {k: t for k in values}
         sp = self.cfg.sight_glass_period_s
-        if sp:
-            if t - self._sg_time >= sp:
+        if sp or self.cfg.sight_glass_on_request:
+            reason = None
+            if t >= self._sg_next:
+                reason, self._sg_next = "routine", self._sg_next + sp
+            elif t >= self._sg_request:
+                reason = "requested"
+            if reason:
+                self._sg_request = float("inf")
                 self._sg_value = truth.h_i + self._n(self.cfg.noise.sight_glass_m)
                 self._sg_time = t
-            values["LG-101"], stamps["LG-101"] = self._sg_value, self._sg_time
+                self.sg_log.append((t, self._sg_value, reason))
+            if self._sg_value is not None:
+                values["LG-101"], stamps["LG-101"] = self._sg_value, self._sg_time
         for fz in self.freezes:
             if fz.active(t):
                 for k in values:
