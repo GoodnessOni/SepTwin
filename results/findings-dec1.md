@@ -149,3 +149,13 @@ Held out: 20 real series, 42.8 h (no foam):
 Honest reading: unexplained normal scatter on these rigs varies about 4-5x, so a 4x foam scatter rise cannot be
 separated reliably by scatter alone, whatever the model. Scatter is weak evidence; a second independent signal is needed.
 In-sample thresholds (first attempt) gave 21/21 detection but 10 false triggers/day on held-out: overfitting, discarded.
+
+## Round 3 step 2: multi-signal foam evidence in the twin (SIMULATED)
+New path B: LT-101 compared with the liquid level implied by DPT-101 (interface taken at its setpoint while the dump
+loop is in control). Foam lifts LT-101 (about +0.15 m here) but adds almost no weight, so the gap opens; normal noise of
+the gap is about 0.007 m. Foam confirmed when gap > 0.05 m for 300 s AND LT-101 sample-to-sample scatter > 1.4x its own
+baseline (baseline learned only while LT and DP agree). A drifting LT-101 opens the gap without scatter: not foam.
+Worst-case test (scatter path forced "excused" all the time, as if the inlet flow never stopped changing), 2 seeds:
+- foaming: without path B flagged 0%, interface RMS 0.514 m; with path B flagged 73%, RMS 0.116 m.
+- quiet, level_drift, surge: 0% flagged both ways (no new false foam).
+Limitation: real Cranfield rigs have no DP on the same vessel, so path B is checked in simulation only.
