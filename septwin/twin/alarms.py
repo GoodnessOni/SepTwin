@@ -289,7 +289,14 @@ class AlarmEngine:
             last_t = getattr(self, "_110_t", -1e18)
             cooldown = (o.t - last_t) < 8 * 3600.0
             settling = bool(getattr(o, "gor_change", False))
-            c["ADV-110"] = (calm and not recent and not cooldown and not settling
+            # quiet wander can sit over 10 cm; a real drift grows. Compare with the gap 2 h ago.
+            if not hasattr(self, "_gap_hist"):
+                self._gap_hist = deque(maxlen=9000)
+            self._gap_hist.append((o.t, abs(gap)))
+            old = [g for tt, g in self._gap_hist if 7000.0 <= o.t - tt <= 7400.0]
+            old_g = old[0] if old else 0.0
+            growing = abs(gap) >= old_g + 0.03 or abs(gap) >= 0.20
+            c["ADV-110"] = (calm and not recent and not cooldown and not settling and growing
                             and self._hyst(A["ADV-110"].cond, True, abs(gap), *LOOP_GAP_M))
             cause["ADV-110"] = (f"DP interface estimate {100 * gap:+.0f} cm from setpoint while the dump loop is calm "
                                 f"(last check: {getattr(o, 'sg_verdict', 'none')}).")
