@@ -1,0 +1,19 @@
+[
+ "It's 2 AM at a flow station in the Niger Delta. Picture an operator, call him Emeka, watching his screen. Pressure is fine. Level is fine. Every number is green.",
+ "But inside the separator, something he can't see is changing. The line where oil sits on top of water is rising, slowly, because more water is coming in from the wells. There's no instrument for that line on his screen. So water starts leaving with the oil.",
+ "Emeka finds out at 8 AM, when the lab sample comes back. By then, that water has been flowing for hours.",
+ "And it matters. In Nigeria, crude has to leave the export terminals with no more than half a percent sediment and water. That's from the NEITI audit. Every drop of water Emeka missed has to be taken out somewhere downstream.",
+ "At many older stations, Emeka's night is normal. The oil-water line is invisible.",
+ "So we built SepTwin.",
+ "SepTwin is a read-only digital twin for the three-phase separators already running in older, brownfield flow stations: it reads the plant's existing signals and tells the operator where the hidden oil-water line is and what to do, before the oil goes off specification.",
+ "SepTwin is an AI-powered digital twin of the separator. It reads the instruments the station already has, plus one optional pressure sensor, and runs a physics model alongside an extended Kalman filter, a math engine that keeps correcting itself as new readings arrive, to work out what nobody can see: where the oil-water line is, and when water is about to leave with the oil.",
+ "On top of that physics sits a machine learning model that sharpens the estimate of water in the oil.",
+ "Now replay Emeka's night with SepTwin. At 2:20 AM, his screen shows an advisory: water carry-over predicted, with the reason. Dump valve at full capacity. Act now.",
+ "That's 23 minutes of warning, before the water leaves. That's our median across every test case. It warned in 12 out of 12.",
+ "Then Emeka asks, what can I do about it? SepTwin tries each option on a copy of the plant and shows him that cutting the inflow keeps the oil clean, before he touches anything.",
+ "And SepTwin never writes to the plant. It connects over OPC Unified Architecture, the industry's standard data link, read-only. Emeka stays in charge.",
+ "We checked our fluid numbers against DWSIM, a professional process simulator, and we came within 1.4 centimetres. We stress-tested it with real public oil field data from Petrobras and Equinor's Volve field.",
+ "What we need now is one real station. One separator's data, to take SepTwin from simulation to the field.",
+ "Because Emeka shouldn't find out at 8 AM what SepTwin can tell him at 2.",
+ "Let me show you."
+]

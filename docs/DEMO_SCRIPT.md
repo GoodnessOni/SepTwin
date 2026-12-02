@@ -1,5 +1,8 @@
 # SepTwin 5-minute live demo script
 
+> **Update, 2 December 2026 (evening):** the rehearsal version of this demo is now told as one story (Emeka's night continued), with a GOODNESS SAYS and a DAVID CLICKS column, plus a "What runs where and in what order" section. Use `docs/SEPTWIN_PITCH_AND_DEMO.docx` / `.pdf` at rehearsal. Timings, plant times and Q&A below are unchanged.
+
+
 This is the spoken and click-by-click script for the 5-minute simulation demo at the ISA final on Thursday 3 December 2026. It is written for Goodness presenting solo, immediately after the approved 3-minute Emeka story, which ends "Let me show you."
 
 Use this file, not `demo/REHEARSAL.md`, for timing. The rehearsal times were measured on the 24 November 2026 build and are no longer correct. The plant-time figures below were re-run on current `main` (commit `0a666a6`) on 2 December 2026, West Africa Time, using the live demo session: configuration B, machine learning on, scenario **Inflow surge**, seed **2**.
