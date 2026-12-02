@@ -80,7 +80,7 @@ table([['Part','Length','What','Who'],
        ['Demo','5 min','Emeka\'s night continues, live on the laptop at http://127.0.0.1:8000','Goodness speaks. David clicks.'],
        ['Questions','2 min','Short answers from the Q&A list at the end','Goodness answers. David stays on the board, hands off.']],
       [Cm(2.2),Cm(1.8),Cm(7.6),Cm(5.8)])
-para('What changed in this version (2 December 2026, evening): one sentence added to the talk saying what SepTwin is; the demo is now one story with a GOODNESS SAYS and DAVID CLICKS column; a new section says what runs where and in what order. The approved talk is otherwise word for word the same.',9.5,color=GREY)
+para('What changed in this version (3 December 2026, after midnight): three short standards lines added to the demo and a "Which standards?" answer added to the Q&A. Earlier (2 December, evening): one sentence added to the talk saying what SepTwin is; the demo is now one story with a GOODNESS SAYS and DAVID CLICKS column; a new section says what runs where and in what order. The approved talk is otherwise word for word the same.',9.5,color=GREY)
 
 # ---------- what runs where ----------
 h1('What runs where and in what order (setup, never spoken)')
@@ -91,7 +91,7 @@ table([['','Laptop (primary)','septwin.onrender.com (backup)'],
  ['Start-up','A few seconds after you start it.','Free instances sleep after 15 minutes with no visitors. Waking took about 58 seconds when we checked tonight (2 December, about 8:55 PM West Africa Time). A wake also resets the board to the start.'],
  ['Jump to 01:20:00','Yes. The start command sets SEPTWIN_SESSION_FALLBACK=1, so the curl 4799-second step moves the board in the browser.','Not with the curl line: Render keeps each visitor in a separate session and does not set that fallback. Instead press Start at 60x and Pause near 01:20:00 (about 80 seconds of wall time).'],
  ['Grafana and InfluxDB','Optional, local only (127.0.0.1 ports 3000 and 8086), from the tools in C:\\septwin-tools. The Grafana view button opens the live dashboard if the stack is up.','Not on Render. The Grafana view button can at most show the saved, not-live picture. Never present it as live.'],
- ['OPC Unified Architecture server','Optional add-on on the laptop (port 8001 demo). Off for the judged path.','Not on Render.'],
+ ['Open Platform Communications Unified Architecture (OPC UA) server','Optional add-on on the laptop (port 8001 demo). Off for the judged path.','Not on Render.'],
  ['Speed','Laptop CPU. What-if takes about 20 seconds on the build computer.','0.1 CPU on the free plan, so the what-if can be slower.']],
  [Cm(3.2),Cm(7.1),Cm(7.1)],size=9)
 h2('Which one to demo on')
@@ -137,10 +137,11 @@ cues=[('1  SepTwin (title)','On screen while Goodness walks up. Move to slide 2 
  ('7  23 minutes of warning','"Now replay Emeka\'s night with SepTwin."'),
  ('8  What can I do about it?','"Then Emeka asks, what can I do about it?"'),
  ('9  SepTwin never writes to the plant','"And SepTwin never writes to the plant."'),
- ('10  1.4 cm','"We checked our fluid numbers against DWSIM..."'),
- ('11  One real station','"What we need now is one real station."'),
- ('12  Let me show you','"Let me show you." Then Alt+Tab to the SepTwin board.'),
- ('13  Thank you. Questions?','Optional, during the 2-minute Q&A, only if Goodness asks.')]
+ ('10  Built to follow ISA standards','"It connects over OPC Unified Architecture..."'),
+ ('11  1.4 cm','"We checked our fluid numbers against DWSIM..."'),
+ ('12  One real station','"What we need now is one real station."'),
+ ('13  Let me show you','"Let me show you." Then Alt+Tab to the SepTwin board.'),
+ ('14  Thank you. Questions?','Optional, during the 2-minute Q&A, only if Goodness asks.')]
 table([['Slide','Move to this slide when Goodness says']]+[[a,b] for a,b in cues],[Cm(4.2),Cm(13.2)],size=9)
 
 # ---------- demo ----------
@@ -154,6 +155,17 @@ table([['Event','Plant time','Notes'],
  ['ADV-102 first appears','01:34:55','Water carry-over predicted. Interface 0.75 m, rising 1.0 cm/min; water in oil about 0.2% (EST tile about 0.17%).'],
  ['True water in oil crosses 2%','01:55:10','20.2 minutes after ADV-102 on this run. Median across the 12 test cases: 23 minutes; warned in 12 of 12.']],
  [Cm(4.2),Cm(2.4),Cm(10.8)],size=9)
+h2('Standards named in the demo')
+para('SepTwin is built to follow standards from the International Society of Automation (ISA) and the International Electrotechnical Commission (IEC). It is not audited or certified against any of them. Say "built to follow", never "compliant" or "certified".',10)
+table([['Standard','What it covers','How SepTwin follows it'],
+ ['ISA-101','Operator screen design','Display hierarchy: Overview, Separator, Trends, Diagnostics. Grey background; colour only for abnormal states.'],
+ ['ISA-18.2','Alarm management','Every advisory has a cause, consequence, operator action, priority and time to respond, with an on-delay and a deadband.'],
+ ['ISA/IEC 62443','Industrial cybersecurity','Zones with one read-only conduit; read-only Open Platform Communications Unified Architecture (OPC UA); no write path.'],
+ ['ISA-95','Plant levels','The twin sits at Level 3, reads Levels 0 to 2 and sends only summaries up; tag names come from the equipment hierarchy.'],
+ ['ISA-84 / IEC 61511','Functional safety','Advisory only, outside the safety system, takes no risk-reduction credit; stopping the twin changes nothing.'],
+ ['ISA-88','Batch control','Marked not applicable: the separator is a continuous process.']],
+ [Cm(3.2),Cm(3.6),Cm(10.6)],size=9)
+para('Where the three spoken standards lines sit: ISA-101 in the 0:00 block (Separator screen), ISA-18.2 in the 1:15 block (Why it flagged), ISA/IEC 62443 and ISA-84 in the 3:50 block (read-only point).',9.5,color=GREY)
 for b in DEMO:
     bar=doc.add_table(rows=1,cols=1); c=bar.cell(0,0); shade(c,'122A4A'); c.width=Cm(17.4)
     cell_text(c,[f"{b['t']}   {b['title']}   (screen: {b['screen']})"],size=11)
@@ -188,13 +200,16 @@ table([['GOODNESS SAYS','DAVID CLICKS'],
 h2('What not to show live')
 for t in ['Grafana during the required 5 minutes, unless it was already ready in pre-show.',
  'Comms freeze, DP drift or any other scenario in the dropdown. They are there if a judge asks afterwards.',
- 'The OPC Unified Architecture demo on port 8001.',
+ 'The OPC UA demo on port 8001.',
  'The fallback video as the planned path.']:
     bullet(t)
 
 # ---------- Q&A and facts (verbatim from the approved document) ----------
 tail=json.load(open('/workspace/deck_work/qa_tail.json'))
 for style,text in tail[:-1]:
+    if text=='Facts to keep honest':
+        h2('10. Which standards?')
+        para('We built SepTwin to follow five International Society of Automation (ISA) standards. ISA-18.2 for the advisories: cause, consequence, action, priority and time to respond. ISA-101 for the screens: grey when normal, colour only when something is wrong. ISA-95 for where it sits: Level 3, reading Levels 0 to 2 and sending only summaries up. ISA/IEC 62443 for security: zones with one read-only conduit, and no write path. And ISA-84, with IEC 61511, for safety: it sits outside the safety path, takes no risk-reduction credit, and stopping it changes nothing. ISA-88 does not apply, because a separator is a continuous process, not a batch. We are built to follow these standards; we have not been audited or certified.',10)
     if text in ('Q&A: likely questions','Facts to keep honest'): h1(text)
     elif text in ('Machine learning','Security and network (repo only)') or (text[:2].rstrip('.').isdigit() and text[1:3] in ('. ',)) : h2(text)
     elif style.startswith('List'): bullet(text)

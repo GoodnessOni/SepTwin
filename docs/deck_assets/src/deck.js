@@ -33,7 +33,7 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
   s.addText("SEPTWIN", { x: M, y: 1.6, w: 10, h: 1.5, fontFace: TF, fontSize: 96, color: WHITE, margin: 0 });
   s.addText("SEE THE HIDDEN OIL-WATER LINE", { x: M, y: 3.15, w: 11, h: 0.8, fontFace: TF, fontSize: 34, color: SKY, margin: 0 });
   s.addShape(pres.shapes.RECTANGLE, { x: M, y: 4.35, w: 1.1, h: 0.08, fill: { color: GOLD }, line: { color: GOLD, width: 0 } });
-  s.addText("Goodness Oni  |  David Gilbert  |  University of Lagos", { x: M, y: 4.65, w: 11, h: 0.6, fontFace: BF, fontSize: 22, color: WHITE, margin: 0 });
+  s.addText("Goodness Oni  |  David Gilbert  |  University of Lagos", { x: M, y: 4.65, w: 11, h: 0.6, fontFace: BF, fontSize: 24, color: WHITE, margin: 0 });
   notes(s, "(No words on this slide.)", "Show while Goodness walks up. Move to slide 2 on his first word.");
 }
 // 2 Emeka
@@ -54,7 +54,7 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
   s.addShape(pres.shapes.RECTANGLE, { x: vx + 0.4, y: vy + 2.8, w: vw - 0.8, h: 1.3, fill: { color: "1E6FE0" }, line: { color: "1E6FE0", width: 0 } });
   s.addText("WATER", { x: vx + 0.8, y: vy + 3.25, w: 2.5, h: 0.6, fontFace: TF, fontSize: 24, color: WHITE, margin: 0 });
   s.addShape(pres.shapes.LINE, { x: vx + 0.2, y: vy + 2.8, w: vw - 0.4, h: 0, line: { color: GOLD, width: 4, dashType: "dash" } });
-  s.addText("NO INSTRUMENT", { x: vx + 3.0, y: vy + 2.15, w: 3.0, h: 0.55, fontFace: TF, fontSize: 20, color: NAVY, fill: { color: GOLD }, align: "center", valign: "middle", margin: 0 });
+  s.addText("NO INSTRUMENT", { x: vx + 2.5, y: vy + 2.12, w: 3.6, h: 0.6, fontFace: TF, fontSize: 24, color: NAVY, fill: { color: GOLD }, align: "center", valign: "middle", margin: 0 });
   s.addShape(pres.shapes.UP_ARROW, { x: vx + 2.2, y: vy + 2.9, w: 0.5, h: 1.05, fill: { color: GOLD }, line: { color: GOLD, width: 0 } });
   notes(s, T(1), "Next slide on: \"Emeka finds out at 8 AM...\"");
 }
@@ -108,8 +108,22 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
   box(s, 9.33, y, bw, h, "Emeka", { fontSize: 30 });
   arrow(s, 4.2, y + 0.58); arrow(s, 8.5, y + 0.58);
   s.addText("READ-ONLY", { x: M, y: 4.45, w: 12, h: 0.8, fontFace: TF, fontSize: 36, color: GOLD, margin: 0, align: "center" });
-  s.addText("Emeka stays in charge.", { x: M, y: 5.3, w: 12, h: 0.7, fontFace: BF, fontSize: 28, bold: true, color: WHITE, margin: 0, align: "center" });
-  notes(s, T(12), "Next slide on: \"We checked our fluid numbers against DWSIM...\"");
+  notes(s, TALK[12].split(". ")[0] + ".\n\nStandards line (spoken in the demo security block, not in the talk): Following ISA/IEC 62443 and ISA-84, SepTwin sits outside the control and safety systems and can never write to the plant.", "Next slide on: \"It connects over OPC Unified Architecture...\"");
+}
+// 9b Standards
+{ const s = slide("bg2.png");
+  big(s, "BUILT TO FOLLOW ISA STANDARDS.", { y: 0.7, w: 12, h: 0.9, fontSize: 38 });
+  const tiles = [["ISA-18.2", "ALARMS"], ["ISA-101", "SCREENS"], ["ISA-62443", "SECURITY"], ["ISA-95", "PLANT LEVELS"], ["ISA-84", "SAFETY"]];
+  const tw = 3.75, th = 1.75, gx = 0.425;
+  tiles.forEach((t, i) => {
+    const row = i < 3 ? 0 : 1, col = i < 3 ? i : i - 3;
+    const x0 = row === 0 ? M : M + (tw + gx) / 2;
+    const x = x0 + col * (tw + gx), y = 2.0 + row * (th + 0.35);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: tw, h: th, rectRadius: 0.14, fill: { color: CARD, transparency: 15 }, line: { color: "3DA9FF", width: 1.5 } });
+    s.addText(t[0], { x, y: y + 0.2, w: tw, h: 0.75, fontFace: TF, fontSize: 32, color: GOLD, align: "center", valign: "middle", margin: 0 });
+    s.addText(t[1], { x, y: y + 0.95, w: tw, h: 0.6, fontFace: BF, fontSize: 24, bold: true, color: WHITE, align: "center", valign: "middle", margin: 0 });
+  });
+  notes(s, TALK[12].split(". ").slice(1).join(". ") + "\n\nReference for Q&A (not part of the talk): We built SepTwin to follow five ISA standards. ISA-18.2 for the advisories: cause, consequence, action, priority and time to respond, with an on-delay and a deadband. ISA-101 for the screens: Overview, Separator, Trends, Diagnostics; grey when normal, colour only when something is wrong. ISA-95: the twin sits at Level 3, reads Levels 0 to 2, sends only summaries up, and uses tag names from the equipment hierarchy. ISA/IEC 62443: zones with one read-only conduit, read-only OPC UA, no write path. ISA-84 with IEC 61511: advisory only, outside the safety system, takes no risk-reduction credit; stopping the twin changes nothing. ISA-88 is not applicable because the separator is a continuous process. Built to follow, not audited or certified.", "Show this on \"It connects over OPC Unified Architecture...\" Next slide on: \"We checked our fluid numbers against DWSIM...\"");
 }
 // 10 Evidence
 { const s = slide("bg2.png");
