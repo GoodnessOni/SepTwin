@@ -1,6 +1,7 @@
 import json, sys
 sys.path.insert(0,'/workspace/deck_work')
 from content import TALK_FIXED, NEW_SENTENCE, DEMO
+from abbrev import segments
 from docx import Document
 from docx.shared import Pt, RGBColor, Cm, Inches
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -25,12 +26,22 @@ def borders(tbl,color='C9D3E0'):
     for e in ('top','left','bottom','right','insideH','insideV'):
         el=OxmlElement(f'w:{e}'); el.set(qn('w:val'),'single'); el.set(qn('w:sz'),'4'); el.set(qn('w:color'),color); b.append(el)
     tblPr.append(b)
+INS=RGBColor(0x6B,0x72,0x80)
+RAW=[False]
+def add_runs(p,text,size=None,bold=False,italic=False,color=None):
+    segs=[(text,False)] if RAW[0] else segments(text)
+    first=None
+    for t,ins in segs:
+        r=p.add_run(t); r.bold=bold; r.italic=italic or ins
+        if size: r.font.size=Pt(size)
+        if ins: r.font.color.rgb=INS
+        elif color: r.font.color.rgb=color
+        first=first or r
+    return first
 def para(text='',size=None,bold=False,color=None,italic=False,after=None,before=None,align=None,cont=None):
     p=cont.add_paragraph() if cont is not None else doc.add_paragraph()
     if text:
-        r=p.add_run(text); r.bold=bold; r.italic=italic
-        if size: r.font.size=Pt(size)
-        if color: r.font.color.rgb=color
+        add_runs(p,text,size,bold,italic,color)
     if after is not None: p.paragraph_format.space_after=Pt(after)
     if before is not None: p.paragraph_format.space_before=Pt(before)
     if align: p.alignment=align
@@ -38,13 +49,12 @@ def para(text='',size=None,bold=False,color=None,italic=False,after=None,before=
 def h1(t): return para(t,16,True,NAVY,before=12,after=4)
 def h2(t): return para(t,12.5,True,NAVY,before=8,after=3)
 def bullet(t,style='List Bullet'):
-    p=doc.add_paragraph(style=style); p.add_run(t); p.paragraph_format.space_after=Pt(2); return p
+    p=doc.add_paragraph(style=style); add_runs(p,t); p.paragraph_format.space_after=Pt(2); return p
 def cell_text(cell,lines,size=10,bold_first=False,color=None):
     cell.paragraphs[0].text=''
     for i,l in enumerate(lines):
         p=cell.paragraphs[0] if i==0 else cell.add_paragraph()
-        r=p.add_run(l); r.font.size=Pt(size); r.bold=(bold_first and i==0)
-        if color: r.font.color.rgb=color
+        add_runs(p,l,size,(bold_first and i==0),False,color)
         p.paragraph_format.space_after=Pt(3)
 
 def set_widths(t,widths):
@@ -72,6 +82,7 @@ def table(rows,widths,header_fill='122A4A',size=9.5):
 para('ISA NIGERIA NEXT-GEN AUTOMATION CHALLENGE  ·  FINAL',9,True,GOLD,after=2)
 para('SepTwin: 3-minute talk and 5-minute demo',22,True,NAVY,after=2)
 para('Rehearsal script  ·  Thursday 3 December 2026  ·  Four Points by Sheraton Lagos, check-in 8 AM  ·  Goodness Oni speaks, David Gilbert drives the laptop',10,False,GREY,after=8)
+para('Abbreviations: every abbreviation in this document is printed as Full Name (ABBR). The grey italic words are the full meaning. In the 3-minute talk, say only the dark words (the approved wording). In the demo, say the grey full name out loud the first time each abbreviation comes up, then the short form after that. All of them are listed at the end, in "Every abbreviation, in full". Time abbreviations (AM, PM) and units (m, cm, m3/h) are listed there but not expanded in the text.',10,italic=True,after=6)
 para('How to read this document: text in a GOODNESS SAYS box is spoken out loud. Text in a DAVID CLICKS box, and everything in the setup section, is never spoken. Times in the demo are wall-clock from "Let me show you." Plant times (01:20:00, 01:34:55) are on the board header, on the test station clock.',10,italic=True,after=6)
 
 h1('How the slot fits together')
@@ -100,7 +111,7 @@ h2('Pre-show order')
 para('Tonight (2 December), on the presentation laptop:',10,True)
 for t in ['In the repo folder: git pull, so the laptop has main with these documents.',
           'Do two timed run-throughs: talk with the deck, then the demo, Goodness speaking and David clicking. Phone timer visible to you, not the judges.',
-          'Copy SEPTWIN_PITCH_DECK.pptx (his lines are in the speaker notes, not on the slides), SEPTWIN_PITCH_DECK.pdf and demo/septwin-fallback.mp4 onto the laptop desktop. Charge the laptop and bring the charger and an HDMI adapter.',
+          'Copy SEPTWIN_PITCH_DECK.pptx (his lines are in the speaker notes, not on the slides), SEPTWIN_PITCH_DECK.pdf and demo/septwin-fallback.mp4 onto the laptop desktop. Charge the laptop and bring the charger and a HDMI adapter.',
           'The deck uses the free fonts Archivo Black and Montserrat. If they are not installed on the laptop, PowerPoint will swap fonts; present from SEPTWIN_PITCH_DECK.pdf instead, or install both fonts from Google Fonts tonight.']:
     bullet(t,'List Number')
 para('At the venue. T is the start of your slot. Start in this order:',10,True,before=4)
@@ -119,12 +130,12 @@ table([['When','Do this']]+[[a,b] for a,b in steps],[Cm(3.0),Cm(14.4)],size=9)
 
 # ---------- talk ----------
 h1('The 3-minute talk (Goodness)')
-para('About 459 words, about 3 minutes at a calm pace. The one new sentence is in bold. Every other word is the approved talk.',9.5,color=GREY)
+para('About 459 words, about 3 minutes at a calm pace. The one new sentence is in bold. Every other word is the approved talk. Grey italic words are the meanings of abbreviations, printed for your memory only: in the talk, say only the dark words, so the timing stays at 3 minutes.',9.5,color=GREY)
 t=doc.add_table(rows=1,cols=1); borders(t,'E3D9B8'); c=t.cell(0,0); shade(c,'FBF7EC'); c.width=Cm(17.4)
 c.paragraphs[0].text=''
 for i,ptxt in enumerate(TALK_FIXED):
     p=c.paragraphs[0] if i==0 else c.add_paragraph()
-    r=p.add_run(ptxt); r.font.size=Pt(11); r.bold=(ptxt==NEW_SENTENCE)
+    add_runs(p,ptxt,11,ptxt==NEW_SENTENCE)
     p.paragraph_format.space_after=Pt(6)
 doc.add_paragraph()
 h2('Slide cues for David during the talk')
@@ -210,12 +221,79 @@ for style,text in tail[:-1]:
     if text=='Facts to keep honest':
         h2('10. Which standards?')
         para('We built SepTwin to follow five International Society of Automation (ISA) standards. ISA-18.2 for the advisories: cause, consequence, action, priority and time to respond. ISA-101 for the screens: grey when normal, colour only when something is wrong. ISA-95 for where it sits: Level 3, reading Levels 0 to 2 and sending only summaries up. ISA/IEC 62443 for security: zones with one read-only conduit, and no write path. And ISA-84, with IEC 61511, for safety: it sits outside the safety path, takes no risk-reduction credit, and stopping it changes nothing. ISA-88 does not apply, because a separator is a continuous process, not a batch. We are built to follow these standards; we have not been audited or certified.',10)
+        h2('11. Do brownfield stations really have no interface instrument?')
+        para('Many do have one: a local displacer or radar on the vessel that drives the water dump valve. The problem is that this reading is often not on the control-room screen, or it is not trusted, so the station finds out late. We do not have a count of how many Nigerian stations are like this, and we will not invent one. What we can show: some Nigerian fields are old and still producing (a Society of Petroleum Engineers (SPE) Annual Technical Conference and Exhibition (ATCE) 2024 abstract says Ughelli East, Ughelli West and Utorogu, discovered in 1959 to 1964, are still producing); at least one contractor describes upgrading a flow station from pneumatic to electric operation (Lee Engineering project page, Odidi and Jones Creek); and the Society of Petroleum Engineers (SPE) Journal of Petroleum Technology (JPT) "Savvy Separator" article (2017) says poor separator performance gives water in the oil that misses sales specification. That is why we say "many older stations", never "most".',10)
     if text in ('Q&A: likely questions','Facts to keep honest'): h1(text)
     elif text in ('Machine learning','Security and network (repo only)') or (text[:2].rstrip('.').isdigit() and text[1:3] in ('. ',)) : h2(text)
     elif style.startswith('List'): bullet(text)
     else: para(text,10)
 bullet('Not ISA/IEC 62443 certified. We claim the design direction only.')
 para('Sources: docs/DEMO_SCRIPT.md on main (verified 2 December 2026 timings), render.yaml, scripts/run_demo.sh, docs/HOSTING.md, addons/windows. All numbers on the screens are simulated.',9,italic=True,color=GREY,before=6)
+
+
+# ---------- glossary ----------
+RAW[0]=True
+h1('Every abbreviation, in full')
+para('Alphabetical. Checked against docs/SEPTWIN_MASTER.md (section 13 glossary and section 12 sources) and the official names of each organisation or standard. Entries marked "not in this pitch" are not used in the talk, demo or deck, but a judge may ask.',9.5,color=GREY)
+GL=[
+ ('ACKED','acknowledged','The advisory state after the operator presses Acknowledge on SepTwin.'),
+ ('ADV','Advisory','SepTwin\'s ten operator messages, ADV-101 to ADV-110 (for example ADV-102, water carry-over predicted).'),
+ ('AI','artificial intelligence','Here: the machine learning model that sharpens the water-in-oil estimate.'),
+ ('AM / PM','ante meridiem / post meridiem (Latin)','Before noon / after noon.'),
+ ('BS&W','basic sediment and water','The water and solids left in crude oil; buyers set a limit on it (not in this pitch; appears in an industry source in the master file).'),
+ ('ATCE','Annual Technical Conference and Exhibition','The Society of Petroleum Engineers yearly conference; source of the Ughelli and Utorogu abstract (Q&A 11).'),
+ ('JPT','Journal of Petroleum Technology','The Society of Petroleum Engineers magazine; source of the Savvy Separator article (Q&A 11).'),
+ ('CC, CC0, CC BY, CC BY-SA','Creative Commons; CC0 = public domain dedication; BY = Attribution; SA = ShareAlike','The free licences of the deck photos (credits on the last slide).'),
+ ('CPU','central processing unit','The computer\'s processor.'),
+ ('DCS','distributed control system','The plant\'s main control system (not in this pitch).'),
+ ('DP','differential pressure','The pressure difference between a bottom and a top nozzle; heavier water raises it, so it tracks the oil-water line.'),
+ ('DPT-101','Differential Pressure Transmitter 101','The one optional pressure sensor SepTwin adds (tag name).'),
+ ('DWSIM','No official expansion','An open-source chemical process simulator by Daniel Wagner Oliveira de Medeiros. The name is often read as "Daniel Wagner simulator", but the project does not publish an official expansion; say "DWSIM, an open-source process simulator".'),
+ ('EKF','extended Kalman filter','A method that blends a physics model with noisy readings to estimate hidden values with an uncertainty band (written in full in the pitch).'),
+ ('EST','estimated','Marks a SepTwin estimate on the screen, not a station instrument.'),
+ ('FT-101G / FT-101O / FT-101W','Flow Transmitter 101 Gas / Oil / Water','Tag names of the three outlet flow meters on the separator.'),
+ ('GOR','gas-oil ratio','Gas volume per oil volume (Q&A 4 says it in full).'),
+ ('HDMI','High-Definition Multimedia Interface','The cable that connects the laptop to the projector.'),
+ ('HMI','human-machine interface','The operator\'s screens; ISA-101 is the standard for them (not in this pitch).'),
+ ('IEC','International Electrotechnical Commission','International standards body; co-publishes 62443 with ISA and publishes 61511.'),
+ ('IEC 61511','International Electrotechnical Commission 61511','Functional safety standard for safety instrumented systems; ISA-84 is the matching ISA standard.'),
+ ('ISA','International Society of Automation','The standards body and organiser of this challenge (ISA Nigeria Section).'),
+ ('ISA-18.2','International Society of Automation 18.2','Alarm management: cause, consequence, operator action, priority, time to respond.'),
+ ('ISA-84','International Society of Automation 84','Functional safety; SepTwin is advisory only and outside the safety system.'),
+ ('ISA-88','International Society of Automation 88','Batch control; not applicable, because a separator is a continuous process.'),
+ ('ISA-95','International Society of Automation 95','How plant and business systems connect, in Levels 0 to 4; SepTwin sits at Level 3.'),
+ ('ISA-101','International Society of Automation 101','Operator screen (human-machine interface) design: grey when normal, colour only when abnormal.'),
+ ('ISA/IEC 62443 (also written ISA-62443)','International Society of Automation and International Electrotechnical Commission 62443','Industrial cybersecurity: zones, conduits, security levels; SepTwin uses one read-only conduit.'),
+ ('LG-101','Level Gauge 101','The operator-entered sight-glass or try-cock reading of the oil-water line (asked for by ADV-110).'),
+ ('LT-101','Level Transmitter 101','Tag name of the total liquid level instrument on the separator.'),
+ ('ML','machine learning','Software that learns a pattern from examples; here, from 40 simulated runs (written in full in the pitch).'),
+ ('MP4','MPEG-4 Part 14 (MPEG = Moving Picture Experts Group)','The video file format of the fallback recording.'),
+ ('NEITI','Nigeria Extractive Industries Transparency Initiative','Source of the 0.5% sediment and water limit at the export terminals (2017 audit).'),
+ ('NEMA','National Electrical Manufacturers Association','A United States standards body for electrical equipment and enclosures (not in this pitch; listed because a judge asked before).'),
+ ('NNPC','Nigerian National Petroleum Company Limited (formerly Nigerian National Petroleum Corporation)','Nigeria\'s national oil company (not in this pitch; appears in a master-file source).'),
+ ('NUPRC','Nigerian Upstream Petroleum Regulatory Commission','Regulator of upstream oil and gas in Nigeria under the Petroleum Industry Act 2021 (not in this pitch).'),
+ ('OPC','Open Platform Communications','Family of industrial data-exchange standards from the OPC Foundation.'),
+ ('OPC UA','Open Platform Communications Unified Architecture','The standard data link SepTwin uses, read-only.'),
+ ('PDF','Portable Document Format','The file type of the deck and script exports.'),
+ ('PEO ACWA','Program Executive Office, Assembled Chemical Weapons Alternatives','United States Army office that published one of the deck photos (photo credit).'),
+ ('PLC','programmable logic controller','A small industrial control computer (not in this pitch).'),
+ ('PT-101','Pressure Transmitter 101','Tag name of the separator pressure instrument.'),
+ ('Q&A','questions and answers','The 2-minute question time after the demo.'),
+ ('RMS','root-mean-square','A way of averaging errors (not in this pitch).'),
+ ('SHA (in Basic256Sha256)','Secure Hash Algorithm','Part of the name of the OPC UA security policy in the optional sign-and-encrypt mode.'),
+ ('SL','security level','ISA/IEC 62443 target strength of protection (not in this pitch; the proposal assumed SL 2).'),
+ ('SPE','Society of Petroleum Engineers','Professional body; two sources in Q&A 11 are from its conference and journal.'),
+ ('SR','system requirement','Numbered requirement in ISA/IEC 62443-3-3, for example SR 1.1 (not in this pitch).'),
+ ('TT-101','Temperature Transmitter 101','Tag name of the separator temperature instrument.'),
+ ('UNACK','unacknowledged','The advisory state before the operator responds.'),
+ ('V-101','Vessel 101','Tag name of the separator itself.'),
+ ('WAT','West Africa Time','Nigeria\'s time zone, one hour ahead of Coordinated Universal Time.'),
+ ('Wi-Fi','No expansion','A trademark of the Wi-Fi Alliance; it is not short for anything.'),
+]
+GL.sort(key=lambda g:g[0].lower())
+from abbrev import plain
+table([['Abbreviation','Full meaning','In plain words']]+[[g[0],g[1],plain(g[2])] for g in GL],[Cm(3.6),Cm(5.6),Cm(8.2)],size=9)
+RAW[0]=False
 
 # footer page numbers
 from docx.oxml import OxmlElement as OE
