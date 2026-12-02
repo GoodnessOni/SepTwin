@@ -12,7 +12,7 @@ Use this file, not `demo/REHEARSAL.md`, for timing. The rehearsal times were mea
 | This demo | 5 min | One path on the laptop at http://127.0.0.1:8000 |
 | Questions | 2 min | Short answers in the Q&A list at the end of this file |
 
-The board's station clock is not Emeka's 2 AM. Do not try to map "2:20 AM" onto the header. Bridge with one line: this is the same kind of night, on our test station clock.
+The 2:20 AM line in the talk is a good example: Emeka is the night-shift operator at the board, not someone woken at home. Flow stations are staffed around the clock by shift operators. The board's station clock, though, is not 2 AM. Do not try to map "2:20 AM" onto the header. Bridge with one line: this is the same kind of night, on our test station clock. Remote or phone viewing is not built; if a judge asks, use Q&A 9.
 
 One path only. Do not open Diagnostics, Comms freeze, Grafana, or the OPC Unified Architecture additions during the 5 minutes (see "What not to show live").
 
@@ -67,7 +67,7 @@ Do two timed run-throughs out loud, with a phone timer visible to you, not to th
 
 Times are wall-clock from the moment you begin the demo, just after "Let me show you." Keep the plant-time header in the corner of your eye.
 
-### 0:00 to 0:50. Emeka's board, still quiet
+### 0:00 to 0:45. Emeka's board, still quiet
 
 **Do:** Stay on **Overview** for a few seconds, then click **Separator**. The board stays paused at 01:20:00. Point at the measured tags on the left (PT-101, TT-101, LT-101, the three flows), then at the dashed estimated interface on the vessel and the EST tags on the right.
 
@@ -75,7 +75,7 @@ Times are wall-clock from the moment you begin the demo, just after "Let me show
 
 **If this breaks:** Wrong scenario, seed, or time: click Reset, run the 4799-second step again, and restart this block. If the page will not load, play `demo/septwin-fallback.mp4` and narrate over it.
 
-### 0:50 to 1:25. The hidden rise
+### 0:45 to 1:15. The hidden rise
 
 **Do:** Press **Start** (60x is already selected). Watch the plant-time header. From 01:30, FT-101W climbs toward 80 cubic metres per hour and the estimated interface, the dashed line, starts to rise. Total level should still look close to 1.4 metres. Pause the instant the banner shows **ADV-102 Water carry-over predicted** (plant time 01:34:55). Clock state will read "Running at 60x" until you press **Pause**.
 
@@ -85,7 +85,7 @@ When the banner changes: "And there it is." Then **Pause**.
 
 **If this breaks:** If you overshoot and ADV-103 or ADV-105 also appear, pause anyway. Name them in passing ("the dump valve is at limit, and the inflow surge is flagged") and stay with ADV-102. If ADV-102 has not appeared by 01:42, pause, check Inflow surge and seed 2, and if that is wrong play the fallback video. If you hit Reset by mistake, you will have to step 4799 seconds again; if there is no time, go to the fallback video.
 
-### 1:25 to 2:25. The advisory, and the ISA-18.2 alarm management standard
+### 1:15 to 2:05. The advisory, and the ISA-18.2 alarm management standard
 
 **Do:** With the board paused, point at the banner: state **UNACK**, priority **HIGH**, id **ADV-102**, message starting "Water carry-over predicted." Then click **Why it flagged**. Point at the header line (ADV-102, PRIORITY HIGH, STATE UNACK, Raised 01:34:55), the title, "Time to 2% water-in-oil limit" (about **21 min**), "Max. time to respond" (**15 min**), then the blocks **Why it flagged (plain language)**, **Consequence**, and **Suggested first actions**.
 
@@ -99,7 +99,7 @@ On this run, the warning comes about 20 minutes before water in the oil actually
 
 **If this breaks:** If Why it flagged is blank or shows the wrong advisory, click the ADV-102 row on Overview, or pause and try the tab again. If the live page is frozen, play the fallback video from the advisory beat.
 
-### 2:25 to 3:15. What is AI-powered, on the water-in-oil number
+### 2:05 to 2:45. What is AI-powered, on the water-in-oil number
 
 **Do:** On **Separator**, point at the EST row **Water in oil** (about 0.17 percent, well under the 2 percent line). You can also point at the same EST tile on Overview, labelled "Water in oil outlet." Then click **Trends**. Point at measured total level still near 1.4 metres, the estimated interface rising with its band, and water in oil still below the 2 percent line at the moment ADV-102 was marked.
 
@@ -111,7 +111,7 @@ Do not say "thousands of simulated runs." The true training set is 40 runs (47,9
 
 **If this breaks:** If Trends is slow to draw, stay on Separator and point at the EST water-in-oil and interface rows. Skip Trends rather than waiting.
 
-### 3:15 to 3:35. Emeka stays in charge
+### 2:45 to 3:00. Emeka stays in charge
 
 **Do:** Click **Why it flagged** again. Press **Acknowledge**. The banner state should change from **UNACK** to **ACKED**. Do not press Hold for 30 min or Dismiss.
 
@@ -119,7 +119,7 @@ Do not say "thousands of simulated runs." The true training set is 40 runs (47,9
 
 **If this breaks:** If Acknowledge stays disabled, you are not on an UNACK advisory; click ADV-102 on the Overview table and try again. If it will not change, say the line anyway and move to What-if. Those three buttons never write to the plant either way.
 
-### 3:35 to 4:40. What if, on a copy of the plant
+### 3:00 to 4:00. What if, on a copy of the plant
 
 **Do:** Click **What-if**. Point at the warning at the top of the panel: this is a model comparison only and does not write to the plant. Press **Run simulated comparison**. The run takes about 20 seconds on the build computer; talk through the wait. When the table and bars appear, point at the three columns: **Do nothing (this simulated run)**, **Choke inflow by about 20%**, and **Lower local interface setpoint to 0.45 m**. Point at **Peak interface (estimated)**, **Minutes above 2% water in oil**, and **Peak water in oil (estimated)**.
 
@@ -138,23 +138,34 @@ If you paused later than 01:34:55, the numbers will shift a little. The pattern 
 
 **Say, when the table appears:** "Lowering the setpoint barely changes the outcome, because that valve is already at full capacity. Choking the inlet by about 20 percent keeps water in the oil below the 2 percent test limit, and keeps the peak interface down. Emeka would still make that move himself, in the field or on the control system. SepTwin only shows him the comparison first."
 
-**If this breaks:** The comparison is the slow step (about 20 seconds). Keep talking; do not click the button twice. If it is still running at 4:40, leave it and go to the close; you have already said it runs on a copy. If it fails or errors, skip it and finish on Why it flagged: "The live station is not written. The operator stays in charge."
+**If this breaks:** The comparison is the slow step (about 20 seconds). Keep talking; do not click the button twice. If it is still running at 4:00, leave it and go to the next block; you have already said it runs on a copy. If it fails or errors, skip it and finish on Why it flagged: "The live station is not written. The operator stays in charge."
 
-### 4:40 to 5:00. The link, the cross-check, and the ask
+### 4:00 to 4:50. Security decisions and technical complexity
 
-**Do:** Stay on the What-if table if it is up, or on Why it flagged. Do not change scenario. Do not open Grafana or a second port. Hands off the board.
+**Do:** Stay on the What-if table if it is up, or on Why it flagged. Do not change scenario. Do not open Grafana, a phone, or a second port. Hands off the board. This block is spoken only.
 
-**Say:** "SepTwin connects over OPC Unified Architecture, the industry's standard data link, and that link is read-only. It never writes a setpoint or a valve. We also checked our fluid numbers against DWSIM, a professional process simulator, and the what-if peak interface agreed within 1.4 centimetres.
+**Say:** "Two decisions sit under what you just saw. The hard technical problem is an oil-water line nobody measures. A physics model of the vessel runs with an extended Kalman filter, a math engine that keeps correcting itself as the ordinary instruments arrive, to estimate that line. A gradient-boosted machine learning model then refines the water-in-oil figure. The advisories follow the ISA-18.2 alarm management standard: each one has a cause, a consequence, an action and a priority, and none of them acts on the plant.
 
-What we need now is one real station. One separator's data, to take SepTwin from this test to the field. Because Emeka should not find out at 8 AM what this board can tell him 20 minutes before the oil goes off specification. I am happy to take your questions."
+The security decision is why it stays read-only. SepTwin connects over OPC Unified Architecture, the industry's standard data link, and it can only read. There is no write path: the reader has no write code, every tag is marked read-only, and the server refuses writes. On this laptop the link is local and anonymous, which is fine only because it never leaves the machine. A real site would use sign-and-encrypt, with a username and a password that we do not hard-code. Grafana, the viewing dashboard plants already use, also binds to this machine only. No login is needed to view it, and a viewer cannot edit. We have not built remote or phone viewing. But because SepTwin is read-only, viewing it remotely could never send a command to the plant. The operator on shift stays in charge."
+
+Do not say a phone app or a remote login exists. Do not say we are certified to ISA/IEC 62443. The mapping in the runbook is a design direction only. Do not mention an administrator password for Grafana; the repo does not set one, and the intended path is anonymous viewing on localhost.
+
+**If this breaks:** If you are already at 4:40, cut the Grafana sentences and go to the ask. If a judge starts a security question during this block, give the short answer and return to the ask rather than opening another tab.
+
+### 4:50 to 5:00. The cross-check and the ask
+
+**Do:** Hands still off the board.
+
+**Say:** "We also checked our fluid numbers against DWSIM, a professional process simulator, and the what-if peak interface agreed within 1.4 centimetres. What we need now is one real station. One separator's data, to take SepTwin from this test to the field. Because Emeka should not find out at 8 AM what this board can tell him 20 minutes before the oil goes off specification. I am happy to take your questions."
 
 **If this breaks:** If you are already at 5:00, cut the DWSIM sentence and go straight to the ask and "I am happy to take your questions."
 
 ## If you are running long or short
 
-- Behind at 4:00: skip Trends if you have not opened it; do Acknowledge and What-if, then the ask.
-- Behind at 4:30: skip waiting for What-if results if they have not appeared; say the read-only line and the ask.
-- Ahead at 4:20 with the table up: linger on the three columns, then the close. Do not start a second scenario.
+- Behind at 3:30: skip Trends if you have not opened it; do Acknowledge and What-if, then the security block if you can, then the ask.
+- Behind at 4:00: skip waiting for What-if results if they have not appeared; give the short read-only and ISA-18.2 lines, then the ask.
+- Behind at 4:30: one sentence on read-only OPC Unified Architecture, then the ask. Do not start Grafana.
+- Ahead at 4:20 with the table up: linger on the three columns, then still do the security block and the ask. Do not start a second scenario.
 
 ## What not to show live
 
@@ -163,7 +174,7 @@ What we need now is one real station. One separator's data, to take SepTwin from
 - **Comms freeze, DP drift, or any other dropdown scenario.** They are there if a judge asks afterwards. They are not this path.
 - **The fallback video as the planned path.** It is a last resort, and its ADV-102 time and 16-minute lead are from 24 November.
 
-## Q&A: eight likely questions
+## Q&A: likely questions
 
 Keep each answer to about 20 to 30 seconds. If a question needs a screen, say so and offer to show it after the slot rather than resetting the board in the 2 minutes.
 
@@ -191,6 +202,9 @@ Ten is more than the five we first planned. One of them, ADV-110, is only a requ
 **8. What if the differential pressure transmitter drifts?**
 A slow drift in that cell can look exactly like a real rise in the oil-water line. The twin cannot tell those two apart on its own, and we do not pretend it can. It asks the operator, through ADV-110, to read the sight glass or the try-cocks and enter that reading. When the operator answers, the interface error on that drift test came down to 0.079 metres over 6 seeds. If no one answers, the false warnings stay. So Emeka is still in the loop, and that is by design.
 
+**9. What if the operator is asleep, or at home, at 2 AM? Can this show on a phone?**
+A flow station is staffed around the clock by shift operators. The 2:20 AM example is Emeka on the night shift, at the board, not a person woken at home. After a handover, a named operator may be at home, but the board is still staffed. We have not built remote or phone viewing. Grafana already opens in a browser, and because SepTwin is read-only, a remote view could never send a command to the plant. That would be a possible pilot extension, with the site's own sign-in, not something we ship today.
+
 ## Machine-learning facts (verified from the repo)
 
 Source: `septwin/twin/ml.py`, `septwin/training.py`, `models/carryover_meta.json`, and master file section 5.7. Do not use the line "trained on thousands of simulated separator runs." That overstates the number of runs.
@@ -205,8 +219,23 @@ Source: `septwin/twin/ml.py`, `septwin/training.py`, `models/carryover_meta.json
 | Validation error (water in oil) | 0.178 percentage points for the machine learning model, against 0.305 for physics. |
 | Honest limit, if asked | On the evaluation runs that actually crossed 2 percent (round 4), the machine learning error was worse than physics (0.575 against 0.422 percentage points). Do not volunteer this in the 5-minute demo. If a judge presses on accuracy, say it, and say that is why the physics and the filter remain the core, with machine learning as a refiner that we will retrain on real station data. Oil-in-water selection is weak: no validation sample exceeded 2 percent. |
 
+
+## Security and network facts (verified from the repo)
+
+Sources: `septwin/addons/opcua/security.py`, `server.py`, `client.py`; `docs/ADDITIONS_RUNBOOK.md` sections 1 and 5; `addons/grafana/grafana.ini`; `addons/grafana/docker-compose.yml`; `addons/grafana/start_stack.sh`; `addons/windows/start-grafana-stack.ps1`; `addons/grafana/provisioning/datasources/septwin.yaml`; `septwin/addons/grafana/influx_sink.py`. Only claim what is in this table.
+
+| Item | Fact |
+| --- | --- |
+| Write path | None. The OPC Unified Architecture reader has no write code. Every plant tag is marked CurrentRead only. The server applies a read-only permission ruleset and refuses writes, method calls, and add or delete requests with BadUserAccessDenied. All three layers are tested. Acknowledge, Hold, Dismiss and What-if never write to the live plant. |
+| Laptop demo default | OPC Unified Architecture security policy "None", anonymous login, bound to 127.0.0.1. Acceptable only because both ends are on one laptop, with simulated data. |
+| Optional tighter mode | `--security sign-encrypt`: Basic256Sha256 Sign and Encrypt, self-signed certificates (created under `addons/opcua/pki/`, not committed), username `septwin`, password from the environment variable `SEPTWIN_OPC_PASSWORD` (no default password). Anonymous logins are refused. Honest limit, if asked: the demo trusts any client certificate, and the password check is a simple local one. A real site needs a managed trust list and the asset owner's own user management. We claim the design direction, not ISA/IEC 62443 certification. |
+| Grafana | Optional, off unless started with its own command. Listens on 127.0.0.1 port 3000 only (`http_addr = 127.0.0.1`). `[auth.anonymous] enabled = true` with `org_role = Viewer` (viewers cannot edit). The login form is not disabled (`disable_login_form = false`). No login is needed to view the dashboard. The repo does not set `GF_SECURITY_ADMIN_PASSWORD` or any other Grafana administrator password. Do not claim the login is locked down. |
+| InfluxDB | Optional, 1.8, listens on 127.0.0.1 port 8086 only. No authentication is enabled in the compose file, the start scripts, or the datasource. The sink posts unauthenticated HTTP `/write`. No admin user or password is configured. This is acceptable only on localhost with simulated data. |
+| Remote or phone viewing | **Not built.** There is no phone app, no remote login, and no hosted viewer in the demo path. Grafana opens in a browser on this machine. You may say, as a design property and not as a shipped feature: because SepTwin is read-only, viewing it remotely could never send a command to the plant. |
+
 ## Changelog
 
 | Date and time (WAT) | Change |
 | --- | --- |
 | 2 Dec 2026, about 07:10 WAT | First version. Timed 5-minute path continuing the approved Emeka talk. Plant times re-verified on current `main` (Inflow surge, seed 2): ADV-102 at 01:34:55, 20.2 min lead, true 2% at 01:55:10. ISA-18.2 and machine-learning beats included. Grafana and OPC Unified Architecture left as spoken lines, not live clicks. What-if figures measured at 01:34:57. Eight Q&A answers. |
+| 2 Dec 2026, about 07:00 WAT | Added a 4:00 to 4:50 spoken block on security decisions and technical complexity (read-only OPC Unified Architecture, no write path, operator in charge, laptop anonymous/localhost versus sign-and-encrypt on a real site, Grafana viewer-only on localhost). Remote or phone viewing is stated as not built; the "viewing it remotely could never send a command" line is a design property, not a shipped feature. Q&A 9 added for the 2 AM / away-from-board question. Earlier beats tightened so the slot still finishes at 5:00. Security and Grafana/InfluxDB auth facts appended. |
