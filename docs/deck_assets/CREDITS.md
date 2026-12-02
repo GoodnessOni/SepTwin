@@ -10,7 +10,7 @@ Photos (downloaded from Wikimedia Commons; tinted blue and cropped for the deck)
 | photos/windfall_nigeria.jpg | Windfallengprojectsltd | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:WINDFALL_ENGINEERING_AT_WORK_OFFSHORE_NIGERIA.jpg |
 
 The tinted version of the CC BY-SA 4.0 photo (slide 11) is shared under CC BY-SA 4.0.
-Credits are also printed on the last slide.
+Credits are also printed on the last slide (18 pt). The deck has no script strip or captions; Goodness's lines are in the speaker notes.
 
 SepTwin screens (screens/*.png) were captured on 2 December 2026 from the local app on main
 (Inflow surge, seed 2, stepped to 01:20:00 and 01:34:55). All values are simulated.

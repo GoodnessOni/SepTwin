@@ -100,7 +100,7 @@ h2('Pre-show order')
 para('Tonight (2 December), on the presentation laptop:',10,True)
 for t in ['In the repo folder: git pull, so the laptop has main with these documents.',
           'Do two timed run-throughs: talk with the deck, then the demo, Goodness speaking and David clicking. Phone timer visible to you, not the judges.',
-          'Copy SEPTWIN_PITCH_DECK.pptx, SEPTWIN_PITCH_DECK.pdf and demo/septwin-fallback.mp4 onto the laptop desktop. Charge the laptop and bring the charger and an HDMI adapter.',
+          'Copy SEPTWIN_PITCH_DECK.pptx (his lines are in the speaker notes, not on the slides), SEPTWIN_PITCH_DECK.pdf and demo/septwin-fallback.mp4 onto the laptop desktop. Charge the laptop and bring the charger and an HDMI adapter.',
           'The deck uses the free fonts Archivo Black and Montserrat. If they are not installed on the laptop, PowerPoint will swap fonts; present from SEPTWIN_PITCH_DECK.pdf instead, or install both fonts from Google Fonts tonight.']:
     bullet(t,'List Number')
 para('At the venue. T is the start of your slot. Start in this order:',10,True,before=4)
@@ -128,19 +128,19 @@ for i,ptxt in enumerate(TALK_FIXED):
     p.paragraph_format.space_after=Pt(6)
 doc.add_paragraph()
 h2('Slide cues for David during the talk')
-cues=[('1  Title','On screen while Goodness walks up. Move to slide 2 as he starts speaking.'),
- ('2  2 AM, Emeka','"It\'s 2 AM at a flow station in the Niger Delta."'),
- ('3  The hidden line','"But inside the separator, something he can\'t see is changing."'),
- ('4  Found at 8 AM','"Emeka finds out at 8 AM..."'),
- ('5  What SepTwin is','"So we built SepTwin."'),
- ('6  How it works','"SepTwin is an AI-powered digital twin of the separator."'),
- ('7  The warning','"Now replay Emeka\'s night with SepTwin."'),
- ('8  What-if','"Then Emeka asks, what can I do about it?"'),
- ('9  Read-only','"And SepTwin never writes to the plant."'),
- ('10  Evidence','"We checked our fluid numbers against DWSIM..."'),
- ('11  The ask','"What we need now is one real station."'),
- ('12  Live demo','"Let me show you." Then Alt+Tab to the SepTwin board.'),
- ('13  Questions','Optional, during the 2-minute Q&A, only if Goodness asks.')]
+cues=[('1  SepTwin (title)','On screen while Goodness walks up. Move to slide 2 as he starts speaking.'),
+ ('2  2 AM. Emeka.','"It\'s 2 AM at a flow station in the Niger Delta."'),
+ ('3  The line he can\'t see','"But inside the separator, something he can\'t see is changing."'),
+ ('4  Found at 8 AM. 0.5%','"Emeka finds out at 8 AM..."'),
+ ('5  So we built SepTwin','"So we built SepTwin."'),
+ ('6  An AI-powered digital twin','"SepTwin is an AI-powered digital twin of the separator."'),
+ ('7  23 minutes of warning','"Now replay Emeka\'s night with SepTwin."'),
+ ('8  What can I do about it?','"Then Emeka asks, what can I do about it?"'),
+ ('9  SepTwin never writes to the plant','"And SepTwin never writes to the plant."'),
+ ('10  1.4 cm','"We checked our fluid numbers against DWSIM..."'),
+ ('11  One real station','"What we need now is one real station."'),
+ ('12  Let me show you','"Let me show you." Then Alt+Tab to the SepTwin board.'),
+ ('13  Thank you. Questions?','Optional, during the 2-minute Q&A, only if Goodness asks.')]
 table([['Slide','Move to this slide when Goodness says']]+[[a,b] for a,b in cues],[Cm(4.2),Cm(13.2)],size=9)
 
 # ---------- demo ----------
