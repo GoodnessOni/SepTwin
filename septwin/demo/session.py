@@ -44,6 +44,47 @@ HEALTH_LIMIT = 1.0
 DUMP_CAP = VESSEL.dump_capacity_m3h
 OFFSPEC = 0.02
 
+# Optional time-series copy for Grafana/InfluxDB. None unless the Grafana view
+# attaches a sink, or the additions path provides one. The demo never waits on it.
+_timeseries_sink = None
+
+
+def set_timeseries_sink(sink) -> None:
+    global _timeseries_sink
+    _timeseries_sink = sink
+
+
+def _active_timeseries_sink(session):
+    class_sink = getattr(type(session), "sink", None)
+    return class_sink if class_sink is not None else _timeseries_sink
+
+
+def _timeseries_new_run(session) -> None:
+    sink = _active_timeseries_sink(session)
+    if sink is None:
+        return
+    try:
+        sink.new_run(session.scenario, session.seed)
+    except Exception:
+        pass
+
+
+def _emit_timeseries(session) -> None:
+    sink = _active_timeseries_sink(session)
+    if sink is None or session.meas is None or session.out is None:
+        return
+    try:
+        if not sink.due(session.meas.t):
+            return
+        truth = getattr(session.station, "truth", None)
+        if truth is None:
+            return
+        alarms = session.twin.alarms.visible() if session.twin.alarms is not None else []
+        sink.record(session.meas, session.out, truth, alarms)
+    except Exception:
+        pass
+
+
 
 def _make_scenario(name: str):
     if name == "quiet":
@@ -228,6 +269,7 @@ class DemoSession:
             self._hist_t = -1e9
             self.events = []
             # take the first measurement so the board is not empty
+            _timeseries_new_run(self)
             self._step_n(1)
 
     def play(self):
@@ -284,6 +326,7 @@ class DemoSession:
                 self.history["rlt"].append(round(float(r.get("LT-101", 0.0)), 3))
                 self.history["rdp"].append(round(float(r.get("DPT-101", 0.0)), 3))
                 self.history["rgas"].append(round(float(r.get("gas_consistency", 0.0)), 3))
+            _emit_timeseries(self)
         _ = end  # kept for readability
 
     # ---- operator actions (advisory only) ------------------------------

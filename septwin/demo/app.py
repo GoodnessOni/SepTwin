@@ -6,6 +6,7 @@ local curl after opening the page still steps the same board.
 """
 from __future__ import annotations
 
+import os
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -109,9 +110,21 @@ async def lifespan(app: FastAPI):
     # Load the model at start-up so the first visitor is not paying the cost.
     registry._ml_model()
     app.state.registry = registry
+    auto = os.environ.get("SEPTWIN_GRAFANA_AUTO", "").strip().lower()
+    if auto in ("1", "true", "yes"):
+        try:
+            from septwin.addons.grafana.control import attach_sink_if_influx_up
+            attach_sink_if_influx_up()
+        except Exception:
+            pass
     yield
     registry.close_all()
     app.state.registry = None
+    try:
+        from septwin.addons.grafana.control import close_sink
+        close_sink()
+    except Exception:
+        pass
 
 
 app = FastAPI(title="SepTwin demo", lifespan=lifespan, docs_url=None, redoc_url=None)
@@ -239,6 +252,45 @@ def what_if(body: WhatIfBody, request: Request, response: Response):
         raise HTTPException(400, str(e)) from e
     result["session_id"] = session.sid
     return result
+
+
+
+def _grafana_status_payload():
+    from septwin.addons.grafana.control import status as grafana_status
+    return grafana_status()
+
+
+@app.get("/api/grafana/status")
+def grafana_status_endpoint():
+    try:
+        return _grafana_status_payload()
+    except Exception as exc:
+        return {"simulated": True, "phase": "failed", "grafana_healthy": False,
+                "influx_up": False, "dashboard_url": "http://127.0.0.1:3000",
+                "saved_view": "/api/grafana/saved-view", "wait_s": 90,
+                "error": str(exc)[:200], "saved_view_exists": True}
+
+
+@app.post("/api/grafana/start")
+def grafana_start_endpoint():
+    """Start the optional Grafana stack in the background. Never blocks the demo."""
+    try:
+        from septwin.addons.grafana.control import request_start
+        return request_start()
+    except Exception as exc:
+        return {"simulated": True, "phase": "failed", "grafana_healthy": False,
+                "influx_up": False, "dashboard_url": "http://127.0.0.1:3000",
+                "saved_view": "/api/grafana/saved-view", "wait_s": 90,
+                "error": str(exc)[:200], "saved_view_exists": True}
+
+
+@app.get("/api/grafana/saved-view")
+def grafana_saved_view():
+    from septwin.addons.grafana.control import saved_view_path
+    path = saved_view_path()
+    if not path.is_file():
+        raise HTTPException(404, "Saved Grafana view is not in this copy of the repo")
+    return FileResponse(path, media_type="image/png", filename="grafana_dashboard.png")
 
 
 @app.websocket("/ws")

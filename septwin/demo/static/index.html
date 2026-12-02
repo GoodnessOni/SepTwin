@@ -284,6 +284,42 @@ footer.app {
 }
 #session-note.show { display: block; }
 
+#grafana-note {
+  display: none;
+  margin: 0;
+  padding: 8px 16px;
+  background: var(--amber-soft);
+  color: var(--amber-ink);
+  border-bottom: 1px solid #8a6500;
+  font-size: 14px;
+  font-weight: 600;
+}
+#grafana-note.show { display: block; }
+#grafana-note a { color: var(--amber-ink); font-weight: 700; }
+#grafana-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 40;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+#grafana-overlay.show { display: flex; }
+#grafana-overlay .card {
+  background: var(--panel-hi);
+  color: var(--text);
+  border: 1px solid var(--line);
+  max-width: 1100px;
+  max-height: 90vh;
+  overflow: auto;
+  padding: 16px 18px 18px;
+}
+#grafana-overlay .card h2 { margin: 0 0 8px; font-size: 18px; }
+#grafana-overlay .card p { margin: 0 0 12px; font-size: 14px; }
+#grafana-overlay .card img { width: 100%; height: auto; border: 1px solid #555; display: block; }
+
 
 </style>
 </head>
@@ -329,7 +365,17 @@ footer.app {
     <button class="btn" type="button" data-speed="60" aria-pressed="true">60x</button>
   </div>
   <span class="spacer"></span>
+  <button class="btn" type="button" id="btn-grafana">Grafana view</button>
   <span class="busy" id="clock-state">Paused</span>
+</div>
+<div id="grafana-note" hidden role="status"></div>
+<div id="grafana-overlay" hidden>
+  <div class="card">
+    <h2>Saved Grafana view (not live)</h2>
+    <p>This picture was captured on the build computer. The live Grafana stack is not available on this laptop right now. SepTwin itself is still running and is still read only.</p>
+    <img id="grafana-saved-img" alt="Saved SepTwin Grafana dashboard, not a live view" src="">
+    <p style="margin-top:12px;"><button class="btn" type="button" id="grafana-overlay-close">Close</button></p>
+  </div>
 </div>
 <main>
 <section class="screen" id="screen-overview" role="tabpanel">
@@ -577,8 +623,8 @@ footer.app {
       <div class="val-row"><span class="name">Water-in-oil index</span><span class="v" id="dg-wio-src">ML regressor (selected)</span></div>
       <div class="val-row"><span class="name">Oil-in-water index</span><span class="v" id="dg-oiw-src">ML regressor (selected)</span></div>
       <div class="val-row"><span class="name">ML layer</span><span class="v" id="dg-ml">-</span></div>
-      <div class="val-row"><span class="name">Advisory set</span><span class="v">ADV-101 to ADV-106, ISA-18.2 states</span></div>
-      <p class="footnote">The twin is read only. It consumes published measurements and never writes to the plant or the safety system. Low confidence withholds model-based advisories (ADV-101, ADV-102) and raises ADV-106 instead.</p>
+      <div class="val-row"><span class="name">Advisory set</span><span class="v" id="dg-advset">ADV-101 to ADV-110, ISA-18.2 states</span></div>
+      <p class="footnote" id="dg-adv-note">The twin is read only. It consumes published measurements and never writes to the plant or the safety system. Low confidence withholds model-based advisories (ADV-101, ADV-102, ADV-108, ADV-109) and raises ADV-106 instead.</p>
     </div>
     <div class="panel">
       <h2>This run</h2>
@@ -1153,7 +1199,9 @@ footer.app {
       "LT-101": "Measured total level", "DPT-101": "Measured DP (config B)",
       "FT-101O": "Measured oil outlet", "FT-101W": "Measured water outlet",
       "FT-101G": "Measured gas outlet", "LIC-101.OP": "Oil-valve output",
-      "PIC-101.OP": "Gas-valve output"
+      "PIC-101.OP": "Gas-valve output", "LIC-102.OP": "Interface-loop output",
+      "LG-101": "Sight-glass interface (operator entered)",
+      "WELL-SEL": "Well selection status"
     };
     function tagVal(tag) {
       var v = m[tag];
@@ -1162,12 +1210,17 @@ footer.app {
       if (tag === "TT-101") return fmt(v, 1) + " C";
       if (tag === "LT-101") return fmt(v, 2) + " m";
       if (tag === "DPT-101") return fmt(v / 1000, 2) + " kPa";
+      if (tag === "LG-101") return fmt(v, 2) + " m";
+      if (tag === "WELL-SEL") return fmt(v, 0);
       if (tag.indexOf("FT-101G") === 0) return fmt(v, 0) + " sm3/h";
       if (tag.indexOf("FT-") === 0) return fmt(v, 1) + " m3/h";
       if (tag.indexOf(".OP") !== -1) return pct(v);
       return fmt(v, 2);
     }
-    var order = ["PT-101","TT-101","LT-101","DPT-101","FT-101O","FT-101W","FT-101G","LIC-101.OP","PIC-101.OP"];
+    var order = ["PT-101","TT-101","LT-101","DPT-101","FT-101O","FT-101W","FT-101G","LIC-101.OP","PIC-101.OP","LIC-102.OP"];
+    ["LG-101","WELL-SEL"].forEach(function (tag) {
+      if (m[tag] != null && finite(m[tag])) order.push(tag);
+    });
     var rows = order.map(function (tag) {
       var age = s.ages && s.ages[tag] != null ? Math.max(0, s.ages[tag]).toFixed(0) + " s" : "-";
       var stt = (s.tag_status && s.tag_status[tag]) || "good";
@@ -1250,6 +1303,114 @@ footer.app {
       }).join("");
     });
   }
+
+
+  function grafanaFetch(url, opts) {
+    var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 4000);
+    var o = opts ? Object.assign({}, opts) : {};
+    if (ctrl) o.signal = ctrl.signal;
+    return fetch(url, o).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error("request failed");
+      var ct = r.headers.get("content-type") || "";
+      return ct.indexOf("application/json") >= 0 ? r.json() : r;
+    }, function (err) {
+      clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function setGrafanaNote(html) {
+    var el = $("grafana-note");
+    if (!html) {
+      el.hidden = true;
+      el.classList.remove("show");
+      el.innerHTML = "";
+      return;
+    }
+    el.hidden = false;
+    el.classList.add("show");
+    el.innerHTML = html;
+  }
+
+  function showSavedGrafanaView() {
+    $("grafana-saved-img").src = "/api/grafana/saved-view?t=" + Date.now();
+    var ov = $("grafana-overlay");
+    ov.hidden = false;
+    ov.classList.add("show");
+    setGrafanaNote("Live Grafana is not available. Showing a saved view (not live).");
+  }
+
+  function hideSavedGrafanaView() {
+    var ov = $("grafana-overlay");
+    ov.hidden = true;
+    ov.classList.remove("show");
+  }
+
+  function grafanaReadyNote(url) {
+    setGrafanaNote('Grafana dashboard is ready. <a href="' + url + '" target="_blank" rel="noopener">Open</a>');
+  }
+
+  var grafanaPoll = null;
+  var grafanaWaitStart = 0;
+
+  function stopGrafanaPoll() {
+    if (grafanaPoll) {
+      clearInterval(grafanaPoll);
+      grafanaPoll = null;
+    }
+  }
+
+  function handleGrafanaStatus(s, autoOpen) {
+    if (s && s.grafana_healthy) {
+      stopGrafanaPoll();
+      grafanaReadyNote(s.dashboard_url);
+      if (autoOpen && s.dashboard_url) window.open(s.dashboard_url, "_blank", "noopener");
+      return "ready";
+    }
+    if (s && (s.phase === "unavailable" || s.phase === "failed")) {
+      stopGrafanaPoll();
+      showSavedGrafanaView();
+      return "saved";
+    }
+    return s && s.phase ? s.phase : "down";
+  }
+
+  function startGrafanaWait() {
+    setGrafanaNote("Starting Grafana...");
+    grafanaWaitStart = Date.now();
+    stopGrafanaPoll();
+    grafanaPoll = setInterval(function () {
+      if (Date.now() - grafanaWaitStart > 90000) {
+        stopGrafanaPoll();
+        showSavedGrafanaView();
+        return;
+      }
+      grafanaFetch("/api/grafana/status").then(function (s) {
+        handleGrafanaStatus(s, false);
+      }).catch(function () {});
+    }, 2000);
+  }
+
+  $("btn-grafana").addEventListener("click", function () {
+    grafanaFetch("/api/grafana/status").then(function (s) {
+      if (s && s.grafana_healthy) {
+        handleGrafanaStatus(s, true);
+        return;
+      }
+      setGrafanaNote("Starting Grafana...");
+      return grafanaFetch("/api/grafana/start", { method: "POST" }).then(function (started) {
+        var st = handleGrafanaStatus(started, false);
+        // After a start, show the Open link when ready; do not steal focus mid-talk.
+        if (st === "ready" || st === "saved") return;
+        startGrafanaWait();
+      });
+    }).catch(function () {
+      showSavedGrafanaView();
+    });
+  });
+  $("grafana-overlay-close").addEventListener("click", hideSavedGrafanaView);
 
   $("btn-start").addEventListener("click", function () { post("/api/session/start").then(render); });
   $("btn-pause").addEventListener("click", function () { post("/api/session/pause").then(render); });

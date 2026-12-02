@@ -29,26 +29,6 @@ class AddonSession(DemoSession):
                 value = OpcUaStation(value, link)
         self.__dict__["_addon_station"] = value
 
-    def reset(self, scenario=None, seed=None):
-        with self.lock:
-            sink = type(self).sink
-            if sink is not None:
-                sink.new_run(scenario or self.scenario, self.seed if seed is None else int(seed))
-            super().reset(scenario, seed)
-
-    def _step_n(self, n: int):
-        sink = type(self).sink
-        if sink is None:
-            return super()._step_n(n)
-        for _ in range(max(0, int(n))):
-            before = self.meas.t if self.meas is not None else None
-            super()._step_n(1)
-            if self.meas is None or self.meas.t == before:
-                break
-            if sink.due(self.meas.t):
-                alarms = self.twin.alarms.visible() if self.twin.alarms is not None else []
-                sink.record(self.meas, self.out, self.station.truth, alarms)
-
     def snapshot(self) -> dict:
         snap = super().snapshot()
         link, sink = type(self).opc_link, type(self).sink

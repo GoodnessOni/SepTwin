@@ -9,6 +9,8 @@ fi
 export OMP_NUM_THREADS="${OMP_NUM_THREADS:-1}"
 # Cookie-less local curl (after the page is open) should step the same board.
 export SEPTWIN_SESSION_FALLBACK="${SEPTWIN_SESSION_FALLBACK:-1}"
+# If InfluxDB is already up (pre-started Grafana stack), copy points into it.
+export SEPTWIN_GRAFANA_AUTO="${SEPTWIN_GRAFANA_AUTO:-1}"
 HOST="${SEPTWIN_HOST:-127.0.0.1}"
 PORT="${SEPTWIN_PORT:-8000}"
 echo "SepTwin demo at http://${HOST}:${PORT}  (all values simulated; the twin is read only)"

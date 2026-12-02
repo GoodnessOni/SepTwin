@@ -125,3 +125,23 @@ def test_hold_and_speed(client):
     assert r.status_code == 200
     assert r.json()["t"] == t
     assert all(a["id"] != "ADV-103" for a in r.json()["alarms"])
+
+
+def test_diagnostics_page_lists_all_ten_advisories(client):
+    """Diagnostics must name the current advisory set, not the old six."""
+    from septwin.twin.alarms import RATIONALISATION
+
+    ids = list(RATIONALISATION)
+    assert ids == [f"ADV-{n}" for n in range(101, 111)]
+    model_based = [k for k, d in RATIONALISATION.items() if d.model_based]
+    assert model_based == ["ADV-101", "ADV-102", "ADV-108", "ADV-109"]
+
+    body = client.get("/").text
+    assert 'id="screen-diagnostics"' in body
+    assert "ADV-101 to ADV-110" in body
+    assert "ADV-101 to ADV-106" not in body
+    assert "ADV-101, ADV-102, ADV-108, ADV-109" in body
+    assert "raises ADV-106" in body
+    assert "LIC-102.OP" in body
+    assert "Interface-loop output" in body
+
