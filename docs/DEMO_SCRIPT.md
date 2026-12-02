@@ -14,7 +14,7 @@ Use this file, not `demo/REHEARSAL.md`, for timing. The rehearsal times were mea
 
 The 2:20 AM line in the talk is a good example: Emeka is the night-shift operator at the board, not someone woken at home. Flow stations are staffed around the clock by shift operators. The board's station clock, though, is not 2 AM. Do not try to map "2:20 AM" onto the header. Bridge with one line: this is the same kind of night, on our test station clock. Remote or phone viewing is not built; if a judge asks, use Q&A 9.
 
-One path only. Do not open Diagnostics, Comms freeze, Grafana, or the OPC Unified Architecture additions during the 5 minutes (see "What not to show live").
+One path only. Open Diagnostics only for the short 10-to-15-second look after the security block. Do not open Comms freeze, Grafana, or the OPC Unified Architecture additions during the required 5 minutes (see "What not to show live"). Grafana is optional, and only if it is already ready.
 
 ## Verified plant times on this run
 
@@ -122,7 +122,7 @@ Do not say "thousands of simulated runs." The true training set is 40 runs (47,9
 
 **If this breaks:** If Acknowledge stays disabled, you are not on an UNACK advisory; click ADV-102 on the Overview table and try again. If it will not change, say the line anyway and move to What-if. Those three buttons never write to the plant either way.
 
-### 3:00 to 4:00. What if, on a copy of the plant
+### 3:00 to 3:50. What if, on a copy of the plant
 
 **Do:** Click **What-if**. Point at the warning at the top of the panel: this is a model comparison only and does not write to the plant. Press **Run simulated comparison**. The run takes about 20 seconds on the build computer; talk through the wait. When the table and bars appear, point at the three columns: **Do nothing (this simulated run)**, **Choke inflow by about 20%**, and **Lower local interface setpoint to 0.45 m**. Point at **Peak interface (estimated)**, **Minutes above 2% water in oil**, and **Peak water in oil (estimated)**.
 
@@ -141,11 +141,11 @@ If you paused later than 01:34:55, the numbers will shift a little. The pattern 
 
 **Say, when the table appears:** "Lowering the setpoint barely changes the outcome, because that valve is already at full capacity. Choking the inlet by about 20 percent keeps water in the oil below the 2 percent test limit, and keeps the peak interface down. Emeka would still make that move himself, in the field or on the control system. SepTwin only shows him the comparison first."
 
-**If this breaks:** The comparison is the slow step (about 20 seconds). Keep talking; do not click the button twice. If it is still running at 4:00, leave it and go to the next block; you have already said it runs on a copy. If it fails or errors, skip it and finish on Why it flagged: "The live station is not written. The operator stays in charge."
+**If this breaks:** The comparison is the slow step (about 20 seconds). Keep talking; do not click the button twice. If it is still running at 3:50, leave it and go to the next block; you have already said it runs on a copy. If it fails or errors, skip it and finish on Why it flagged: "The live station is not written. The operator stays in charge."
 
-### 4:00 to 4:50. Security decisions and technical complexity
+### 3:50 to 4:35. Security decisions and technical complexity
 
-**Do:** Stay on the What-if table if it is up, or on Why it flagged. Do not change scenario. Do not open Grafana, a phone, or a second port. Hands off the board. This block is spoken only.
+**Do:** Stay on the What-if table if it is up, or on Why it flagged, until this block is spoken. Do not change scenario. Do not open Grafana, a phone, or a second port during this block. Hands off the board until Diagnostics.
 
 **Say:** "Two decisions sit under what you just saw. The hard technical problem is an oil-water line nobody measures. A physics model of the vessel runs with an extended Kalman filter, a math engine that keeps correcting itself as the ordinary instruments arrive, to estimate that line. A gradient-boosted machine learning model then refines the water-in-oil figure. The advisories follow the ISA-18.2 alarm management standard: each one has a cause, a consequence, an action and a priority, and none of them acts on the plant.
 
@@ -153,7 +153,15 @@ The security decision is why it stays read-only. SepTwin connects over OPC Unifi
 
 Do not say a phone app or a remote login exists. Do not say we are certified to ISA/IEC 62443. The mapping in the runbook is a design direction only. Do not mention an administrator password for Grafana; the repo does not set one, and the intended path is anonymous viewing on localhost.
 
-**If this breaks:** If you are already at 4:40, cut the Grafana sentences and go to the ask. If a judge starts a security question during this block, give the short answer and return to the ask rather than opening another tab.
+**If this breaks:** If you are already at 4:20, cut the Grafana sentences, do the short Diagnostics look, and go to the ask. If a judge starts a security question during this block, give the short answer and return to Diagnostics and the ask rather than opening another tab.
+
+### 4:35 to 4:50. Diagnostics, SepTwin checking itself
+
+**Do:** Click **Diagnostics**. Point at the panel **Instrument health and data freshness** (the tag table: Tag, Role, Value, Quality, Age, Status) and at **Model health**, especially the row **Twin confidence**. Point at the Twin configuration footnote: "Low confidence withholds model-based advisories (ADV-101, ADV-102, ADV-108, ADV-109) and raises ADV-106 instead." The advisory set on this page reads "ADV-101 to ADV-110, ISA-18.2 states." Stay about 10 to 15 seconds. Then click **Overview** or **Why it flagged** and leave the page. Do not change scenario.
+
+**Say:** "This page shows SepTwin checking its own health: every input tag it reads, and which advisories it holds back when it is not confident. Low confidence withholds the model-based advisories and raises ADV-106 instead."
+
+**If this breaks:** If you are already at 4:45, say the first sentence only and go to the ask. If the page is slow, stay on Why it flagged and say the same line without the click.
 
 ### 4:50 to 5:00. The cross-check and the ask
 
@@ -165,7 +173,7 @@ Do not say a phone app or a remote login exists. Do not say we are certified to 
 
 ## Optional 15-second Grafana look (only if already ready)
 
-This is not part of the required 5-minute path. Use it only if pre-show already got the note "Grafana dashboard is ready", and only if you have a little slack (for example after the what-if table, or if you are ahead at about 4:20).
+This is not part of the required 5-minute path. Use it only if pre-show already got the note "Grafana dashboard is ready", and only if you have a little slack (for example after Diagnostics, or if you are ahead after the what-if table).
 
 **Do:** Click **Grafana view**. A new browser tab should open the live dashboard titled "SepTwin V-101 (simulated)" at http://127.0.0.1:3000. Point at the estimated interface and the water-in-oil plot. Stay about 15 seconds. Then come back to the SepTwin tab and continue.
 
@@ -175,15 +183,15 @@ This is not part of the required 5-minute path. Use it only if pre-show already 
 
 ## If you are running long or short
 
-- Behind at 3:30: skip Trends if you have not opened it; do Acknowledge and What-if, then the security block if you can, then the ask.
-- Behind at 4:00: skip waiting for What-if results if they have not appeared; give the short read-only and ISA-18.2 lines, then the ask.
-- Behind at 4:30: one sentence on read-only OPC Unified Architecture, then the ask. Do not start Grafana.
-- Ahead at 4:20 with the table up: linger on the three columns. If Grafana was started in pre-show and the note already says "Grafana dashboard is ready", you may take the optional 15-second look below, then still do the security block and the ask. Do not start a second scenario. Do not click Grafana view for the first time here if it still has to start.
+- Behind at 3:30: skip Trends if you have not opened it; do Acknowledge and What-if, then the security block if you can, the short Diagnostics look, then the ask.
+- Behind at 4:00: skip waiting for What-if results if they have not appeared; give the short read-only and ISA-18.2 lines, the short Diagnostics look, then the ask.
+- Behind at 4:30: one sentence on read-only OPC Unified Architecture, one sentence on Diagnostics if you can click it, then the ask. Do not start Grafana.
+- Ahead at 4:20: you should still be in the security block or just arriving at Diagnostics. Do not skip Diagnostics. If Grafana was started in pre-show and the note already says "Grafana dashboard is ready", you may take the optional 15-second look after Diagnostics, then the ask. Do not start a second scenario. Do not click Grafana view for the first time here if it still has to start.
 
 ## What not to show live
 
 - **Grafana view during the required 5-minute path.** There is a **Grafana view** button on the board. It is safe (it will not freeze SepTwin), but starting the stack can take up to about 90 seconds, so do not make it part of the required clicks. Use it only if pre-show already left the "Grafana dashboard is ready" note, as the optional 15-second look. If a judge asks in Q&A and Grafana is not up, you may click the button and talk while it starts, or show the clearly labelled saved picture. The OPC Unified Architecture demo on port 8001 stays off unless already rehearsed. The Windows Grafana start path has not been tested on the build box used for this file.
-- **Diagnostics.** Not part of the 5-minute path. If a judge asks in the 2-minute questions, you may click **Diagnostics**. The advisory set now reads ADV-101 to ADV-110. Point at model health (confidence and residuals) and the footnote: low confidence withholds the model-based advisories (ADV-101, ADV-102, ADV-108, ADV-109) and raises ADV-106. Do not switch scenario unless they specifically ask about stale data (Comms freeze).
+- **A long tour of Diagnostics.** A short 10-to-15-second look is now in the required path, just after the security block. Do not linger, and do not change scenario. If a judge wants more in the 2-minute questions, you may open **Diagnostics** again and point at **Instrument health and data freshness**, **Model health** (Twin confidence and residuals), the advisory set ADV-101 to ADV-110, and the footnote: low confidence withholds the model-based advisories (ADV-101, ADV-102, ADV-108, ADV-109) and raises ADV-106. Do not switch scenario unless they specifically ask about stale data (Comms freeze).
 - **Comms freeze, DP drift, or any other dropdown scenario.** They are there if a judge asks afterwards. They are not this path.
 - **The fallback video as the planned path.** It is a last resort, and its ADV-102 time and 16-minute lead are from 24 November.
 
@@ -254,3 +262,4 @@ Sources: `septwin/addons/opcua/security.py`, `server.py`, `client.py`; `docs/ADD
 | 2 Dec 2026, about 07:00 WAT | Added a 4:00 to 4:50 spoken block on security decisions and technical complexity (read-only OPC Unified Architecture, no write path, operator in charge, laptop anonymous/localhost versus sign-and-encrypt on a real site, Grafana viewer-only on localhost). Remote or phone viewing is stated as not built; the "viewing it remotely could never send a command" line is a design property, not a shipped feature. Q&A 9 added for the 2 AM / away-from-board question. Earlier beats tightened so the slot still finishes at 5:00. Security and Grafana/InfluxDB auth facts appended. |
 | 2 Dec 2026, about 07:15 WAT | Diagnostics page is up to date (ADV-101 to ADV-110). The 5-minute path is unchanged. If a judge asks in Q&A, Diagnostics may be opened. |
 | 2 Dec 2026, about 07:45 WAT | Diagnostics fix plus a Grafana view button: if Grafana is healthy it opens the live dashboard; if not, it starts the optional stack in the background and never freezes the board; after about 90 s it shows the saved picture, labelled not live. Pre-show now recommends starting Grafana before the time jump. Optional 15-second Grafana look added, not in the required path. |
+| 2 Dec 2026, about 12:50 WAT | Short Diagnostics look (10 to 15 s) added to the required 5-minute path, just after the security block. Time taken from the what-if window (now 3:00 to 3:50) and a slightly shorter security block (3:50 to 4:35). Spoken line matches the live Diagnostics labels. Combined rehearsal document: `docs/SEPTWIN_PITCH_AND_DEMO.docx` and `.pdf`. |
