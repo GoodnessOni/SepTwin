@@ -85,8 +85,8 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
 // 5 What SepTwin is
 { const s = slide();
   big(s, "SO WE BUILT\nSEPTWIN.", { y: 1.1, fontSize: 52, w: 5.8, h: 1.95 });
-  line(s, "A read-only digital twin for the separators already running.", { y: 3.2, w: 5.6, h: 1.6, fontSize: 26 });
-  s.addText("Before the oil goes off specification.", { x: M, y: 4.85, w: 5.6, h: 1.0, fontFace: BF, fontSize: 24, bold: true, color: WHITE, margin: 0 });
+  line(s, "A read-only digital twin for the three-phase separators already running in older, brownfield flow stations.", { y: 3.2, w: 5.9, h: 1.85, fontSize: 26 });
+  s.addText("Before the oil goes off specification.", { x: M, y: 5.15, w: 5.9, h: 1.0, fontFace: BF, fontSize: 24, bold: true, color: WHITE, margin: 0 });
   frame(s, I + "separator.png", 6.85, 1.8, 5.85, 5.85 * 700 / 1366);
   notes(s, T(5, 6), "Next slide on: \"SepTwin is an AI-powered digital twin of the separator.\"");
 }
