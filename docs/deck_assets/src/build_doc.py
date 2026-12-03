@@ -349,6 +349,12 @@ table([['Photo','Used on','Author','Licence','Source']]+[
 RAW[0]=False
 para('The tinted version of the CC BY-SA 4.0 photo is shared under CC BY-SA 4.0. SepTwin screenshots are our own captures of the simulated app.',9.5,color=GREY)
 
+# ---------- appendix: David's cue sheet (landscape) ----------
+from docx.enum.section import WD_SECTION
+from build_cue import add_sheet, landscape
+landscape(doc.add_section(WD_SECTION.NEW_PAGE))
+add_sheet(doc)
+
 # footer page numbers
 from docx.oxml import OxmlElement as OE
 fp=sec.footer.paragraphs[0]; fp.alignment=WD_ALIGN_PARAGRAPH.RIGHT
