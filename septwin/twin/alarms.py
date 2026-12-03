@@ -8,10 +8,16 @@ a single low-confidence advisory explains why.
 
 States follow ISA-18.2: NORMAL, UNACK, ACKED, RTN_UNACK, SHELVED (operator Hold),
 SUPPRESSED (designed suppression or operator Dismiss until return to normal).
+
+Consequential alarm grouping (3 Dec 2026, ISA-18.2 logical suppression, EEMUA 191 6.3.2 style):
+while ADV-102 is active, ADV-101, ADV-103 and ADV-105 are shown under it as related
+conditions of one root problem (see apply_grouping). Presentation only: raise and clear
+times and the event log are unchanged. SEPTWIN_ALARM_GROUPING=0 turns it off.
 """
 from dataclasses import dataclass
 from collections import deque
 import math
+import os
 
 NORMAL, UNACK, ACKED, RTN_UNACK, SHELVED, SUPPRESSED = (
     "NORMAL", "UNACK", "ACKED", "RTN_UNACK", "SHELVED", "SUPPRESSED")
@@ -30,6 +36,7 @@ class AlarmDef:
     model_based: bool             # withheld when the twin's confidence is low
     needs_interface: bool         # only in configuration B
     min_active_s: float = 0.0     # minimum latch time once active (anti-chatter)
+    consequential_of: str = ""    # ISA-18.2 consequential alarm: shown under this root advisory
 
 
 RATIONALISATION = {
@@ -37,7 +44,7 @@ RATIONALISATION = {
         "ADV-101", "Estimated interface high", "medium",
         "Less settling time for water in the oil layer; carry-over follows if it keeps rising.",
         "Check water dump valve position and FT-101W; confirm with a sight glass or grab sample.",
-        30, 60, 30, True, True),
+        30, 60, 30, True, True, consequential_of="ADV-102"),
     "ADV-102": AlarmDef(
         "ADV-102", "Water carry-over predicted", "high",
         "Water in the oil outlet above 2% (assumed off-spec limit): off-spec crude to storage and export.",
@@ -47,7 +54,7 @@ RATIONALISATION = {
         "ADV-103", "Water dump valve at limit or not responding", "medium",
         "Water arriving faster than it can leave; the interface rises and carry-over can follow.",
         "Check the dump valve locally (stroke, air supply, positioner); reduce inflow if it stays at limit.",
-        20, 120, 900, False, False),
+        20, 120, 900, False, False, consequential_of="ADV-102"),
     "ADV-104": AlarmDef(
         "ADV-104", "Gas blow-by risk", "high",
         "Gas can enter the oil line and overpressure downstream tanks.",
@@ -57,7 +64,7 @@ RATIONALISATION = {
         "ADV-105", "Inflow surge", "low",
         "Shorter residence time; dump and oil valves may run out of capacity.",
         "Check which well or header changed; watch the dump valve and interface advisories.",
-        30, 60, 300, False, False),
+        30, 60, 300, False, False, consequential_of="ADV-102"),
     "ADV-106": AlarmDef(
         "ADV-106", "Twin estimates low confidence", "low",
         "Interface and carry-over estimates may be wrong; model-based advisories are withheld.",
@@ -94,6 +101,48 @@ RATIONALISATION = {
         "DPT-101 or reports the local interface transmitter as faulty.",
         60, 1800, 1800, False, True, 3600.0),
 }
+
+GROUPING_ENV = "SEPTWIN_ALARM_GROUPING"
+
+
+def grouping_enabled() -> bool:
+    """Consequential alarm grouping (ISA-18.2 logical suppression, EEMUA 191 6.3.2 style).
+
+    On by default. Set SEPTWIN_ALARM_GROUPING=0 (or false, no, off) to show every advisory
+    as its own top-level item again. Grouping is presentation only: it never changes
+    when an advisory is raised, cleared or logged.
+    """
+    return os.environ.get(GROUPING_ENV, "1").strip().lower() not in ("0", "false", "no", "off")
+
+
+def apply_grouping(items: list) -> list:
+    """Mark consequential advisories in a list of shown advisories (same list, same order).
+
+    While a root advisory (ADV-102) is active (UNACK or ACKED), the advisories whose
+    rationalisation record names it in consequential_of (ADV-101, ADV-103, ADV-105) get
+    grouped_under = root, and the root gets related = [their ids]. All advisories stay in
+    the list (they are still evaluated and logged with their own timestamps). Anything not
+    active, or active before the root clears, is top level again. With grouping off every
+    item has grouped_under = None and related = [].
+    """
+    for it in items:
+        it["grouped_under"] = None
+        it["related"] = []
+    if not grouping_enabled():
+        return items
+    by_id = {it["id"]: it for it in items}
+    for root_id in {d.consequential_of for d in RATIONALISATION.values() if d.consequential_of}:
+        root = by_id.get(root_id)
+        if root is None or root["state"] not in (UNACK, ACKED):
+            continue
+        for it in items:
+            d = RATIONALISATION[it["id"]]
+            if d.consequential_of == root_id and it["state"] in (UNACK, ACKED):
+                it["grouped_under"] = root_id
+                root["related"].append(it["id"])
+        root["related"].sort()
+    return items
+
 
 # thresholds (set, clear); clear is the deadband edge
 INTERFACE_HIGH = (0.85, 0.80)
@@ -387,7 +436,7 @@ class AlarmEngine:
                               "raised_at": a.raised_at})
         order = {"high": 0, "medium": 1, "low": 2}
         shown.sort(key=lambda x: order[x["priority"]])
-        return shown
+        return apply_grouping(shown)
 
     def visible(self) -> list:
         """Current annunciated advisories, without advancing timers."""
@@ -403,4 +452,4 @@ class AlarmEngine:
                 })
         order = {"high": 0, "medium": 1, "low": 2}
         shown.sort(key=lambda x: order[x["priority"]])
-        return shown
+        return apply_grouping(shown)

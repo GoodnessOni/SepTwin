@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=1920, height=1080">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SepTwin</title>
 <style>
 
@@ -24,18 +24,18 @@
 }
 * { box-sizing: border-box; }
 html, body {
-  width: 1920px; height: 1080px; margin: 0; padding: 0; overflow: hidden;
+  width: 100%; min-height: 100%; margin: 0; padding: 0; overflow-x: hidden;
   background: var(--bg); color: var(--text);
   font-family: "Liberation Sans", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
-  font-size: 14px; line-height: 1.3;
+  font-size: 16px; line-height: 1.35;
 }
 body { display: flex; flex-direction: column; }
 button, input, select { font-family: inherit; }
 .num { font-variant-numeric: tabular-nums; }
 header.app {
-  height: 50px; flex: 0 0 50px;
-  display: flex; align-items: center; gap: 18px;
-  padding: 0 18px; background: var(--chrome);
+  min-height: 50px; flex: 0 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;
+  padding: 4px 14px; background: var(--chrome);
   border-bottom: 1px solid #7a7a7a;
 }
 .brand { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
@@ -53,9 +53,10 @@ header.app {
   padding: 5px 12px; border: 1px solid #8a6500;
 }
 .banner {
-  height: 46px; flex: 0 0 46px;
-  display: flex; align-items: center; gap: 16px;
-  padding: 0 18px; background: var(--amber-fill); color: var(--amber-ink);
+  min-height: 46px; flex: 0 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px;
+  position: sticky; top: 0; z-index: 20;
+  padding: 4px 14px; background: var(--amber-fill); color: var(--amber-ink);
   border-bottom: 1px solid #8a6500;
 }
 .banner .prio {
@@ -63,11 +64,11 @@ header.app {
   border: 1px solid var(--amber-ink); padding: 2px 8px; background: #e0c25a;
 }
 .banner .aid { font-weight: 700; font-size: 16px; }
-.banner .msg { flex: 1; font-size: 15px; }
+.banner .msg { flex: 1 1 320px; min-width: 0; font-size: 16px; overflow-wrap: anywhere; }
 .banner .count { font-size: 13px; font-weight: 700; }
 nav.tabs {
-  height: 38px; flex: 0 0 38px;
-  display: flex; align-items: stretch; gap: 0;
+  min-height: 40px; flex: 0 0 auto;
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 0;
   background: #9d9d9d; border-bottom: 1px solid #6a6a6a; padding: 0 12px;
 }
 .tab {
@@ -80,14 +81,14 @@ nav.tabs {
   background: var(--bg); font-weight: 700; border-bottom: 2px solid var(--text);
 }
 .tab .lvl { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 6px; }
-main { flex: 1 1 auto; height: 886px; padding: 10px 16px 8px; overflow: hidden; }
+main { flex: 1 0 auto; height: auto; padding: 8px 12px 8px; overflow: visible; }
 footer.app {
-  height: 24px; flex: 0 0 24px;
-  display: flex; align-items: center; justify-content: space-between;
+  min-height: 24px; flex: 0 0 auto;
+  display: flex; flex-wrap: wrap; gap: 2px 16px; align-items: center; justify-content: space-between;
   padding: 0 18px; background: var(--chrome); border-top: 1px solid #7a7a7a;
   font-size: 11px; color: var(--muted);
 }
-.screen { height: 100%; }
+.screen { height: auto; }
 .screen[hidden] { display: none !important; }
 .panel {
   background: var(--panel); border: 1px solid var(--line);
@@ -97,7 +98,7 @@ footer.app {
   margin: 0 0 8px; font-size: 13px; font-weight: 700;
   letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted);
 }
-.kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 8px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; margin-bottom: 8px; }
 .kpi { background: var(--panel); border: 1px solid var(--line); padding: 8px 10px; }
 .kpi .tag { font-size: 11px; color: var(--muted); letter-spacing: 0.04em; }
 .kpi .val { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; margin: 2px 0; }
@@ -112,7 +113,6 @@ footer.app {
 }
 .grid-ov {
   display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px;
-  height: calc(100% - 102px);
 }
 .grid-ov .panel { overflow: hidden; }
 .advisory-table { width: 100%; border-collapse: collapse; font-size: 13px; }
@@ -121,6 +121,8 @@ footer.app {
   color: var(--muted); font-weight: 700; padding: 4px 8px; border-bottom: 1px solid var(--line);
 }
 .advisory-table td { padding: 6px 8px; border-bottom: 1px solid #b5b5b5; vertical-align: top; }
+.grouped-note { font-size: 12px; color: #4a3b00; margin-top: 4px; }
+.grouped-note:empty { display: none; }
 .advisory-table tr.hi { background: var(--amber-soft); }
 .badge {
   display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
@@ -139,7 +141,7 @@ footer.app {
 .legend-line { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .legend-line i { font-style: italic; }
 .grid-sep {
-  display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 8px; height: 100%;
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr); gap: 8px;
 }
 .faces { display: flex; flex-direction: column; gap: 8px; }
 .faces .panel { flex: 1; }
@@ -155,13 +157,13 @@ footer.app {
 .bar > span { position: absolute; left: 0; top: 0; bottom: 0; background: #6a6a6a; }
 .bar.abn > span { background: var(--amber); }
 .note-local { font-size: 12px; color: var(--muted); margin-top: 6px; }
-.grid-tr { display: flex; flex-direction: column; gap: 6px; height: 100%; }
+.grid-tr { display: flex; flex-direction: column; gap: 6px; }
 .tr-top { flex: 0 0 auto; }
 .tr-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .chart-wrap { background: var(--panel); border: 1px solid var(--line); padding: 4px 6px 2px; }
 .chart { display: block; width: 100%; height: auto; }
 .grid-why {
-  display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 8px; height: 100%;
+  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 8px;
 }
 .why-head {
   background: var(--amber-soft); border: 1px solid var(--amber);
@@ -196,7 +198,7 @@ footer.app {
 .btn-ack { background: var(--amber-fill); border-color: #8a6500; font-weight: 700; }
 .action-note { font-size: 12px; color: var(--muted); margin-top: 8px; }
 .grid-what {
-  display: grid; grid-template-columns: 320px 1fr; gap: 8px; height: 100%;
+  display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 8px;
 }
 .lever { margin-bottom: 12px; }
 .lever label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
@@ -215,9 +217,10 @@ footer.app {
   background: var(--panel-hi); border: 1px dashed #555; padding: 8px 10px; font-size: 13px; margin-bottom: 10px;
 }
 .grid-diag {
-  display: grid; grid-template-columns: 1.15fr 0.85fr; grid-template-rows: 1fr 1fr;
-  gap: 8px; height: 100%;
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 8px;
 }
+.grid-diag .panel { overflow-x: auto; }
 .tag-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .tag-table th {
   text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
@@ -230,15 +233,14 @@ footer.app {
 .footnote { font-size: 11px; color: var(--muted); margin-top: 8px; }
 .ov-wrap {
   display: grid;
-  grid-template-columns: 1.35fr 0.65fr;
-  grid-template-rows: 1fr auto;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+  grid-template-rows: auto auto;
   gap: 8px;
-  height: calc(100% - 102px);
 }
 .ov-wrap .graphic { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
 .ov-wrap .estimates { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-height: 0; }
 .ov-wrap .advisories { grid-column: 1 / 3; grid-row: 2; }
-.ov-wrap .mini-ves { width: 100%; height: auto; flex: 1 1 auto; min-height: 0; }
+.ov-wrap .mini-ves { width: 100%; height: auto; max-height: 45vh; flex: 0 1 auto; min-height: 0; }
 .sep-caption { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 14px; }
 .bars h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
@@ -250,9 +252,9 @@ footer.app {
 
 
 .controls {
-  height: 36px; flex: 0 0 36px;
-  display: flex; align-items: center; gap: 10px;
-  padding: 0 16px; background: #9d9d9d; border-bottom: 1px solid #6a6a6a;
+  min-height: 40px; flex: 0 0 auto;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  padding: 3px 14px; background: #9d9d9d; border-bottom: 1px solid #6a6a6a;
   font-size: 13px; color: var(--text);
 }
 .controls label { color: var(--muted); }
@@ -320,6 +322,70 @@ footer.app {
 #grafana-overlay .card p { margin: 0 0 12px; font-size: 14px; }
 #grafana-overlay .card img { width: 100%; height: auto; border: 1px solid #555; display: block; }
 
+
+/* ---- Responsive layout (3 Dec 2026): fits 1280 to 1920 px wide at 100% zoom, no horizontal scroll,
+   body text at least 16 px, key numbers large. Wraps and stacks instead of shrinking text. ---- */
+.hdr-item { font-size: 16px; }
+.brand { font-size: 22px; }
+.brand span { font-size: 16px; }
+.sim-tag { font-size: 13px; }
+.status-pill { font-size: 15px; }
+.banner .prio { font-size: 14px; }
+.banner .aid { font-size: 18px; }
+.banner .count { font-size: 15px; }
+.tab { font-size: 16px; padding: 6px 16px; }
+.tab .lvl { font-size: 13px; }
+.controls { font-size: 16px; }
+.controls select, .controls input[type="number"] { font-size: 16px; height: 32px; }
+.controls .btn { font-size: 16px; padding: 4px 14px; }
+.panel h2 { font-size: 15px; }
+.kpi .tag, .face .tag { font-size: 14px; }
+.kpi .val { font-size: 30px; }
+.kpi .unit { font-size: 16px; }
+.kpi .note, .face .sub { font-size: 14px; }
+.est-flag { font-size: 12px; }
+.face .val { font-size: 28px; }
+.legend-line, .sep-caption, .note-local, .footnote, .action-note, .busy { font-size: 14px; }
+.advisory-table, .tag-table, .cmp { font-size: 16px; }
+.advisory-table th, .tag-table th, .cmp th { font-size: 14px; }
+.badge { font-size: 13px; }
+.grouped-note { font-size: 15px; }
+.val-row .name { font-size: 16px; }
+.val-row .v { font-size: 22px; }
+.block h4 { font-size: 14px; }
+.block p { font-size: 17px; }
+.why-head .ids { font-size: 15px; }
+.why-head h3 { font-size: 26px; }
+.ttl-box .big .l, .ttl-box .side .l { font-size: 13px; }
+.ttl-box .big .n { font-size: 44px; }
+.ttl-box .side .n { font-size: 32px; }
+.btn { font-size: 16px; }
+.lever label { font-size: 15px; }
+.lever input, .lever select { font-size: 18px; }
+.warn-write { font-size: 15px; }
+.interp { font-size: 16px; }
+.hbar { font-size: 16px; }
+.bars h3 { font-size: 15px; }
+footer.app { font-size: 13px; }
+.panel { padding: 8px 10px; }
+.cmp th, .cmp td { padding: 8px 10px; }
+.advisory-table td { padding: 5px 8px; }
+.chart { max-width: 100%; }
+.mini-ves { max-height: 45vh; }
+.vessel { max-height: 62vh; }
+.table-scroll, .panel { min-width: 0; }
+.advisory-table, .tag-table, .cmp { table-layout: auto; }
+.panel { overflow-x: auto; }
+@media (max-width: 1500px) {
+  .hdr-item.optional { display: none; }
+  .grid-why, .grid-diag { grid-template-columns: minmax(0, 1fr); }
+  .ttl-box .big .n { font-size: 40px; }
+}
+@media (max-width: 1100px) {
+  .ov-wrap, .grid-sep, .grid-what { grid-template-columns: minmax(0, 1fr); }
+  .ov-wrap .graphic, .ov-wrap .estimates, .ov-wrap .advisories { grid-column: 1; grid-row: auto; }
+  .bars { grid-template-columns: 1fr; }
+}
 
 </style>
 </head>
@@ -503,6 +569,7 @@ footer.app {
       <div class="block">
         <h4>Why it flagged (plain language)</h4>
         <p id="why-cause">When an advisory is raised, the cause, the residuals and the suggested action will appear here.</p>
+        <p id="why-group" class="grouped-note"></p>
       </div>
       <div class="block">
         <h4>Consequence</h4>
@@ -714,8 +781,15 @@ footer.app {
     show((location.hash || "#overview").replace(/^#/, ""));
   });
 
+  function cw(id, fallback) {
+    var el = $(id);
+    var w = el ? el.clientWidth : 0;
+    return w > 300 ? w - 14 : fallback;
+  }
+  window.addEventListener("resize", function () { if (state) { drawCharts(state); } });
+
   function chartSvg(width, height, xmin, xmax, ymin, ymax, xlabel, ylabel, yticks, xticks, layers, markers, ylines, title) {
-    var l = 58, r = 18, t = title ? 22 : 12, b = 30;
+    var l = 66, r = 18, t = title ? 26 : 14, b = 38;
     var x = l, y = t, w = width - l - r, h = height - t - b;
     function X(a) { return x + ((a - xmin) / (xmax - xmin || 1)) * w; }
     function Y(v) { return y + (1 - (v - ymin) / (ymax - ymin || 1)) * h; }
@@ -724,20 +798,20 @@ footer.app {
     parts.push('<rect x="0" y="0" width="' + width + '" height="' + height + '" fill="#cfcfcf"/>');
     parts.push('<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="#c8c8c8" stroke="#8a8a8a" stroke-width="1"/>');
     if (title) {
-      parts.push('<text x="' + x + '" y="15" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + htmlEscape(title) + "</text>");
+      parts.push('<text x="' + x + '" y="18" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">' + htmlEscape(title) + "</text>");
     }
     yticks.forEach(function (tk) {
       var py = Y(tk[0]);
       parts.push('<line x1="' + x + '" y1="' + py.toFixed(1) + '" x2="' + (x + w) + '" y2="' + py.toFixed(1) + '" stroke="#b3b3b3" stroke-width="1"/>');
-      parts.push('<text x="' + (x - 8) + '" y="' + (py + 4).toFixed(1) + '" text-anchor="end" fill="#333" font-size="11" font-family="' + FONT + '">' + htmlEscape(tk[1]) + "</text>");
+      parts.push('<text x="' + (x - 8) + '" y="' + (py + 4).toFixed(1) + '" text-anchor="end" fill="#333" font-size="14" font-family="' + FONT + '">' + htmlEscape(tk[1]) + "</text>");
     });
     xticks.forEach(function (tk) {
       var px = X(tk[0]);
       parts.push('<line x1="' + px.toFixed(1) + '" y1="' + y + '" x2="' + px.toFixed(1) + '" y2="' + (y + h) + '" stroke="#b3b3b3" stroke-width="1"/>');
-      parts.push('<text x="' + px.toFixed(1) + '" y="' + (y + h + 16) + '" text-anchor="middle" fill="#333" font-size="11" font-family="' + FONT + '">' + htmlEscape(tk[1]) + "</text>");
+      parts.push('<text x="' + px.toFixed(1) + '" y="' + (y + h + 18) + '" text-anchor="middle" fill="#333" font-size="14" font-family="' + FONT + '">' + htmlEscape(tk[1]) + "</text>");
     });
-    parts.push('<text x="14" y="' + (y + h / 2).toFixed(1) + '" fill="#333" font-size="11" text-anchor="middle" font-family="' + FONT + '" transform="rotate(-90 14 ' + (y + h / 2).toFixed(1) + ')">' + htmlEscape(ylabel) + "</text>");
-    parts.push('<text x="' + (x + w / 2).toFixed(1) + '" y="' + (height - 4) + '" text-anchor="middle" fill="#333" font-size="11" font-family="' + FONT + '">' + htmlEscape(xlabel) + "</text>");
+    parts.push('<text x="14" y="' + (y + h / 2).toFixed(1) + '" fill="#333" font-size="14" text-anchor="middle" font-family="' + FONT + '" transform="rotate(-90 14 ' + (y + h / 2).toFixed(1) + ')">' + htmlEscape(ylabel) + "</text>");
+    parts.push('<text x="' + (x + w / 2).toFixed(1) + '" y="' + (height - 4) + '" text-anchor="middle" fill="#333" font-size="14" font-family="' + FONT + '">' + htmlEscape(xlabel) + "</text>");
     function ptsOf(xs, ys) {
       var out = [];
       for (var i = 0; i < xs.length; i++) {
@@ -773,7 +847,7 @@ footer.app {
       var py = Y(yl.y);
       var col = yl.color || "#b57a00";
       parts.push('<line x1="' + x + '" y1="' + py.toFixed(1) + '" x2="' + (x + w) + '" y2="' + py.toFixed(1) + '" stroke="' + col + '" stroke-width="1.2" stroke-dasharray="5 3"/>');
-      parts.push('<text x="' + (x + 6) + '" y="' + (py - 4).toFixed(1) + '" text-anchor="start" fill="' + col + '" font-size="11" font-family="' + FONT + '">' + htmlEscape(yl.label) + "</text>");
+      parts.push('<text x="' + (x + 6) + '" y="' + (py - 4).toFixed(1) + '" text-anchor="start" fill="' + col + '" font-size="14" font-family="' + FONT + '">' + htmlEscape(yl.label) + "</text>");
     });
     (markers || []).forEach(function (m) {
       if (!finite(m.x) || m.x < xmin || m.x > xmax) return;
@@ -784,9 +858,9 @@ footer.app {
       var anchor = m.anchor || "start";
       var dx = m.dx != null ? m.dx : (anchor === "start" ? 5 : -5);
       var ly = m.ly === "bottom" ? (h - 6) : (m.ly || 12);
-      parts.push('<text x="' + (px + dx).toFixed(1) + '" y="' + (y + ly).toFixed(1) + '" text-anchor="' + anchor + '" fill="' + col + '" font-size="11" font-family="' + FONT + '">' + htmlEscape(m.label) + "</text>");
+      parts.push('<text x="' + (px + dx).toFixed(1) + '" y="' + (y + ly).toFixed(1) + '" text-anchor="' + anchor + '" fill="' + col + '" font-size="14" font-family="' + FONT + '">' + htmlEscape(m.label) + "</text>");
     });
-    var lx = x + 8, ly = y + 14;
+    var lx = x + 8, ly = y + 18;
     layers.forEach(function (layer) {
       if (!layer.name) return;
       if (layer.kind === "band") {
@@ -795,8 +869,8 @@ footer.app {
         var dash = layer.dash ? ' stroke-dasharray="' + layer.dash + '"' : "";
         parts.push('<line x1="' + lx + '" y1="' + (ly - 3) + '" x2="' + (lx + 18) + '" y2="' + (ly - 3) + '" stroke="' + (layer.color || "#1a1a1a") + '" stroke-width="2"' + dash + "/>");
       }
-      parts.push('<text x="' + (lx + 24) + '" y="' + ly + '" fill="#1a1a1a" font-size="11" font-family="' + FONT + '">' + htmlEscape(layer.name) + "</text>");
-      lx += 24 + layer.name.length * 6.4 + 16;
+      parts.push('<text x="' + (lx + 24) + '" y="' + ly + '" fill="#1a1a1a" font-size="14" font-family="' + FONT + '">' + htmlEscape(layer.name) + "</text>");
+      lx += 24 + layer.name.length * 8.2 + 16;
     });
     parts.push("</svg>");
     return parts.join("");
@@ -830,7 +904,7 @@ footer.app {
 
     if (screen === "trends" || !screen) {
       $("chart-levels").innerHTML = chartSvg(
-        1856, 260, xmin, xmax, 0.40, 1.80, "Plant time (h)", "Level (m)",
+        cw("chart-levels", 1856), 250, xmin, xmax, 0.40, 1.80, "Plant time (h)", "Level (m)",
         [[0.4, "0.40"], [0.6, "0.60"], [1.0, "1.00"], [1.4, "1.40"], [1.8, "1.80"]],
         xt,
         [
@@ -847,7 +921,7 @@ footer.app {
         "Measured total level against estimated oil-water interface"
       );
       $("chart-wio").innerHTML = chartSvg(
-        916, 230, xmin, xmax, 0, 2.4, "Plant time (h)", "Water in oil (%)",
+        cw("chart-wio", 916), 240, xmin, xmax, 0, 2.4, "Plant time (h)", "Water in oil (%)",
         [[0, "0.0"], [0.5, "0.5"], [1, "1.0"], [1.5, "1.5"], [2, "2.0"], [2.4, "2.4"]],
         xt,
         [{ kind: "line", xs: xs, ys: hist.wio, name: "Water in oil (estimated)", color: "#1a1a1a", dash: "7 4", sw: 2 }],
@@ -856,7 +930,7 @@ footer.app {
         "Estimated water in the oil outlet"
       );
       $("chart-bb").innerHTML = chartSvg(
-        916, 230, xmin, xmax, 0, 1.0, "Plant time (h)", "Blow-by index",
+        cw("chart-bb", 916), 240, xmin, xmax, 0, 1.0, "Plant time (h)", "Blow-by index",
         [[0, "0.0"], [0.5, "0.5"], [1.0, "1.0"]],
         xt,
         [{ kind: "line", xs: xs, ys: hist.bb, name: "Gas blow-by risk (estimated)", color: "#1a1a1a", dash: "7 4", sw: 2 }],
@@ -864,7 +938,7 @@ footer.app {
         "Gas blow-by risk"
       );
       $("chart-flow").innerHTML = chartSvg(
-        1856, 200, xmin, xmax, 0, 180, "Plant time (h)", "Flow (m3/h)",
+        cw("chart-flow", 1856), 230, xmin, xmax, 0, 180, "Plant time (h)", "Flow (m3/h)",
         [[0, "0"], [40, "40"], [80, "80"], [120, "120"], [160, "160"]],
         xt,
         [
@@ -879,7 +953,7 @@ footer.app {
     }
     if (screen === "why-it-flagged" || !screen) {
       $("chart-res").innerHTML = chartSvg(
-        880, 420, xmin, xmax, -1.5, 1.5, "Plant time (h)", "Smoothed residual",
+        cw("chart-res", 880), 360, xmin, xmax, -1.5, 1.5, "Plant time (h)", "Smoothed residual",
         [[-1.5, "-1.5"], [-1.0, "-1.0"], [-0.5, "-0.5"], [0, "0"], [0.5, "0.5"], [1.0, "1.0"], [1.5, "1.5"]],
         xt,
         [
@@ -914,17 +988,17 @@ footer.app {
     html += '<defs><clipPath id="miniClip"><rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" rx="100" ry="100"/></clipPath>';
     html += '<pattern id="hatch2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2a2a2a" stroke-width="1.1" opacity="0.28"/></pattern></defs>';
     html += '<line x1="16" y1="90" x2="' + (TX + 10) + '" y2="90" stroke="#555" stroke-width="7"/>';
-    html += '<text x="16" y="58" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Inlet (est.)</text>';
-    html += '<text x="16" y="76" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + qin + " m3/h</text>";
+    html += '<text x="16" y="54" fill="#1a1a1a" font-size="20" font-family="' + FONT + '">Inlet (est.)</text>';
+    html += '<text x="16" y="80" fill="#1a1a1a" font-size="20" font-family="' + FONT + '">' + qin + " m3/h</text>";
     html += '<line x1="' + (TX + TW * 0.75) + '" y1="' + TY + '" x2="' + (TX + TW * 0.75) + '" y2="16" stroke="#555" stroke-width="7"/>';
     html += '<line x1="' + (TX + TW * 0.75) + '" y1="16" x2="980" y2="16" stroke="#555" stroke-width="7"/>';
-    html += '<text x="' + (TX + TW * 0.75 + 10) + '" y="34" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">FT-101G  ' + fmt(m["FT-101G"], 0) + " sm3/h</text>";
+    html += '<text x="' + (TX + TW * 0.75 + 10) + '" y="34" fill="#1a1a1a" font-size="20" font-family="' + FONT + '">FT-101G  ' + fmt(m["FT-101G"], 0) + " sm3/h</text>";
     var yoil = (ylt + yi) / 2;
     html += '<line x1="' + (TX + TW - 4) + '" y1="' + yoil + '" x2="980" y2="' + yoil + '" stroke="#555" stroke-width="7"/>';
-    html += '<text x="' + (TX + TW + 10) + '" y="' + (yoil - 10) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">FT-101O  ' + fmt(m["FT-101O"], 1) + " m3/h</text>";
+    html += '<text x="' + (TX + TW + 10) + '" y="' + (yoil - 10) + '" fill="#1a1a1a" font-size="20" font-family="' + FONT + '">FT-101O  ' + fmt(m["FT-101O"], 1) + " m3/h</text>";
     html += '<line x1="' + (TX + TW * 0.55) + '" y1="' + (TY + TH) + '" x2="' + (TX + TW * 0.55) + '" y2="270" stroke="#555" stroke-width="7"/>';
     html += '<line x1="' + (TX + TW * 0.55) + '" y1="270" x2="980" y2="270" stroke="#555" stroke-width="7"/>';
-    html += '<text x="' + (TX + TW * 0.55 + 10) + '" y="262" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">FT-101W  ' + fmt(m["FT-101W"], 1) + " m3/h</text>";
+    html += '<text x="' + (TX + TW * 0.55 + 10) + '" y="262" fill="#1a1a1a" font-size="20" font-family="' + FONT + '">FT-101W  ' + fmt(m["FT-101W"], 1) + " m3/h</text>";
     html += '<g clip-path="url(#miniClip)">';
     html += '<rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" fill="#d6d6d6"/>';
     html += '<rect x="' + TX + '" y="' + ylt + '" width="' + TW + '" height="' + (TY + TH - ylt) + '" fill="#b9b3a6"/>';
@@ -934,9 +1008,9 @@ footer.app {
     html += '<rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" rx="100" ry="100" fill="none" stroke="#333" stroke-width="2.2"/>';
     html += '<line x1="' + (TX + 30) + '" y1="' + ylt + '" x2="' + (TX + TW - 30) + '" y2="' + ylt + '" stroke="#1a1a1a" stroke-width="2"/>';
     html += '<line x1="' + (TX + 30) + '" y1="' + yi + '" x2="' + (TX + TW - 30) + '" y2="' + yi + '" stroke="#b57a00" stroke-width="2.2" stroke-dasharray="7 4"/>';
-    html += '<text x="' + (TX + TW / 2) + '" y="' + ((TY + ylt) / 2 + 5) + '" text-anchor="middle" fill="#333" font-size="13" font-family="' + FONT + '">GAS</text>';
-    html += '<text x="' + (TX + TW / 2) + '" y="' + ((ylt + yi) / 2 + 5) + '" text-anchor="middle" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">OIL</text>';
-    html += '<text x="' + (TX + TW / 2) + '" y="' + ((yi + TY + TH) / 2 + 5) + '" text-anchor="middle" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">WATER</text>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((TY + ylt) / 2 + 5) + '" text-anchor="middle" fill="#333" font-size="20" font-family="' + FONT + '">GAS</text>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((ylt + yi) / 2 + 5) + '" text-anchor="middle" fill="#1a1a1a" font-size="20" font-family="' + FONT + '">OIL</text>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((yi + TY + TH) / 2 + 5) + '" text-anchor="middle" fill="#1a1a1a" font-size="20" font-family="' + FONT + '">WATER</text>';
     html += "</svg>";
     $("ov-vessel").innerHTML = html;
   }
@@ -963,19 +1037,19 @@ footer.app {
     html += '<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2a2a2a" stroke-width="1.1" opacity="0.28"/></pattern></defs>';
     html += '<line x1="28" y1="' + yin.toFixed(1) + '" x2="' + (TX + 36) + '" y2="' + yin.toFixed(1) + '" stroke="#555" stroke-width="8"/>';
     html += '<polygon points="28,' + (yin - 11).toFixed(1) + ' 28,' + (yin + 11).toFixed(1) + ' 46,' + yin.toFixed(1) + '" fill="#555"/>';
-    html += '<text x="28" y="' + (yin - 16).toFixed(1) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Inlet (not metered)</text>';
-    html += '<text x="52" y="' + (yin + 22).toFixed(1) + '" fill="#1a1a1a" font-size="12" font-family="' + FONT + '">est. ' + fmt(tw.q_in_m3h, 0) + " m3/h, " + fmt(100 * tw.wc, 0) + "% water</text>";
+    html += '<text x="28" y="' + (yin - 16).toFixed(1) + '" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">Inlet (not metered)</text>';
+    html += '<text x="52" y="' + (yin + 22).toFixed(1) + '" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">est. ' + fmt(tw.q_in_m3h, 0) + " m3/h, " + fmt(100 * tw.wc, 0) + "% water</text>";
     var gasx = TX + TW * 0.70;
     html += '<line x1="' + gasx + '" y1="' + TY + '" x2="' + gasx + '" y2="10" stroke="#555" stroke-width="8"/>';
     html += '<line x1="' + gasx + '" y1="10" x2="980" y2="10" stroke="#555" stroke-width="8"/>';
-    html += '<text x="' + (gasx + 12) + '" y="32" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Gas  FT-101G  ' + fmt(m["FT-101G"], 0) + " sm3/h</text>";
+    html += '<text x="826" y="30" text-anchor="end" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">Gas  FT-101G  ' + fmt(m["FT-101G"], 0) + " sm3/h</text>";
     html += '<line x1="' + (TX + TW - 6) + '" y1="' + yoil.toFixed(1) + '" x2="' + (TX + TW + 54) + '" y2="' + yoil.toFixed(1) + '" stroke="#555" stroke-width="8"/>';
     var wx = TX + TW * 0.62;
     html += '<line x1="' + wx + '" y1="' + Y0 + '" x2="' + wx + '" y2="470" stroke="#555" stroke-width="8"/>';
     html += '<line x1="' + wx + '" y1="470" x2="980" y2="470" stroke="#555" stroke-width="8"/>';
-    html += '<text x="' + (wx + 12) + '" y="462" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Water  FT-101W  ' + fmt(m["FT-101W"], 1) + " m3/h</text>";
+    html += '<text x="' + (wx + 12) + '" y="462" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">Water  FT-101W  ' + fmt(m["FT-101W"], 1) + " m3/h</text>";
     var dumpCol = dumpAtLimit(s) ? "#b57a00" : "#1a1a1a";
-    html += '<text x="' + (wx + 12) + '" y="492" fill="' + dumpCol + '" font-size="13" font-family="' + FONT + '">Dump capacity 80 m3/h' + (dumpAtLimit(s) ? ", at limit" : "") + "</text>";
+    html += '<text x="' + (wx + 12) + '" y="492" fill="' + dumpCol + '" font-size="16" font-family="' + FONT + '">Dump capacity 80 m3/h' + (dumpAtLimit(s) ? ", at limit" : "") + "</text>";
     html += '<g clip-path="url(#tankClip)">';
     html += '<rect x="' + TX + '" y="' + TY + '" width="' + TW + '" height="' + TH + '" fill="#d6d6d6"/>';
     html += '<rect x="' + TX + '" y="' + ylt.toFixed(1) + '" width="' + TW + '" height="' + (Y0 - ylt).toFixed(1) + '" fill="#b9b3a6"/>';
@@ -985,38 +1059,38 @@ footer.app {
     html += '<path d="' + cap + '" fill="none" stroke="#333" stroke-width="2.4"/>';
     html += '<line x1="' + (TX + 20) + '" y1="' + yi.toFixed(1) + '" x2="' + (TX + TW - 20) + '" y2="' + yi.toFixed(1) + '" stroke="#b57a00" stroke-width="2.4" stroke-dasharray="8 5"/>';
     html += '<line x1="' + (TX + 20) + '" y1="' + ylt.toFixed(1) + '" x2="' + (TX + TW - 20) + '" y2="' + ylt.toFixed(1) + '" stroke="#1a1a1a" stroke-width="2"/>';
-    html += '<text x="' + (TX + TW - 16) + '" y="' + (yoil - 12).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">Oil  FT-101O  ' + fmt(m["FT-101O"], 1) + " m3/h</text>";
-    html += '<text x="' + (TX + TW / 2) + '" y="' + ((TY + ylt) / 2 + 5).toFixed(1) + '" text-anchor="middle" fill="#333" font-size="14" font-family="' + FONT + '">GAS</text>';
-    html += '<text x="' + (TX + 120) + '" y="' + ((ylt + yi) / 2 + 5).toFixed(1) + '" fill="#1a1a1a" font-size="14" font-family="' + FONT + '">OIL</text>';
-    html += '<text x="' + (TX + TW / 2) + '" y="' + ((yi + Y0) / 2 + 5).toFixed(1) + '" text-anchor="middle" fill="#1a1a1a" font-size="14" font-family="' + FONT + '">WATER</text>';
+    html += '<text x="' + (TX + TW - 16) + '" y="' + (yoil - 12).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">Oil  FT-101O  ' + fmt(m["FT-101O"], 1) + " m3/h</text>";
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((TY + ylt) / 2 + 5).toFixed(1) + '" text-anchor="middle" fill="#333" font-size="18" font-family="' + FONT + '">GAS</text>';
+    html += '<text x="' + (TX + 120) + '" y="' + ((ylt + yi) / 2 + 5).toFixed(1) + '" fill="#1a1a1a" font-size="18" font-family="' + FONT + '">OIL</text>';
+    html += '<text x="' + (TX + TW / 2) + '" y="' + ((yi + Y0) / 2 + 5).toFixed(1) + '" text-anchor="middle" fill="#1a1a1a" font-size="18" font-family="' + FONT + '">WATER</text>';
     html += '<rect x="' + (TX - 34) + '" y="' + (TY - 2) + '" width="12" height="' + (TH + 4) + '" fill="none" stroke="#444" stroke-width="2"/>';
     html += '<line x1="' + (TX - 28) + '" y1="' + TY + '" x2="' + (TX + 8) + '" y2="' + TY + '" stroke="#444" stroke-width="1.5"/>';
     html += '<line x1="' + (TX - 28) + '" y1="' + Y0 + '" x2="' + (TX + 8) + '" y2="' + Y0 + '" stroke="#444" stroke-width="1.5"/>';
     html += '<line x1="' + (TX - 34) + '" y1="' + ylt.toFixed(1) + '" x2="' + (TX - 58) + '" y2="' + ylt.toFixed(1) + '" stroke="#1a1a1a" stroke-width="2"/>';
     html += '<circle cx="' + (TX - 70) + '" cy="' + ylt.toFixed(1) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
     html += '<text x="' + (TX - 70) + '" y="' + (ylt + 4).toFixed(1) + '" text-anchor="middle" fill="#1a1a1a" font-size="9" font-family="' + FONT + '">LT</text>';
-    html += '<text x="' + (TX - 86) + '" y="' + (ylt - 14).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">LT-101</text>';
-    html += '<text x="' + (TX - 86) + '" y="' + (ylt + 4).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + fmt(hl, 2) + " m</text>";
+    html += '<text x="' + (TX - 86) + '" y="' + (ylt - 14).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">LT-101</text>';
+    html += '<text x="' + (TX - 86) + '" y="' + (ylt + 4).toFixed(1) + '" text-anchor="end" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">' + fmt(hl, 2) + " m</text>";
     html += '<circle cx="' + (TX - 70) + '" cy="' + (Y0 + 22) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
     html += '<line x1="' + (TX - 70) + '" y1="' + Y0 + '" x2="' + (TX - 70) + '" y2="' + (Y0 + 11) + '" stroke="#444" stroke-width="1.5"/>';
     html += '<text x="' + (TX - 70) + '" y="' + (Y0 + 26) + '" text-anchor="middle" fill="#1a1a1a" font-size="8" font-family="' + FONT + '">DP</text>';
-    html += '<text x="' + (TX - 86) + '" y="' + (Y0 + 20) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">DPT-101</text>';
+    html += '<text x="' + (TX - 86) + '" y="' + (Y0 + 20) + '" text-anchor="end" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">DPT-101</text>';
     var dptk = finite(m["DPT-101"]) ? m["DPT-101"] / 1000 : NaN;
-    html += '<text x="' + (TX - 86) + '" y="' + (Y0 + 36) + '" text-anchor="end" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">' + fmt(dptk, 2) + " kPa</text>";
+    html += '<text x="' + (TX - 86) + '" y="' + (Y0 + 36) + '" text-anchor="end" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">' + fmt(dptk, 2) + " kPa</text>";
     html += '<circle cx="' + (TX + 90) + '" cy="' + (TY - 2) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
     html += '<line x1="' + (TX + 90) + '" y1="' + TY + '" x2="' + (TX + 90) + '" y2="' + (TY + 8) + '" stroke="#444" stroke-width="1.5"/>';
     html += '<text x="' + (TX + 90) + '" y="' + (TY + 3) + '" text-anchor="middle" fill="#1a1a1a" font-size="8" font-family="' + FONT + '">PT</text>';
-    html += '<text x="' + (TX + 104) + '" y="' + (TY - 10) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">PT-101  ' + fmt(m["PT-101"], 0) + " kPa</text>";
+    html += '<text x="' + (TX + 104) + '" y="' + (TY - 10) + '" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">PT-101  ' + fmt(m["PT-101"], 0) + " kPa</text>";
     html += '<circle cx="' + (TX + 250) + '" cy="' + (TY - 2) + '" r="11" fill="#d0d0d0" stroke="#1a1a1a" stroke-width="1.6"/>';
     html += '<line x1="' + (TX + 250) + '" y1="' + TY + '" x2="' + (TX + 250) + '" y2="' + (TY + 8) + '" stroke="#444" stroke-width="1.5"/>';
     html += '<text x="' + (TX + 250) + '" y="' + (TY + 3) + '" text-anchor="middle" fill="#1a1a1a" font-size="8" font-family="' + FONT + '">TT</text>';
-    html += '<text x="' + (TX + 264) + '" y="' + (TY - 10) + '" fill="#1a1a1a" font-size="13" font-family="' + FONT + '">TT-101  ' + fmt(m["TT-101"], 1) + " C</text>";
+    html += '<text x="' + (TX + 264) + '" y="' + (TY - 10) + '" fill="#1a1a1a" font-size="16" font-family="' + FONT + '">TT-101  ' + fmt(m["TT-101"], 1) + " C</text>";
     html += '<line x1="' + sx + '" y1="' + TY + '" x2="' + sx + '" y2="' + Y0 + '" stroke="#333" stroke-width="1.4"/>';
-    html += '<text x="' + sx + '" y="' + (TY - 8) + '" text-anchor="middle" fill="#1a1a1a" font-size="11" font-family="' + FONT + '">m</text>';
+    html += '<text x="' + sx + '" y="' + (TY - 8) + '" text-anchor="middle" fill="#1a1a1a" font-size="18" font-family="' + FONT + '">m</text>';
     function tick(hv, lab, col) {
       var yy = y(hv);
       html += '<line x1="' + (sx - 5) + '" y1="' + yy.toFixed(1) + '" x2="' + (sx + 5) + '" y2="' + yy.toFixed(1) + '" stroke="' + col + '" stroke-width="1.4"/>';
-      html += '<text x="' + (sx + 10) + '" y="' + (yy + 4).toFixed(1) + '" fill="' + col + '" font-size="12" font-family="' + FONT + '">' + htmlEscape(lab) + "</text>";
+      html += '<text x="' + (sx + 10) + '" y="' + (yy + 4).toFixed(1) + '" fill="' + col + '" font-size="16" font-family="' + FONT + '">' + htmlEscape(lab) + "</text>";
     }
     tick(2.40, "2.40", "#1a1a1a");
     tick(1.40, "1.40 SP", "#1a1a1a");
@@ -1025,7 +1099,7 @@ footer.app {
     tick(0.60, "0.60 SP", "#1a1a1a");
     tick(0.00, "0.00", "#1a1a1a");
     html += '<line x1="' + (sx - 12) + '" y1="' + ylo.toFixed(1) + '" x2="' + (sx - 12) + '" y2="' + yhiB.toFixed(1) + '" stroke="#555" stroke-width="4"/>';
-    html += '<text x="' + (sx - 18) + '" y="' + ((ylo + yhiB) / 2 + 4).toFixed(1) + '" text-anchor="end" fill="#333" font-size="11" font-family="' + FONT + '">band</text>';
+    html += '<text x="' + (sx - 18) + '" y="' + ((ylo + yhiB) / 2 + 4).toFixed(1) + '" text-anchor="end" fill="#333" font-size="18" font-family="' + FONT + '">band</text>';
     html += "</svg>";
     $("sep-vessel").innerHTML = html;
   }
@@ -1040,10 +1114,12 @@ footer.app {
       var pcls = a.priority === "high" ? "high" : (a.priority === "medium" ? "medium" : "low");
       var rowCls = a.priority === "high" ? ' class="hi"' : "";
       var priLabel = pri === "MEDIUM" ? "Medium" : (pri ? pri.charAt(0) + pri.slice(1).toLowerCase() : "");
+      var rel = (a.related && a.related.length) ? a.related.join(", ") : "";
       if (related) {
-        return "<tr" + rowCls + "><td>" + htmlEscape(a.id) + "</td><td>" + htmlEscape(priLabel) + "</td><td>" + htmlEscape(a.title) + (a.cause ? ". " + htmlEscape(a.cause) : "") + "</td><td class=\"num\">" + raised + "</td></tr>";
+        var tag = a.grouped_under ? " (related to " + a.grouped_under + ", same root problem)" : "";
+        return "<tr" + rowCls + "><td>" + htmlEscape(a.id) + "</td><td>" + htmlEscape(priLabel) + "</td><td>" + htmlEscape(a.title) + htmlEscape(tag) + (a.cause ? ". " + htmlEscape(a.cause) : "") + "</td><td class=\"num\">" + raised + "</td></tr>";
       }
-      return "<tr" + rowCls + "><td>" + htmlEscape(a.id) + "</td><td>" + badge(a.state, a.state === "UNACK" ? "unack" : "") + "</td><td>" + badge(pri === "MEDIUM" ? "MED" : pri, pcls) + "</td><td>" + htmlEscape(a.title) + "</td><td class=\"num\">" + raised + "</td><td>" + htmlEscape(a.cause || "") + "</td></tr>";
+      return "<tr" + rowCls + "><td>" + htmlEscape(a.id) + "</td><td>" + badge(a.state, a.state === "UNACK" ? "unack" : "") + "</td><td>" + badge(pri === "MEDIUM" ? "MED" : pri, pcls) + "</td><td>" + htmlEscape(a.title) + "</td><td class=\"num\">" + raised + "</td><td>" + htmlEscape(a.cause || "") + (rel ? '<div class="grouped-note"><strong>Related: ' + htmlEscape(rel) + "</strong> (same root problem, still logged separately)</div>" : "") + "</td></tr>";
     }).join("");
   }
 
@@ -1062,8 +1138,10 @@ footer.app {
     });
     if ($("sel-scenario").value !== s.scenario) $("sel-scenario").value = s.scenario;
 
-    var unack = alarms.filter(function (a) { return a.state === "UNACK"; });
-    var top = alarms[0];
+    // Consequential grouping: advisories grouped under a root (ADV-102) are not separate top-level items.
+    var topLevel = alarms.filter(function (a) { return !a.grouped_under; });
+    var unack = topLevel.filter(function (a) { return a.state === "UNACK"; });
+    var top = topLevel[0];
     var banner = $("alarm-banner");
     if (top) {
       banner.classList.remove("idle");
@@ -1071,7 +1149,8 @@ footer.app {
       setText("banner-state", top.state);
       setText("banner-prio", (top.priority || "").toUpperCase());
       setText("banner-id", top.id);
-      setText("banner-msg", top.title + ". " + (top.cause || ""));
+      setText("banner-msg", top.title + ". " + (top.cause || "") +
+        ((top.related && top.related.length) ? "  Related: " + top.related.join(", ") + "." : ""));
       setText("banner-count", unack.length + " unacknowledged");
     } else {
       banner.classList.add("idle");
@@ -1113,7 +1192,7 @@ footer.app {
       (Math.abs(tw.residuals["LT-101"] || 0) < 1 && Math.abs(tw.residuals["DPT-101"] || 0) < 1 ? "inside" : "outside") +
       " health limits.");
     var tb = $("ov-alarms").querySelector("tbody");
-    tb.innerHTML = alarms.length ? alarmRows(alarms, false) : '<tr><td colspan="6">None.</td></tr>';
+    tb.innerHTML = topLevel.length ? alarmRows(topLevel, false) : '<tr><td colspan="6">None.</td></tr>';
     setText("ov-caption", "Solid line: measured total level " + fmt(m["LT-101"], 2) + " m, setpoint 1.40 m. Dashed amber line: estimated interface " + fmt(tw.h_i, 2) + " m, which the station does not transmit.");
 
     setText("sep-pt", fmt(m["PT-101"], 0) + " kPa");
@@ -1155,6 +1234,10 @@ footer.app {
       setText("why-ids", top.id + "  ·  PRIORITY " + (top.priority || "").toUpperCase() + "  ·  STATE " + top.state + (finite(top.raised_at) ? "  ·  Raised " + plantT(top.raised_at) : ""));
       setText("why-title", top.title);
       setText("why-cause", top.cause || "");
+      setText("why-group", (top.related && top.related.length)
+        ? "Related conditions of the same root problem: " + top.related.join(", ") +
+          ". They are grouped under " + top.id + " so the operator sees one item. Each is still evaluated and logged with its own time."
+        : "");
       setText("why-cons", top.consequence || "");
       setText("why-action", (top.action || "") + " Use the What-if display to compare options before acting in the field.");
       setText("why-max", top.max_response_min != null ? top.max_response_min + " min" : "-");
@@ -1166,6 +1249,7 @@ footer.app {
       setText("why-ids", "No active advisory");
       setText("why-title", "The twin has not flagged a condition");
       setText("why-cause", "When an advisory is raised, the cause, the residuals and the suggested action will appear here.");
+      setText("why-group", "");
       setText("why-cons", "-");
       setText("why-action", "-");
       setText("why-max", "-");
