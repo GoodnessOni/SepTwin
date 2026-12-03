@@ -97,7 +97,7 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
   const items = ["The instruments it already has", "Physics + extended Kalman filter", "Machine learning sharpens the estimate"];
   items.forEach((t, i) => { const x = M + i * (bw + gap); box(s, x, y, bw, h, t, { fontSize: 26 }); if (i < 2) arrow(s, x + bw + 0.05, y + h / 2 - 0.27); });
   s.addText("Where the oil-water line is.", { x: M, y: 5.4, w: 12, h: 0.7, fontFace: TF, fontSize: 28, color: GOLD, margin: 0 });
-  notes(s, T(7, 8), "Next slide on: \"Now replay Emeka's night with SepTwin.\"");
+  notes(s, T(7, 8) + "\n\nIn the demo: This is a soft sensor: SepTwin calculates the line from the readings the station already has, pressure, level and flows, and shows how sure it is. The real transmitters are hard sensors; the soft sensor is the physics model inside the Extended Kalman Filter (EKF), with machine learning (ML) refining water in oil. It is an estimate with an uncertainty band, never perfect.", "Next slide on: \"Now replay Emeka's night with SepTwin.\"");
 }
 // 7 Warning
 { const s = slide();
