@@ -93,9 +93,30 @@ table([['Part','Length','What','Who'],
        ['Demo','5 min','Emeka\'s night continues, live on the laptop at http://127.0.0.1:8000','Goodness speaks. David clicks.'],
        ['Questions','2 min','Short answers from the Q&A list at the end','Goodness answers. David stays on the board, hands off.']],
       [Cm(2.2),Cm(1.8),Cm(7.6),Cm(5.8)])
+from cue_rows import ROWS as _CR
+h1('The whole 8 minutes at a glance (then 2 minutes of questions)').paragraph_format.page_break_before=True
+para('Talk 0:00 to 3:00 by slide, demo 3:00 to 8:00 by step (demo clock in brackets), then questions 8:00 to 10:00. Talk times are approximate: move on the cue words, not the clock.',10,False,GREY,after=4)
+_tl=[['Start','End','Part','On screen / step','Goodness starts with']]
+for _r in _CR:
+    _t=_r[0].split('\n')[0]
+    if ' to ' in _t: _s,_e=_t.split(' to ')
+    else: _s,_e=_t,''
+    if _s.startswith('Before'): continue
+    _m=_s.split(':'); _mm=int(_m[0])*60+int(_m[1])
+    _part='Talk' if _mm<180 else ('Demo' if _mm<480 else 'Questions')
+    _d=_r[0].split('\n')[1].strip('()') if '\n' in _r[0] else ''
+    _scr=_r[1]+((' ('+_d+')') if _d else '')
+    _cue=_r[2].split(' / ')[0]
+    _tl.append([_s,_e,_part,_scr,_cue])
+_tt=table(_tl,[Cm(1.5),Cm(1.5),Cm(2.0),Cm(6.4),Cm(6.6)],size=9.5)
+for _i,_row in enumerate(_tt.rows[1:],1):
+    _f={'Talk':'EAF2FB','Demo':'FFF6E0','Questions':'EEEEEE'}[_tl[_i][2]]
+    for _c in _row.cells: shade(_c,_f)
+doc.add_page_break()
 para('Previous version (3 December 2026, about 3 AM): the demo is rewritten as one story with every scored element inside it (screens, soft sensor, surge, ADV-102, grouped advisories, Why it flagged, Acknowledge, what-if, read-only, Diagnostics) and ends with a two-sentence recap, the ask and the closing line; the deck has a stronger evidence slide, a new What we ask slide and a Summary slide for the questions; the Q&A is extended with lesson corrections, lesson questions, round-by-round test questions and likely ISA judge questions. The approved 3-minute talk was unchanged in that version.',9.5,color=GREY)
 para('What changed in this version (3 December 2026, about 3:30 AM): ADV-102 is raised at 01:34:55 everywhere; the talk opening (slides 2 and 3) is Goodness\'s tightened version (older flow station, oil-water line, off-specification (off-spec)); the slide 6 line now names the DP transmitter and what it measures; the demo order is Why it flagged, then Acknowledge, then What-if, then the grouping run to 01:45:00, then never writes (proof first, then three security zones), then Diagnostics; the deck shows the new responsive screens; the Q&A adds rounds 10 to 14 and two judge questions (consequential alarm grouping, what else it can catch).',9.5,color=GREY)
-para('Then, about 3:45 AM: the optional Grafana look uses only the saved view (live Grafana is not installed on the laptop), and the Grafana pre-show steps are gone; the photo credit line and the yellow accent bars are removed from the slides (credits are now in "Image credits" at the end); the Summary slide names the four public datasets.',9.5,color=GREY)
+para('Then, about 8:30 AM: the standards slide (slide 10) now says, for each standard, what it is and how we applied it; the Grafana saved view is a fixed 10-second step at demo 3:40 (no longer optional), with the other demo blocks rebalanced; an 8-minute timeline is added below; and a large-print demo prompt card is in SEPTWIN_DEMO_PROMPT_CARD.pdf.',9.5,color=GREY)
+para('Earlier, about 3:45 AM: the Grafana look was changed to use only the saved view (live Grafana is not installed on the laptop), and the Grafana pre-show steps are gone; the photo credit line and the yellow accent bars are removed from the slides (credits are now in "Image credits" at the end); the Summary slide names the four public datasets.',9.5,color=GREY)
 
 # ---------- what runs where ----------
 h1('What runs where and in what order (setup, never spoken)')
@@ -176,7 +197,7 @@ h2('Standards named in the demo')
 para('SepTwin is built to follow standards from the International Society of Automation (ISA) and the International Electrotechnical Commission (IEC). It is not audited or certified against any of them. Say "built to follow", never "compliant" or "certified".',10)
 from stds import STDS, qa_text
 table([['Standard','What it is (plain words)','What it made us do']]+[[a,x,y] for a,x,y in STDS],[Cm(3.0),Cm(6.6),Cm(7.8)],size=9)
-para('Where the standards are spoken: ISA-101 in the 0:00 block (Overview), ISA-18.2 in the 1:05 block (Why it flagged) and the 2:40 block (consequential suppression), ISA/IEC 62443 and ISA-84 in the 3:10 block (read-only).',9.5,color=GREY)
+para('Where the standards are spoken: ISA-101 in the 0:00 block (Overview), ISA-18.2 in the 1:05 block (Why it flagged) and the 2:35 block (consequential suppression), ISA/IEC 62443 and ISA-84 in the 3:05 block (read-only).',9.5,color=GREY)
 for b in DEMO:
     bar=doc.add_table(rows=1,cols=1); c=bar.cell(0,0); shade(c,'122A4A'); c.width=Cm(17.4)
     cell_text(c,[f"{b['t']}   {b['title']}   (screen: {b['screen']})"],size=11)
@@ -207,18 +228,12 @@ for t in ['Wrong scenario, seed or time before you start: Reset, run the 4799-se
  'Laptop board will not load or freezes: switch to the Render window. Reset, Inflow surge, seed 2, 60x, press Start and Pause near 01:20:00 (about 80 seconds), then carry on. Goodness bridges: "Same night, on the hosted copy."',
  'Render also fails: play demo/septwin-fallback.mp4 and narrate the same story over it. That recording is from the 24 November build, so ADV-102 appears later (about 01:39); say "about 20 minutes of warning on our current build" and do not quote the old 16-minute figure.',
  'ADV-102 has not appeared by 01:38: pause, check Inflow surge and seed 2; if wrong, go to the fallback video.',
- 'What-if still computing at 2:35: leave it and carry on with the grouping block; Goodness has already said it runs on a copy.',
- 'Behind at 2:40: skip the grouping run; say "If nobody acts, more advisories come, and SepTwin shows them as related under ADV-102: one problem, not a flood." Behind at 3:40: one sentence on read-only, skip Diagnostics. Never cut the recap, the ask or the closing line.',
+ 'What-if still computing at 2:30: leave it and carry on with the grouping block; Goodness has already said it runs on a copy.',
+ 'Behind at 2:35: skip the grouping run; say "If nobody acts, more advisories come, and SepTwin shows them as related under ADV-102: one problem, not a flood." Behind at 3:40: one sentence on read-only, then Grafana and Diagnostics in one breath each. Never cut the recap, the ask or the closing line.',
  'Grouping list empty (grouping is on by default; it is off only if SEPTWIN_ALARM_GROUPING=0 was set): stay on Overview and point at the advisory list; Goodness says the same line.']:
     bullet(t)
-h2('Optional 10-second saved Grafana view (only if the clock shows 3:40 or earlier at the end of the 3:10 block)')
-para('Live Grafana is not installed on the laptop and will not be. The Grafana view button then shows the saved view: a picture of the SepTwin Grafana dashboard (results/grafana_dashboard.png), labelled "Saved Grafana view (not live)". Nothing to start or wait for in pre-show. If the clock is past 3:40, skip this and go straight to Diagnostics.',10)
-table([['GOODNESS SAYS','DAVID CLICKS'],
- ['It can also feed a standard Grafana dashboard. This is a saved view.',
-  'Only at that moment, click Grafana view. The box "Saved Grafana view (not live)" opens over the board with the picture. Leave it up for about 5 seconds, click Close, then click Diagnostics. If the note says "Starting Grafana..." instead of showing the picture, Goodness skips the line; go straight to Diagnostics.']],
- [Cm(9.4),Cm(8.0)],header_fill='0B3BA8',size=9.5)
 h2('What not to show live')
-for t in ['Live Grafana (not installed). Only the saved view, in the optional 10-second look above.',
+for t in ['Live Grafana (not installed). Only the saved view, in the fixed 10-second step at 3:40.',
  'Communications freeze (Comms freeze), DP drift or any other scenario in the dropdown. They are there if a judge asks afterwards. If a judge asks "what else can it catch?", Goodness answers in words: the scenario menu also has a stuck dump valve, foaming, level transmitter drift, DP drift, slugging and a comms freeze; see J12.',
  'The OPC UA demo on port 8001.',
  'The fallback video as the planned path.']:

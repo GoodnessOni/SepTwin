@@ -17,7 +17,7 @@ Use this file, not `demo/REHEARSAL.md`, for timing. The rehearsal times were mea
 
 The 2:20 AM line in the talk is a good example: Emeka is the night-shift operator at the board, not someone woken at home. Flow stations are staffed around the clock by shift operators. The board's station clock, though, is not 2 AM. Do not try to map "2:20 AM" onto the header. Bridge with one line: this is the same kind of night, on our test station clock. Remote or phone viewing is not built; if a judge asks, use Q&A 9.
 
-One path only. Open Diagnostics only for the short 10-to-15-second look after the security block. Do not open Comms freeze, Grafana, or the OPC Unified Architecture additions during the required 5 minutes (see "What not to show live"). Grafana is optional, and only if it is already ready.
+One path only. Open Diagnostics only for the short 10-to-15-second look after the security block. Then a fixed 10-second Grafana saved view, then Diagnostics. Do not open Comms freeze or the OPC Unified Architecture additions during the required 5 minutes (see "What not to show live"). Live Grafana is not installed on the laptop; the Grafana view button shows the saved view only.
 
 ## Verified plant times on this run
 
@@ -63,7 +63,7 @@ curl.exe -s -X POST http://127.0.0.1:8000/api/session/step -H "content-type: app
 On bash, the same POST with `curl`. Plant time in the header should read 01:20:00. Speed 60x. You are on Overview. The banner should say "No active advisories." Status pill QUIET. Do not press Start until you say "Let me show you."
 
 4. Have `demo/septwin-fallback.mp4` ready to play. That recording is the same scenario and seed, but it was filmed on the 24 November build, so ADV-102 appears later (about 01:39) and the spoken 16-minute lead is out of date. Use it only if the live board cannot be started. Prefer Reset and the 4799-second step if you still have a working browser.
-5. **Start Grafana before the time jump, if you want the optional 15-second look later.** On the SepTwin page, click **Grafana view**. If the stack is already healthy it opens a new tab. If not, the page says "Starting Grafana..." and does not freeze the board. When it says "Grafana dashboard is ready", click **Open**, glance at it, then return to the SepTwin tab and do the 4799-second step so the live charts have data. If it does not come up within about 90 seconds, the board shows a **saved Grafana view (not live)** from `results/grafana_dashboard.png`. Do not wait on this during the 5-minute slot. You can also start the stack yourself first: `powershell -ExecutionPolicy Bypass -File addons\windows\start-grafana-stack.ps1` (Windows) or `addons/grafana/start_stack.sh` with `GRAFANA_HOME` and `INFLUXD` set (bash). The Windows start script has not been tested on the build box used for this file.
+5. Grafana: nothing to start. Live Grafana is not installed on the laptop and will not be. The Grafana view button shows the saved view (`results/grafana_dashboard.png`, a picture, not live) in the fixed 10-second step after the security block.
 
 6. Optional OPC Unified Architecture on port 8001 stays off unless you have already rehearsed it to a clean finish on this laptop. It is not on the default path.
 
@@ -148,7 +148,7 @@ If you paused later than 01:34:55, the numbers will shift a little. The pattern 
 
 ### 3:50 to 4:35. Security decisions and technical complexity
 
-**Do:** Stay on the What-if table if it is up, or on Why it flagged, until this block is spoken. Do not change scenario. Do not open Grafana, a phone, or a second port during this block. Hands off the board until Diagnostics.
+**Do:** Stay on the What-if table if it is up, or on Why it flagged, until this block is spoken. Do not change scenario. Do not open a phone or a second port during this block; Grafana view comes right after it. Hands off the board until Diagnostics.
 
 **Say:** "Two decisions sit under what you just saw. The hard technical problem is an oil-water line nobody measures. A physics model of the vessel runs with an extended Kalman filter, a math engine that keeps correcting itself as the ordinary instruments arrive, to estimate that line. A gradient-boosted machine learning model then refines the water-in-oil figure. The advisories follow the ISA-18.2 alarm management standard: each one has a cause, a consequence, an action and a priority, and none of them acts on the plant.
 
@@ -156,7 +156,15 @@ The security decision is why it stays read-only. SepTwin connects over OPC Unifi
 
 Do not say a phone app or a remote login exists. Do not say we are certified to ISA/IEC 62443. The mapping in the runbook is a design direction only. Do not mention an administrator password for Grafana; the repo does not set one, and the intended path is anonymous viewing on localhost.
 
-**If this breaks:** If you are already at 4:20, cut the Grafana sentences, do the short Diagnostics look, and go to the ask. If a judge starts a security question during this block, give the short answer and return to Diagnostics and the ask rather than opening another tab.
+**If this breaks:** If you are already at 4:20, cut the Grafana sentences in this block, do the 10-second Grafana saved view and the short Diagnostics look, and go to the ask. If a judge starts a security question during this block, give the short answer and return to Diagnostics and the ask rather than opening another tab.
+
+### Fixed 10 seconds. Grafana saved view
+
+**Do:** Right after the security block, click **Grafana view**. The box "Saved Grafana view (not live)" opens over the board with the picture from `results/grafana_dashboard.png`. Leave it up about 5 seconds, then click **Close** and go to Diagnostics. Take these 10 seconds from the end of the security block.
+
+**Say:** "It can also feed a standard Grafana dashboard. This is a saved view."
+
+**If this breaks:** If the note says "Starting Grafana..." instead of the picture, skip the line and go straight to Diagnostics. Never say it is live.
 
 ### 4:35 to 4:50. Diagnostics, SepTwin checking itself
 
@@ -174,26 +182,16 @@ Do not say a phone app or a remote login exists. Do not say we are certified to 
 
 **If this breaks:** If you are already at 5:00, cut the DWSIM sentence and go straight to the ask and "I am happy to take your questions."
 
-## Optional 15-second Grafana look (only if already ready)
-
-This is not part of the required 5-minute path. Use it only if pre-show already got the note "Grafana dashboard is ready", and only if you have a little slack (for example after Diagnostics, or if you are ahead after the what-if table).
-
-**Do:** Click **Grafana view**. A new browser tab should open the live dashboard titled "SepTwin V-101 (simulated)" at http://127.0.0.1:3000. Point at the estimated interface and the water-in-oil plot. Stay about 15 seconds. Then come back to the SepTwin tab and continue.
-
-**Say:** "This is the same twin, shown in Grafana, a dashboard tool many plants already use. It is still read only. Because SepTwin never writes, a view like this could never send a command to the plant."
-
-**If this breaks:** If the button says "Starting Grafana..." or a saved picture appears, close it and stay on the SepTwin board. Do not wait. The saved picture is a capture from the build computer, not a live view. Never pretend it is live.
-
 ## If you are running long or short
 
 - Behind at 3:30: skip Trends if you have not opened it; do Acknowledge and What-if, then the security block if you can, the short Diagnostics look, then the ask.
 - Behind at 4:00: skip waiting for What-if results if they have not appeared; give the short read-only and ISA-18.2 lines, the short Diagnostics look, then the ask.
-- Behind at 4:30: one sentence on read-only OPC Unified Architecture, one sentence on Diagnostics if you can click it, then the ask. Do not start Grafana.
-- Ahead at 4:20: you should still be in the security block or just arriving at Diagnostics. Do not skip Diagnostics. If Grafana was started in pre-show and the note already says "Grafana dashboard is ready", you may take the optional 15-second look after Diagnostics, then the ask. Do not start a second scenario. Do not click Grafana view for the first time here if it still has to start.
+- Behind at 4:30: one sentence on read-only OPC Unified Architecture, one sentence on Diagnostics if you can click it, then the 10-second Grafana saved view, then the ask.
+- Ahead at 4:20: you should still be in the security block or just arriving at Diagnostics. Do not skip the Grafana saved view or Diagnostics. Do not start a second scenario.
 
 ## What not to show live
 
-- **Grafana view during the required 5-minute path.** There is a **Grafana view** button on the board. It is safe (it will not freeze SepTwin), but starting the stack can take up to about 90 seconds, so do not make it part of the required clicks. Use it only if pre-show already left the "Grafana dashboard is ready" note, as the optional 15-second look. If a judge asks in Q&A and Grafana is not up, you may click the button and talk while it starts, or show the clearly labelled saved picture. The OPC Unified Architecture demo on port 8001 stays off unless already rehearsed. The Windows Grafana start path has not been tested on the build box used for this file.
+- **Live Grafana.** It is not installed on the laptop and will not be. Only the saved view, in the fixed 10-second step. Never call it live. The OPC Unified Architecture demo on port 8001 stays off unless already rehearsed.
 - **A long tour of Diagnostics.** A short 10-to-15-second look is now in the required path, just after the security block. Do not linger, and do not change scenario. If a judge wants more in the 2-minute questions, you may open **Diagnostics** again and point at **Instrument health and data freshness**, **Model health** (Twin confidence and residuals), the advisory set ADV-101 to ADV-110, and the footnote: low confidence withholds the model-based advisories (ADV-101, ADV-102, ADV-108, ADV-109) and raises ADV-106. Do not switch scenario unless they specifically ask about stale data (Comms freeze).
 - **Comms freeze, DP drift, or any other dropdown scenario.** They are there if a judge asks afterwards. They are not this path.
 - **The fallback video as the planned path.** It is a last resort, and its ADV-102 time and 16-minute lead are from 24 November.
@@ -261,6 +259,7 @@ Sources: `septwin/addons/opcua/security.py`, `server.py`, `client.py`; `docs/ADD
 
 | Date and time (WAT) | Change |
 | --- | --- |
+| 3 Dec 2026, about 08:40 WAT | Grafana saved view made a fixed 10-second step after the security block (live Grafana is not installed on the laptop); all "optional Grafana" conditions and Grafana pre-show steps removed. |
 | 2 Dec 2026, about 07:10 WAT | First version. Timed 5-minute path continuing the approved Emeka talk. Plant times re-verified on current `main` (Inflow surge, seed 2): ADV-102 at 01:34:55, 20.2 min lead, true 2% at 01:55:10. ISA-18.2 and machine-learning beats included. Grafana and OPC Unified Architecture left as spoken lines, not live clicks. What-if figures measured at 01:34:57. Eight Q&A answers. |
 | 2 Dec 2026, about 07:00 WAT | Added a 4:00 to 4:50 spoken block on security decisions and technical complexity (read-only OPC Unified Architecture, no write path, operator in charge, laptop anonymous/localhost versus sign-and-encrypt on a real site, Grafana viewer-only on localhost). Remote or phone viewing is stated as not built; the "viewing it remotely could never send a command" line is a design property, not a shipped feature. Q&A 9 added for the 2 AM / away-from-board question. Earlier beats tightened so the slot still finishes at 5:00. Security and Grafana/InfluxDB auth facts appended. |
 | 2 Dec 2026, about 07:15 WAT | Diagnostics page is up to date (ADV-101 to ADV-110). The 5-minute path is unchanged. If a judge asks in Q&A, Diagnostics may be opened. |
