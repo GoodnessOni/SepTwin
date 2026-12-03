@@ -43,6 +43,12 @@ function box(s, x, y, w, h, text, o = {}) {
   s.addText(text, Object.assign({ x, y, w, h, fontFace: BF, fontSize: 24, bold: true, color: WHITE, align: "center", valign: "middle", margin: 0.1,
     shape: pres.shapes.ROUNDED_RECTANGLE, rectRadius: 0.14, fill: { color: CARD, transparency: 15 }, line: { color: "3DA9FF", width: 1.5 } }, o));
 }
+function scr(s, lines, o = {}) {
+  const arr = lines.map((l, i) => { const t = typeof l === "string" ? { t: l } : l;
+    return { text: t.t, options: { color: t.c || WHITE, bold: true, breakLine: i < lines.length - 1, paraSpaceAfter: 10 } }; });
+  s.addText(arr, Object.assign({ x: M, y: 2.0, w: 12, h: 4.9, fontFace: BF, fontSize: 24, valign: "top", margin: 0 }, o));
+}
+function dim(s, t) { s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: 7.5, fill: { color: "020A1F", transparency: t }, line: { color: "020A1F", transparency: 100 } }); }
 const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, h: 0.55, fill: { color: GOLD }, line: { color: GOLD, width: 0 } });
 
 // 1 Title
@@ -54,14 +60,14 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
 }
 // 2 Emeka
 { const s = slide("emeka.jpg");
-  big(s, "2 AM.\nEMEKA.", { y: 1.4, fontSize: 72, h: 2.6 });
-  line(s, "Every number is green.", { y: 4.3, fontSize: 32, color: GOLD });
+  big(s, "2 AM.\nEMEKA.", { y: 0.6, fontSize: 60, h: 2.2, w: 5.6 });
+  scr(s, ["Picture Emeka, an operator at an older flow station, at 2 AM.", "Pressure is fine. Level is fine.", { t: "Every number is green.", c: GOLD }], { y: 3.0, w: 5.6, h: 4.0, fontSize: 26 });
   notes(s, T(0), "Next slide on: \"Inside the separator...\"");
 }
 // 3 Hidden line
 { const s = slide("bg2.png");
-  big(s, "THE LINE HE\nCAN'T SEE.", { y: 1.3, fontSize: 52, w: 5.4, h: 2.0 });
-  line(s, "Water starts leaving with the oil.", { y: 3.6, w: 5.0, h: 1.5 });
+  big(s, "THE LINE HE\nCAN'T SEE.", { y: 0.5, fontSize: 44, w: 5.4, h: 1.6 });
+  scr(s, ["Inside the separator, the oil-water line is rising,", "but it is not on his screen, or he cannot trust the reading.", { t: "Water leaves with the oil, the crude goes off-specification (off-spec), and he only finds out after.", c: GOLD }], { y: 2.3, w: 5.4, h: 4.9 });
   const vx = 6.3, vy = 1.0, vw = 6.4, vh = 4.6;
   s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: vx, y: vy, w: vw, h: vh, rectRadius: 2.0, fill: { color: "0A2462" }, line: { color: "9CC9FF", width: 2.5 } });
   s.addText("GAS", { x: vx + 0.8, y: vy + 0.4, w: 2, h: 0.6, fontFace: TF, fontSize: 24, color: "9CC9FF", margin: 0 });
@@ -76,43 +82,51 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
 }
 // 4 Found at 8 AM
 { const s = slide("station.jpg");
-  big(s, "FOUND AT 8 AM.", { y: 0.9, fontSize: 44, h: 0.9, w: 6.5 });
-  s.addText("0.5%", { x: M, y: 1.9, w: 6, h: 1.9, fontFace: TF, fontSize: 120, color: GOLD, margin: 0 });
-  s.addText("Half a percent sediment and water. That's the limit.", { x: M, y: 3.85, w: 5.8, h: 1.0, fontFace: BF, fontSize: 24, bold: true, color: WHITE, margin: 0 });
-  s.addText("The oil-water line is invisible.", { x: M, y: 4.95, w: 5.8, h: 0.6, fontFace: TF, fontSize: 24, color: SKY, margin: 0 });
+  dim(s, 25);
+  big(s, "FOUND AT 8 AM.", { y: 0.4, fontSize: 44, h: 0.9, w: 8 });
+  s.addText("0.5%", { x: 9.3, y: 0.3, w: 3.4, h: 1.1, fontFace: TF, fontSize: 60, color: GOLD, margin: 0, align: "right" });
+  scr(s, ["Emeka finds out at 8 AM, when the lab sample comes back. By then, that water has been flowing for hours.",
+    { t: "It matters. In Nigeria, crude has to leave the export terminals with no more than half a percent sediment and water. That's from the Nigeria Extractive Industries Transparency Initiative (NEITI) audit.", c: GOLD },
+    "Every drop of water Emeka missed has to be taken out somewhere downstream.",
+    { t: "At many older stations, Emeka's night is normal. The oil-water line is invisible.", c: SKY }], { y: 1.6, h: 5.6 });
   notes(s, T(2, 3, 4), "Next slide on: \"So we built SepTwin.\"");
 }
 // 5 What SepTwin is
 { const s = slide();
-  big(s, "SO WE BUILT\nSEPTWIN.", { y: 1.1, fontSize: 52, w: 5.8, h: 1.95 });
-  line(s, "A read-only digital twin for the three-phase separators already running in older, brownfield flow stations.", { y: 3.2, w: 5.9, h: 1.85, fontSize: 26 });
-  s.addText("Before the oil goes off specification.", { x: M, y: 5.15, w: 5.9, h: 1.0, fontFace: BF, fontSize: 24, bold: true, color: WHITE, margin: 0 });
-  frame(s, I + "separator.png", 6.85, 1.8, 5.85, 5.85 * 700 / 1366);
+  big(s, "SO WE BUILT\nSEPTWIN.", { y: 0.5, fontSize: 44, w: 5.9, h: 1.6 });
+  scr(s, [{ t: "SepTwin is a read-only digital twin for the three-phase separators already running in older, brownfield flow stations.", c: GOLD },
+    "It reads the plant's existing signals and tells the operator where the hidden oil-water line is and what to do,",
+    "before the oil goes off specification."], { y: 2.3, w: 5.9, h: 5.0 });
+  frame(s, I + "separator.png", 6.95, 2.3, 5.75, 5.75 * 700 / 1366);
   notes(s, T(5, 6), "Next slide on: \"SepTwin is an AI-powered digital twin of the separator.\"");
 }
 // 6 How it works
 { const s = slide("bg2.png");
-  big(s, "AN ARTIFICIAL INTELLIGENCE (AI) POWERED DIGITAL TWIN.", { y: 0.6, w: 12, h: 1.5, fontSize: 36 });
-  const bw = 3.6, gap = 0.65, y = 2.5, h = 2.4;
-  const items = ["The instruments it already has", "Physics + extended Kalman filter", "Machine learning sharpens the estimate"];
-  items.forEach((t, i) => { const x = M + i * (bw + gap); box(s, x, y, bw, h, t, { fontSize: 26 }); if (i < 2) arrow(s, x + bw + 0.05, y + h / 2 - 0.27); });
-  s.addText("Where the oil-water line is.", { x: M, y: 5.4, w: 12, h: 0.7, fontFace: TF, fontSize: 28, color: GOLD, margin: 0 });
+  big(s, "AN ARTIFICIAL INTELLIGENCE (AI) POWERED DIGITAL TWIN.", { y: 0.4, w: 12, h: 1.1, fontSize: 28 });
+  scr(s, ["SepTwin is an AI-powered digital twin of the separator.",
+    { t: "It uses the instruments the station already has, plus a differential pressure (DP) transmitter, which measures the pressure difference from the top to the bottom of the tank.", c: GOLD },
+    "It runs a physics model alongside an extended Kalman filter, a math engine that keeps correcting itself as new readings arrive,",
+    { t: "then calculates the oil-water line every second and tells Emeka how sure it is, so he knows when to trust it.", c: SKY },
+    "On top of that physics sits a machine learning model that sharpens the estimate of water in the oil."], { y: 1.6, h: 5.7 });
   notes(s, T(7, 8) + "\n\nIn the demo: This is a soft sensor: SepTwin calculates the line from the readings the station already has, pressure, level and flows, and shows how sure it is. The real transmitters are hard sensors; the soft sensor is the physics model inside the Extended Kalman Filter (EKF), with machine learning (ML) refining water in oil. It is an estimate with an uncertainty band, never perfect.", "Next slide on: \"Now replay Emeka's night with SepTwin.\"");
 }
 // 7 Warning
 { const s = slide();
-  big(s, "23 MINUTES\nOF WARNING.", { y: 1.0, fontSize: 52, w: 6.0, h: 1.95 });
-  line(s, "Dump valve at full capacity. Act now.", { y: 3.1, w: 5.6, h: 1.3, fontSize: 28 });
-  s.addText("Warned in 12 out of 12.", { x: M, y: 4.6, w: 5.8, h: 0.7, fontFace: TF, fontSize: 28, color: SKY, margin: 0 });
-  frame(s, I + "why.png", 6.75, 1.6, 5.9, 5.9 * 640 / 1350);
+  big(s, "23 MINUTES\nOF WARNING.", { y: 0.4, fontSize: 44, w: 6.0, h: 1.6 });
+  scr(s, ["Now replay Emeka's night with SepTwin.",
+    "At 2:20 AM, his screen shows an advisory: water carry-over predicted, with the reason.",
+    { t: "Dump valve at full capacity. Act now.", c: GOLD },
+    "That's 23 minutes of warning, before the water leaves: our median across every test case.",
+    { t: "It warned in 12 out of 12.", c: SKY }], { y: 2.15, w: 5.9, h: 5.2 });
+  frame(s, I + "why.png", 6.75, 2.2, 5.9, 5.9 * 640 / 1350);
   notes(s, T(9, 10), "Next slide on: \"Then Emeka asks, what can I do about it?\"");
 }
 // 8 What-if
 { const s = slide("bg2.png");
-  big(s, "WHAT CAN I DO ABOUT IT?", { y: 0.7, w: 12, h: 0.9, fontSize: 42 });
-  s.addText("Cut the inflow. The oil stays clean.", { x: M, y: 1.65, w: 12, h: 0.7, fontFace: BF, fontSize: 30, bold: true, color: GOLD, margin: 0 });
-  const iw = 11.0, ih = iw * 470 / 1350;
-  frame(s, I + "whatif.png", (W - iw) / 2, 2.75, iw, ih);
+  big(s, "WHAT CAN I DO ABOUT IT?", { y: 0.4, w: 12, h: 0.9, fontSize: 42 });
+  scr(s, [{ t: "SepTwin tries each option on a copy of the plant and shows him that cutting the inflow keeps the oil clean, before he touches anything.", c: GOLD }], { y: 1.4, h: 1.3 });
+  const iw = 10.0, ih = iw * 470 / 1350;
+  frame(s, I + "whatif.png", (W - iw) / 2, 2.95, iw, ih);
   notes(s, T(11), "Next slide on: \"And SepTwin never writes to the plant.\"");
 }
 // 9 Read-only
@@ -128,24 +142,25 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
 }
 // 9b Standards
 { const s = slide("bg2.png");
-  big(s, "BUILT TO FOLLOW INTERNATIONAL SOCIETY OF AUTOMATION (ISA) STANDARDS.", { y: 0.5, w: 12, h: 1.3, fontSize: 30 });
+  big(s, "BUILT TO FOLLOW INTERNATIONAL SOCIETY OF AUTOMATION (ISA) STANDARDS.", { y: 0.35, w: 12, h: 1.2, fontSize: 30 });
   const tiles = [["ISA-18.2", "ALARMS"], ["ISA-101", "SCREENS"], ["ISA/IEC 62443", "SECURITY"], ["ISA-95", "PLANT LEVELS"], ["ISA-84", "SAFETY"]];
-  const tw = 3.75, th = 1.5, gx = 0.425;
+  scr(s, [{ t: "It connects over Open Platform Communications (OPC) Unified Architecture, the industry's standard data link, read-only. Emeka stays in charge.", c: GOLD }], { y: 1.6, h: 1.3 });
+  const tw = 3.75, th = 1.3, gx = 0.425;
   tiles.forEach((t, i) => {
     const row = i < 3 ? 0 : 1, col = i < 3 ? i : i - 3;
     const x0 = row === 0 ? M : M + (tw + gx) / 2;
-    const x = x0 + col * (tw + gx), y = 1.95 + row * (th + 0.3);
+    const x = x0 + col * (tw + gx), y = 3.05 + row * (th + 0.2);
     s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y, w: tw, h: th, rectRadius: 0.14, fill: { color: CARD, transparency: 15 }, line: { color: "3DA9FF", width: 1.5 } });
-    s.addText(t[0], { x, y: y + 0.15, w: tw, h: 0.7, fontFace: TF, fontSize: 26, color: GOLD, align: "center", valign: "middle", margin: 0 });
-    s.addText(t[1], { x, y: y + 0.85, w: tw, h: 0.5, fontFace: BF, fontSize: 24, bold: true, color: WHITE, align: "center", valign: "middle", margin: 0 });
+    s.addText(t[0], { x, y: y + 0.1, w: tw, h: 0.65, fontFace: TF, fontSize: 26, color: GOLD, align: "center", valign: "middle", margin: 0 });
+    s.addText(t[1], { x, y: y + 0.72, w: tw, h: 0.5, fontFace: BF, fontSize: 24, bold: true, color: WHITE, align: "center", valign: "middle", margin: 0 });
   });
-  s.addText("ISA/IEC: with the International Electrotechnical Commission (IEC)", { x: M, y: 5.4, w: 12, h: 0.6, fontFace: BF, fontSize: 24, bold: true, color: SKY, align: "center", margin: 0 });
+  s.addText("ISA/IEC: with the International Electrotechnical Commission (IEC)", { x: M, y: 6.0, w: 12, h: 0.6, fontFace: BF, fontSize: 24, bold: true, color: SKY, align: "center", margin: 0 });
   notes(s, TALK[12].split(". ").slice(1).join(". ") + "\n\nReference for Q&A (not part of the talk). Each standard: what it is, then what it made us do.\n- ISA-18.2: The alarm management standard: a life cycle for alarms, from an alarm philosophy through rationalising each alarm, design, operation, monitoring and change control, so operators get few, meaningful alarms. Made us: Every advisory has a cause, consequence, operator action, priority and time to respond, with on-delays and deadbands; designed suppression when confidence is low; related advisories grouped under the main one (consequential suppression); 0 advisories in 144 simulated quiet hours after the final fix.\n- ISA-101: The operator screen standard: how to design control-room screens (human-machine interfaces) so problems stand out, with a hierarchy of displays and calm colours. Made us: Screens go Overview, Separator, Trends, Diagnostics; grey when normal, colour only when something is wrong; estimates drawn with their own dashed marker and band.\n- ISA/IEC 62443: The industrial cybersecurity standard: split the control system into zones and allow traffic between them only through defined conduits, each with a target security level. Made us: three security zones (control, twin, enterprise); SepTwin sits in the twin zone with one read-only conduit over OPC UA; no write path in the code, and write attempts are refused and tested (against a simulated server); no inbound internet.\n- ISA-95: Splits a plant into five levels: 0 the process, 1 sensors and valves, 2 control, 3 operations software, 4 business systems. Made us: SepTwin sits at Level 3, reads Levels 0 to 2 through the control system, never controls, and sends only summaries up to Level 4; tag names follow the equipment hierarchy.\n- ISA-84 / IEC 61511: Functional safety: the plant's last line of defence, separate safety instrumented systems that trip or shut the plant down automatically. Made us: SepTwin stays outside the safety path: advisory only, it takes no risk-reduction credit, and the plant is as safe without it as with it.\n- ISA-88: Batch control: how to structure processes that run in batches, step by step. Made us: Not applicable: a separator is a continuous process. We say so rather than force it.\nWe are built to follow these standards, not audited or certified.", "Show this on \"It connects over OPC Unified Architecture...\" Next slide on: \"We checked our fluid numbers against DWSIM...\"");
 }
 // 10 Evidence
 { const s = slide("bg2.png");
   s.addText("1.4 cm", { x: M, y: 0.45, w: 3.7, h: 1.3, fontFace: TF, fontSize: 72, color: GOLD, margin: 0, valign: "middle" });
-  s.addText("Within 1.4 centimetres of DWSIM, a free, open-source chemical process simulator.", { x: 4.5, y: 0.5, w: 8.2, h: 1.2, fontFace: BF, fontSize: 24, bold: true, color: WHITE, margin: 0, valign: "middle" });
+  s.addText("We checked our fluid numbers against DWSIM, a professional process simulator, and came within 1.4 centimetres.", { x: 4.5, y: 0.4, w: 8.2, h: 1.45, fontFace: BF, fontSize: 24, bold: true, color: WHITE, margin: 0, valign: "middle" });
   const card = (y, h) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y, w: 12.0, h, rectRadius: 0.12, fill: { color: CARD, transparency: 20 }, line: { color: "3DA9FF", width: 1.5 } });
   card(2.0, 1.45);
   s.addText([{ text: "SIMULATED", options: { fontFace: TF, fontSize: 28, color: GOLD, breakLine: true } },
@@ -162,8 +177,8 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
 // 11 Ask
 { const s = slide("ask.jpg");
   s.addText("ONE REAL STATION.", { x: M, y: 1.4, w: 12, h: 1.2, fontFace: TF, fontSize: 64, color: WHITE, margin: 0 });
-  s.addText("One separator's data. From simulation to the field.", { x: M, y: 2.75, w: 12, h: 0.8, fontFace: BF, fontSize: 28, bold: true, color: INK, margin: 0 });
-  s.addText("Not at 8 AM. At 2.", { x: M + 0.35, y: 3.95, w: 9, h: 1.4, fontFace: TF, fontSize: 44, color: GOLD, margin: 0, valign: "middle" });
+  s.addText("What we need now is one real station. One separator's data, to take SepTwin from simulation to the field.", { x: M, y: 2.7, w: 12, h: 1.2, fontFace: BF, fontSize: 28, bold: true, color: INK, margin: 0 });
+  s.addText("Because Emeka shouldn't find out at 8 AM what SepTwin can tell him at 2.", { x: M, y: 4.2, w: 12, h: 1.6, fontFace: TF, fontSize: 36, color: GOLD, margin: 0, valign: "middle" });
   notes(s, T(14, 15), "Next slide on: \"Let me show you.\"");
 }
 // 12 Demo
@@ -174,17 +189,16 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
 }
 // 14 What we ask (end of the demo)
 { const s = slide("bg2.png");
-  s.addText("WHAT WE ASK.", { x: M, y: 0.45, w: 12, h: 1.0, fontFace: TF, fontSize: 54, color: WHITE, margin: 0 });
-  const cw = 3.8, gap = 0.3, cy = 1.5, ch = 4.55;
-  const cards = [["1", "REAL STATION DATA", "Every number is simulated."], ["2", "MENTORS", "Review our alarm design and security zones."], ["3", "A PILOT", "One differential pressure (DP) transmitter at one station."]];
-  cards.forEach((c, i) => { const x = M + i * (cw + gap);
-    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: cy, w: cw, h: ch, rectRadius: 0.14, fill: { color: CARD, transparency: 15 }, line: { color: "3DA9FF", width: 1.5 } });
-    s.addText(c[0], { x: x + 0.25, y: cy + 0.2, w: 1, h: 0.7, fontFace: TF, fontSize: 40, color: GOLD, margin: 0 });
-    s.addText(c[1], { x: x + 0.25, y: cy + 0.95, w: cw - 0.5, h: 0.95, fontFace: TF, fontSize: 26, color: WHITE, margin: 0, valign: "top" });
-    if (i === 2) s.addText("\u20A67,015,000 kit, our estimate", { x: x + 0.25, y: cy + 3.65, w: cw - 0.45, h: 0.8, fontFace: BF, fontSize: 24, bold: true, color: GOLD, margin: 0, valign: "top" });
-    s.addText(c[2], { x: x + 0.25, y: cy + 1.95, w: cw - 0.45, h: 1.65, fontFace: BF, fontSize: 24, bold: true, color: INK, margin: 0, valign: "top" });
-  });
-  s.addText("GOODNESS ONI  \u00B7  DAVID GILBERT  \u00B7  SEPTWIN", { x: M, y: 6.35, w: 12, h: 0.65, fontFace: TF, fontSize: 28, color: GOLD, margin: 0 });
+  s.addText("WHAT WE ASK.", { x: M, y: 0.3, w: 12, h: 0.8, fontFace: TF, fontSize: 44, color: WHITE, margin: 0 });
+  scr(s, ["At many older stations the oil-water line is not on the control-room screen, so the station finds out at 8 AM.",
+    { t: "SepTwin estimates that line from the instruments already there plus one differential pressure (DP) transmitter, warned about 20 minutes early on this run and in 12 of 12 simulated cases, and never writes to the plant.", c: SKY }], { y: 1.15, h: 2.45 });
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y: 3.82, w: 12, h: 2.4, rectRadius: 0.12, fill: { color: CARD, transparency: 15 }, line: { color: "3DA9FF", width: 1.5 } });
+  s.addText([{ text: "Every number you saw is simulated.", options: { color: WHITE, breakLine: true } },
+    { text: "1  ", options: { color: GOLD } }, { text: "Real station data.", options: { color: WHITE, breakLine: true } },
+    { text: "2  ", options: { color: GOLD } }, { text: "Mentors to review our alarm design and security zones.", options: { color: WHITE, breakLine: true } },
+    { text: "3  ", options: { color: GOLD } }, { text: "A pilot: one DP transmitter at one station, read-only beside the operators. Pilot kit \u20A67,015,000: our estimate, not a quote.", options: { color: WHITE } }],
+    { x: M + 0.25, y: 3.9, w: 11.5, h: 2.25, fontFace: BF, fontSize: 24, bold: true, margin: 0, valign: "top", paraSpaceAfter: 6 });
+  s.addText("I am Goodness Oni, and with David Gilbert, this is SepTwin.", { x: M, y: 6.45, w: 12.2, h: 0.75, fontFace: TF, fontSize: 24, color: GOLD, margin: 0 });
   notes(s, "(Demo block 4:05, spoken while this slide is up.)\nSo, to sum up. At many older stations the oil-water line is not on the control-room screen, so the station finds out at 8 AM. SepTwin estimates that line from the instruments already there plus one DP transmitter, warned about 20 minutes early on this run and in 12 of 12 simulated cases, and never writes to the plant.\nEvery number you saw is simulated. So first, we ask for real station data. Second, mentors to review our alarm design and security zones. Third, a pilot: one DP transmitter at one station, read-only beside the operators. We estimate the pilot kit at 7,015,000 naira: our estimate, not a quote.\nI am Goodness Oni, and with David Gilbert, this is SepTwin.\n\nCost breakdown if asked (SEPTWIN_MASTER 4.6, planning estimates, not vendor quotes): industrial fanless edge PC 1,500,000; industrial firewall or one-way gateway 1,200,000; uninterruptible power supply, enclosure, cabling and switch 600,000; control-room monitor 300,000; DP transmitter with manifold 2,500,000; contingency 15% 915,000; total 7,015,000 naira. Installation labour not included. Never call it cheap.", "On \"So, to sum up\" (demo 4:05), Alt+Tab from the SepTwin board back to the deck and show this slide. When the questions start, go to slide 15.");
 }
 // 15 Summary (during questions)
