@@ -62,7 +62,7 @@ DEMO = [
         "As a second layer, we built it to follow ISA/IEC 62443, the industrial cybersecurity standard of zones and conduits: three security zones, with one read-only link over OPC UA into SepTwin's zone, so far tested against a simulated server. Following ISA-84, the standard for the plant's separate safety systems, it stays outside the safety path. We are built to follow these standards, not certified to them.",
         "Because it can only read, even a remote view could never send a command."],
   clicks=["Hands off the mouse.",
-          "Do not open Grafana, a phone, a second port or a new tab in this block.",
+          "Do not open a phone, a second port or a new tab in this block. Grafana view only in the optional saved-view look (see \"If something breaks\"), right after this block.",
           "If time is short (already 3:40), go to Diagnostics when Goodness looks at you."],
   cue="\"...never send a command.\""),
  dict(t="3:50 to 4:05", title="When SepTwin is unsure, it says so", screen="Diagnostics",

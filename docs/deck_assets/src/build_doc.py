@@ -95,6 +95,7 @@ table([['Part','Length','What','Who'],
       [Cm(2.2),Cm(1.8),Cm(7.6),Cm(5.8)])
 para('Previous version (3 December 2026, about 3 AM): the demo is rewritten as one story with every scored element inside it (screens, soft sensor, surge, ADV-102, grouped advisories, Why it flagged, Acknowledge, what-if, read-only, Diagnostics) and ends with a two-sentence recap, the ask and the closing line; the deck has a stronger evidence slide, a new What we ask slide and a Summary slide for the questions; the Q&A is extended with lesson corrections, lesson questions, round-by-round test questions and likely ISA judge questions. The approved 3-minute talk was unchanged in that version.',9.5,color=GREY)
 para('What changed in this version (3 December 2026, about 3:30 AM): ADV-102 is raised at 01:34:55 everywhere; the talk opening (slides 2 and 3) is Goodness\'s tightened version (older flow station, oil-water line, off-specification (off-spec)); the slide 6 line now names the DP transmitter and what it measures; the demo order is Why it flagged, then Acknowledge, then What-if, then the grouping run to 01:45:00, then never writes (proof first, then three security zones), then Diagnostics; the deck shows the new responsive screens; the Q&A adds rounds 10 to 14 and two judge questions (consequential alarm grouping, what else it can catch).',9.5,color=GREY)
+para('Then, about 3:45 AM: the optional Grafana look uses only the saved view (live Grafana is not installed on the laptop), and the Grafana pre-show steps are gone; the photo credit line and the yellow accent bars are removed from the slides (credits are now in "Image credits" at the end); the Summary slide names the four public datasets.',9.5,color=GREY)
 
 # ---------- what runs where ----------
 h1('What runs where and in what order (setup, never spoken)')
@@ -104,12 +105,12 @@ table([['','Laptop (primary)','septwin.onrender.com (backup)'],
  ['Needs internet?','No. Everything runs on the laptop.','Yes. Venue Wi-Fi or a phone hotspot.'],
  ['Start-up','A few seconds after you start it.','Free instances sleep after 15 minutes with no visitors. Waking took about 58 seconds when we checked tonight (2 December, about 8:55 PM West Africa Time). A wake also resets the board to the start.'],
  ['Jump to 01:20:00','Yes. The start command sets SEPTWIN_SESSION_FALLBACK=1, so the curl 4799-second step moves the board in the browser.','Not with the curl line: Render keeps each visitor in a separate session and does not set that fallback. Instead press Start at 60x and Pause near 01:20:00 (about 80 seconds of wall time).'],
- ['Grafana and InfluxDB','Optional, local only (127.0.0.1 ports 3000 and 8086), from the tools in C:\\septwin-tools. The Grafana view button opens the live dashboard if the stack is up.','Not on Render. The Grafana view button can at most show the saved, not-live picture. Never present it as live.'],
+ ['Grafana','Live Grafana is not installed on the laptop and will not be. The Grafana view button shows the saved view (a picture, not live: results/grafana_dashboard.png).','Not on Render either. The Grafana view button can at most show the same saved, not-live picture. Never present it as live.'],
  ['Open Platform Communications Unified Architecture (OPC UA) server','Optional add-on on the laptop (port 8001 demo). Off for the judged path.','Not on Render.'],
  ['Speed','Laptop CPU. What-if takes about 20 seconds on the build computer.','0.1 CPU on the free plan, so the what-if can be slower.']],
  [Cm(3.2),Cm(7.1),Cm(7.1)],size=9)
 h2('Which one to demo on')
-para('Demo on the laptop. Keep Render as the backup, and the fallback video as the last resort. Evidence from the repo: docs/HOSTING.md and docs/DEMO_SCRIPT.md both say the judged walk-through should be the local laptop; scripts/run_demo.sh sets SEPTWIN_SESSION_FALLBACK=1 so the 01:20:00 jump works, while the Render start command in render.yaml does not; Render Free sleeps and resets the board; Grafana, InfluxDB and the OPC Unified Architecture server only exist on the laptop; and venue internet may be poor. Note: docs/HOSTING.md still says "not deployed", but septwin.onrender.com is live and answered tonight.',10)
+para('Demo on the laptop. Keep Render as the backup, and the fallback video as the last resort. Evidence from the repo: docs/HOSTING.md and docs/DEMO_SCRIPT.md both say the judged walk-through should be the local laptop; scripts/run_demo.sh sets SEPTWIN_SESSION_FALLBACK=1 so the 01:20:00 jump works, while the Render start command in render.yaml does not; Render Free sleeps and resets the board; the OPC Unified Architecture server only exists on the laptop; and venue internet may be poor. Note: docs/HOSTING.md still says "not deployed", but septwin.onrender.com is live and answered tonight.',10)
 h2('Pre-show order')
 para('Tonight (2 December), on the presentation laptop:',10,True)
 for t in ['In the repo folder: git pull, so the laptop has main with these documents.',
@@ -120,10 +121,8 @@ for t in ['In the repo folder: git pull, so the laptop has main with these docum
 para('At the venue. T is the start of your slot. Start in this order:',10,True,before=4)
 steps=[
  ('T minus 60 min','Laptop on the charger. Open PowerShell in the repo folder.'),
- ('T minus 50 min','Optional Grafana only: powershell -ExecutionPolicy Bypass -File addons\\windows\\start-grafana-stack.ps1 (uses C:\\septwin-tools; this Windows script has not been tested on the build box). Skip it if anything is unclear; Grafana is not on the required path.'),
- ('T minus 45 min','Start SepTwin:  $env:SEPTWIN_SESSION_FALLBACK=1   $env:SEPTWIN_GRAFANA_AUTO=1   .venv\\Scripts\\python -m uvicorn septwin.demo.app:app --host 127.0.0.1 --port 8000'),
+ ('T minus 45 min','Start SepTwin:  $env:SEPTWIN_SESSION_FALLBACK=1   .venv\\Scripts\\python -m uvicorn septwin.demo.app:app --host 127.0.0.1 --port 8000'),
  ('T minus 40 min','Open http://127.0.0.1:8000 in the browser, full screen (F11). Check that Overview, Separator, Trends, Why it flagged, What-if and Diagnostics all load. Scenario Inflow surge, seed 2, speed 60x. Click Reset (plant time 00:00:01).'),
- ('T minus 35 min','Optional: click Grafana view. Only if it says "Grafana dashboard is ready", click Open, glance, and come back to the SepTwin tab. If not ready in about 90 seconds, forget Grafana.'),
  ('T minus 30 min','Jump to 01:20:00:  curl.exe -s -X POST http://127.0.0.1:8000/api/session/step -H "content-type: application/json" -d "{\\"seconds\\": 4799}"   Check: header 01:20:00, Overview, "No active advisories", QUIET, speed 60x. Do not touch the board again until the demo.'),
  ('T minus 20 min','Wake the Render backup: open https://septwin.onrender.com in a second browser window (venue Wi-Fi or phone hotspot). Wait up to a minute for it to load. Click a tab on it every 10 minutes so it does not fall asleep again.'),
  ('T minus 15 min','Open the deck in presentation mode on slide 1. Open demo/septwin-fallback.mp4 in a video player, paused.'),
@@ -212,13 +211,14 @@ for t in ['Wrong scenario, seed or time before you start: Reset, run the 4799-se
  'Behind at 2:40: skip the grouping run; say "If nobody acts, more advisories come, and SepTwin shows them as related under ADV-102: one problem, not a flood." Behind at 3:40: one sentence on read-only, skip Diagnostics. Never cut the recap, the ask or the closing line.',
  'Grouping list empty (grouping is on by default; it is off only if SEPTWIN_ALARM_GROUPING=0 was set): stay on Overview and point at the advisory list; Goodness says the same line.']:
     bullet(t)
-h2('Optional 15-second Grafana look (only if "Grafana dashboard is ready" already showed in pre-show)')
+h2('Optional 10-second saved Grafana view (only if the clock shows 3:40 or earlier at the end of the 3:10 block)')
+para('Live Grafana is not installed on the laptop and will not be. The Grafana view button then shows the saved view: a picture of the SepTwin Grafana dashboard (results/grafana_dashboard.png), labelled "Saved Grafana view (not live)". Nothing to start or wait for in pre-show. If the clock is past 3:40, skip this and go straight to Diagnostics.',10)
 table([['GOODNESS SAYS','DAVID CLICKS'],
- ['This is the same twin, shown in Grafana, a dashboard tool many plants already use. It is still read-only. Because SepTwin never writes, a view like this could never send a command to the plant.',
-  'Click Grafana view. A new tab opens "SepTwin V-101 (simulated)" at http://127.0.0.1:3000. Point at the estimated interface and water-in-oil plots for about 15 seconds, then return to the SepTwin tab. If it says "Starting Grafana..." or shows a saved picture, close it and stay on SepTwin.']],
+ ['It can also feed a standard Grafana dashboard. This is a saved view.',
+  'Only at that moment, click Grafana view. The box "Saved Grafana view (not live)" opens over the board with the picture. Leave it up for about 5 seconds, click Close, then click Diagnostics. If the note says "Starting Grafana..." instead of showing the picture, Goodness skips the line; go straight to Diagnostics.']],
  [Cm(9.4),Cm(8.0)],header_fill='0B3BA8',size=9.5)
 h2('What not to show live')
-for t in ['Grafana during the required 5 minutes, unless it was already ready in pre-show.',
+for t in ['Live Grafana (not installed). Only the saved view, in the optional 10-second look above.',
  'Communications freeze (Comms freeze), DP drift or any other scenario in the dropdown. They are there if a judge asks afterwards. If a judge asks "what else can it catch?", Goodness answers in words: the scenario menu also has a stuck dump valve, foaming, level transmitter drift, DP drift, slugging and a comms freeze; see J12.',
  'The OPC UA demo on port 8001.',
  'The fallback video as the planned path.']:
@@ -335,6 +335,19 @@ GL.sort(key=lambda g:g[0].lower())
 from abbrev import plain
 table([['Abbreviation','Full meaning','In plain words']]+[[g[0],g[1],plain(g[2])] for g in GL],[Cm(3.6),Cm(5.6),Cm(8.2)],size=9)
 RAW[0]=False
+
+# ---------- image credits ----------
+h1('Image credits')
+para('The deck photos come from Wikimedia Commons under Creative Commons (CC) licences. They were tinted blue and cropped for the deck. The credits are kept here and in docs/deck_assets/CREDITS.md, not on the slides.',10).paragraph_format.keep_with_next=True
+RAW[0]=True
+table([['Photo','Used on','Author','Licence','Source']]+[
+ ['night_refinery.jpg','Slides 1 and 15','W.carter','CC0 1.0','commons.wikimedia.org/wiki/File:Preemraff_Lysekil_oil_refinery_on_a_foggy_night.jpg'],
+ ['control_room2.jpg','Slide 2','Program Executive Office, Assembled Chemical Weapons Alternatives (PEO ACWA)','CC BY 2.0','commons.wikimedia.org/wiki/File:Blue_Grass_Chemical_Agent-Destruction_Pilot_Plant_Control_Room_Operator_(39487147175).jpg'],
+ ['thevenard.jpg','Slide 4','Glen Dillon','CC BY 3.0','commons.wikimedia.org/wiki/File:Thevenard_Island_Facilities.jpg'],
+ ['windfall_nigeria.jpg','Slide 12','Windfallengprojectsltd','CC BY-SA 4.0','commons.wikimedia.org/wiki/File:WINDFALL_ENGINEERING_AT_WORK_OFFSHORE_NIGERIA.jpg']],
+ [Cm(2.8),Cm(2.2),Cm(3.6),Cm(2.0),Cm(6.8)],size=8.5)
+RAW[0]=False
+para('The tinted version of the CC BY-SA 4.0 photo is shared under CC BY-SA 4.0. SepTwin screenshots are our own captures of the simulated app.',9.5,color=GREY)
 
 # footer page numbers
 from docx.oxml import OxmlElement as OE
