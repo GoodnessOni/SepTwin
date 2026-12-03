@@ -1,12 +1,12 @@
 # Shared content for the rehearsal doc and the deck. No em dashes.
-import json
-TALK = json.load(open('/workspace/deck_work/talk.json'))
+import json, os
+_HERE = os.path.dirname(os.path.abspath(__file__))
 NEW_SENTENCE = ("SepTwin is a read-only digital twin for the three-phase separators already running in older, "
                 "brownfield flow stations: it reads the plant's existing signals and tells the operator where the "
                 "hidden oil-water line is and what to do, before the oil goes off specification.")
-# insert right after "So we built SepTwin."
-assert TALK[5] == "So we built SepTwin."
-TALK_FIXED = TALK[:6] + [NEW_SENTENCE] + TALK[6:]
+# The talk as spoken (also the deck speaker notes). NEW_SENTENCE sits right after "So we built SepTwin."
+TALK_FIXED = json.load(open(os.path.join(_HERE, 'talk_fixed.json')))
+assert TALK_FIXED[5] == "So we built SepTwin." and TALK_FIXED[6] == NEW_SENTENCE
 
 DEMO = [
  dict(t="0:00 to 0:40", title="1:20 AM. Emeka's quiet board", screen="Overview, then Separator",
@@ -25,40 +25,41 @@ DEMO = [
         "(Banner:) 1:35. ADV-102: water carry-over predicted. High priority. About 20 minutes before the oil goes off specification."],
   clicks=["On \"At 1:30\", press Start (60x already selected).",
           "From 01:30 on the header, FT-101W climbs toward 80 cubic metres per hour and the dashed interface rises; total level stays near 1.40 m.",
-          "The moment the banner shows \"ADV-102 Water carry-over predicted\" (plant time 01:34:58, about 15 seconds after Start), press Pause.",
+          "The moment the banner shows \"ADV-102 Water carry-over predicted\" (plant time 01:34:55, about 15 seconds after Start), press Pause.",
           "Point at the banner: HIGH, UNACK, ADV-102."],
   cue="\"...before the oil goes off specification.\""),
  dict(t="1:05 to 1:45", title="Emeka asks why", screen="Why it flagged",
-  says=["Emeka asks: why? Why it flagged answers in the order ISA-18.2, the alarm management standard, asks for. Cause: the oil-water line is at 0.75 metres and rising, and the dump valve is at full capacity. Consequence: water leaves with the oil. Action: cut the inflow and check the dump valve. Then the time to the 2 percent limit, and 15 minutes to respond.",
+  says=["Emeka asks: why? Why it flagged answers in the order ISA-18.2, the alarm management standard, asks for. Cause: the oil-water line is at 0.75 metres and rising, and the dump valve is at full capacity. Consequence: water leaves with the oil. Then the time left to the 2 percent limit. Priority High: respond within 15 minutes. Suggested actions: a grab sample, check the dump valve, and consider choking the inflow.",
         "And the residuals: each instrument's reading minus what the twin predicted it would read. They are inside their limits; if they were not, SepTwin would hold this advisory back."],
   clicks=["On \"Emeka asks: why?\", click Why it flagged.",
-          "Point in order: Why it flagged (cause), Consequence, Suggested first actions, \"Time to 2% water-in-oil limit\" (about 21 to 22 min), \"Max. time to respond\" 15 min.",
-          "On \"the residuals\", point at the Contributing residuals panel.",
+          "Point in order: Why it flagged (cause), Consequence, \"Time to 2% water-in-oil limit\" (22 min at 01:34:55), PRIORITY HIGH and \"Max. time to respond\" 15 min, then Suggested first actions.",
+          "On \"the residuals\", scroll down to the Contributing residuals panel (on a narrow screen it sits below Related advisories), then scroll back up to the Acknowledge button.",
           "Do NOT press Acknowledge yet."],
   cue="\"...hold this advisory back.\""),
  dict(t="1:45 to 1:55", title="Acknowledge means seen", screen="Why it flagged",
-  says=["Emeka presses Acknowledge. That means seen, not cleared: the advisory stays until the problem goes away. No valve moves. Emeka stays in charge."],
+  says=["Emeka presses Acknowledge. That means \"I have seen it\", not cleared: the advisory stays until the condition clears. It does not touch the plant: no valve moves. Emeka stays in charge."],
   clicks=["Press Acknowledge (only Acknowledge; never Hold for 30 min or Dismiss).",
           "The banner changes from UNACK to ACKED. If Acknowledge is greyed out, move on."],
   cue="ACKED shows in the banner."),
  dict(t="1:55 to 2:40", title="What can he do?", screen="What-if",
   says=["What can he do? SepTwin copies the plant from this moment and tries three moves on the copy: do nothing, choke the inflow by 20 percent, or lower the interface setpoint.",
-        "(Table:) Do nothing, and on this run water in the oil crosses 2 percent at 1:55. Lowering the setpoint does nothing: the dump valve is already at full capacity. Choking the inflow by 20 percent keeps water in the oil at about 0.2 percent.",
-        "Choking cuts the whole well stream, oil too. Emeka makes the move himself; SepTwin showed him first."],
+        "(Table:) Do nothing, and on this run water in the oil crosses 2 percent at about 1:55. Lowering the setpoint does nothing: the dump valve is already at full capacity. Choking the inflow by 20 percent keeps water in the oil at about 0.2 percent.",
+        "Choking reduces the whole well stream, oil too. Emeka makes the move himself; SepTwin showed him first."],
   clicks=["Click What-if. Press Run simulated comparison ONCE (about 20 seconds; do not click again).",
-          "Expected columns: Do nothing about 1.08 m peak interface, about 68 min above 2%. Choke inflow by about 20%: about 0.75 m, 0 min, 0.2%. Lower setpoint to 0.45 m: same as Do nothing.",
+          "Expected columns (checked at 01:34:55): Do nothing about 1.08 m peak interface, about 68 min above 2%. Choke inflow by about 20%: about 0.75 m, 0 min, 0.2%. Lower setpoint to 0.45 m: same as Do nothing.",
           "Point at the Choke column on \"Choking the inflow\". If still computing at 2:35, go on."],
   cue="\"...SepTwin showed him first.\""),
  dict(t="2:40 to 3:10", title="One problem, not a flood", screen="Overview, running, then Why it flagged",
   says=["Now suppose nobody acts. More advisories arrive: ADV-103, the dump valve at its limit; ADV-105, the inflow surge; ADV-101, the line high.",
-        "In many control rooms, this is an alarm flood. SepTwin shows them as related, under ADV-102, following ISA-18.2 consequential suppression. Emeka sees one problem, not four. ADV-102 stays on top, because it measures the consequence directly."],
+        "In many control rooms, this is an alarm flood. SepTwin shows them as related, under ADV-102, following ISA-18.2 consequential suppression: same root problem, each still logged separately. Emeka sees one problem, not four. ADV-102 stays on top, because it measures the consequence directly."],
   clicks=["Click Overview, press Start (60x).",
-          "ADV-103 appears at 01:35:58, ADV-105 at 01:37:26, ADV-101 at 01:42:47 (about 8 seconds of wall time). Press Pause as soon as ADV-101 shows. Never let it run past 01:50.",
-          "Click Why it flagged and point at Related advisories (ADV-101, ADV-103, ADV-105 under ADV-102). If that list is empty, stay on Overview and point at the advisory list."],
+          "Grouping first appears at 01:35:58 (ADV-103 goes under ADV-102), then ADV-105 at 01:37:26 and ADV-101 at 01:42:47. Press Pause at about 01:45:00 (about 10 seconds of wall time). Never let it run past 01:50.",
+          "Check: ADV-102 is the only top-level item, and the banner reads \"Related: ADV-101, ADV-103, ADV-105\".",
+          "Click Why it flagged and point at Related advisories (same root problem, still logged separately). If that list is empty, stay on Overview and point at the advisory list."],
   cue="\"...measures the consequence directly.\""),
  dict(t="3:10 to 3:50", title="Can it hurt the plant?", screen="Why it flagged (hands off)",
   says=["Can SepTwin hurt the plant? No. The code has no write path, and a test proves it.",
-        "As a second layer, following ISA/IEC 62443, the industrial cybersecurity standard of zones and conduits, it sits in its own zone, with one read-only link over OPC UA, so far tested against a simulated server. Following ISA-84, the standard for the plant's separate safety systems, it stays outside the safety path. We are built to follow these standards, not certified to them.",
+        "As a second layer, we built it to follow ISA/IEC 62443, the industrial cybersecurity standard of zones and conduits: three security zones, with one read-only link over OPC UA into SepTwin's zone, so far tested against a simulated server. Following ISA-84, the standard for the plant's separate safety systems, it stays outside the safety path. We are built to follow these standards, not certified to them.",
         "Because it can only read, even a remote view could never send a command."],
   clicks=["Hands off the mouse.",
           "Do not open Grafana, a phone, a second port or a new tab in this block.",

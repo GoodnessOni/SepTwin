@@ -14,6 +14,10 @@ Credits are also printed on the last slide (18 pt). The deck has no script strip
 
 SepTwin screens (screens/*.png) were captured on 2 December 2026 from the local app on main
 (Inflow surge, seed 2, stepped to 01:20:00 and 01:34:55). All values are simulated.
+The deck now uses the responsive-UI captures at a 1366 x 700 window (screens/fit_1366x700_*.png):
+the 01:45:00 set from 3 December, plus fit_1366x700_overview_0120, _overview_adv102,
+_why_it_flagged_0134, _acked_0134 and _what_if_results, captured 3 December 2026 about 3:30 AM
+West Africa Time (WAT) with docs/deck_assets/src/capture_fit.py (Inflow surge, seed 2).
 
 The ISA brief (24 October 2026 email attachment) was used only as a style reference: deep blue
 gradients, heavy uppercase titles, a yellow accent and rounded glass cards. No ISA or Beyond Control

@@ -60,11 +60,13 @@ full_bleed('windfall_nigeria.jpg','ask.jpg',focus=0.5,bright=0.85,dark=0.85)
 full_bleed('night_refinery.jpg','thanks.jpg',focus=0.3,bright=1.1,dark=0.7)
 # screenshot crops
 def crop(src,box,out): Image.open(S+src).convert('RGB').crop(box).save(O+out)
-crop('04_why_flagged.png',(0,0,1010,700),'why.png')
-crop('08_whatif.png',(0,0,1920,600),'whatif.png')
-crop('06_trends.png',(0,0,1920,1080),'trends.png')
-crop('05_separator_adv102.png',(0,0,1920,1080),'separator.png')
-crop('02_separator_0120.png',(0,0,1920,1080),'separator0120.png')
-crop('01_overview_0120.png',(0,0,1920,1080),'overview0120.png')
-crop('09_diagnostics.png',(0,0,1920,1080),'diagnostics.png')
+# demo screenshots: new responsive UI, 1366 x 700 window (docs/deck_assets/screens/fit_1366x700_*.png)
+F='/workspace/septwin-sim/docs/deck_assets/screens/'
+def cropf(src,box,out): Image.open(F+src).convert('RGB').crop(box).save(O+out)
+cropf('fit_1366x700_why_it_flagged_0134.png',(0,0,1350,640),'why.png')       # 01:34:55, ADV-102 raised
+cropf('fit_1366x700_what_if_results.png',(0,0,1350,470),'whatif.png')        # what-if result at 01:34:55
+cropf('fit_1366x700_separator.png',(0,0,1366,700),'separator.png')           # 01:45:00, ADV-102 with related
+cropf('fit_1366x700_overview_0120.png',(0,0,1350,700),'overview0120.png')    # quiet board at 01:20:00
+cropf('fit_1366x700_trends.png',(0,0,1366,700),'trends.png')
+cropf('fit_1366x700_diagnostics.png',(0,0,1366,700),'diagnostics.png')
 print('ok')

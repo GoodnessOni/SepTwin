@@ -9,6 +9,12 @@ CORRECTIONS = [
  "Read-only: lead with \"the code has no write path, and a test proves it\". The ISA/IEC 62443 zones are a second layer. The OPC UA link has only been tested against a simulated server.",
  "\"Products don't fit old stations\" and \"most stations are mixed\" were unsourced; do not say them. Safe line: at many older stations the interface reading is local, missing or not trusted; commercial options exist and are more proven; SepTwin targets the low-instrument case.",
  "Never say \"Shell took seven years\". What the sources say: the Shell Nyhamna twin cost about NOK 100 million (Kongsberg, 2019), and its front-end implementation took six months (Chemical Processing, 2023).",
+ "Standards (round 10): ISA-95 splits a plant into five levels: 0 the process, 1 sensors and valves, 2 control, 3 operations, 4 business. SepTwin sits at Level 3 (three), not \"seventy\". ISA-84 / IEC 61511 is the standard for safety instrumented systems, the plant's last line of defence; SepTwin stays outside it.",
+ "Opening talk (round 11): say \"older flow station\", not \"brownfield industry\"; say \"oil-water line\", not \"level\". Off-spec is short for off-specification: the crude no longer meets its limit.",
+ "Demo order (round 12): Acknowledge comes right after Why it flagged, before the What-if.",
+ "Security (round 13): it is ISA/IEC 62443, not \"IC 64223\". Three security zones, not five. Say the proof first: the code has no write path, and a test proves it; the zones are the second layer.",
+ "The three buttons (round 13): Acknowledge, Hold for 30 min and Dismiss change only SepTwin's own advisory state. None of them controls the plant.",
+ "Deadband (round 14): 0.80 m is a margin below the 0.85 m trigger so ADV-101 does not flicker on and off. Do not call 0.80 m \"safe according to our simulation\".",
 ]
 LESSON_QA = [
  ("What does the physics model do?",
@@ -59,7 +65,7 @@ ROUNDS = [
   ("What happens when SepTwin is not sure?", "It raises ADV-106 (low confidence), says why, and holds back its model-based advisories.")]),
  ("Round 5: ADV-101 and ADV-102", [
   ("When does ADV-101 come up?", "Estimated interface above 0.85 m for 60 seconds; clears below 0.80 m; Medium priority."),
-  ("When does ADV-102 come up?", "Water in oil projected to reach 2% within 35 minutes (with the line above 0.75 m), or the estimate above 1%; High priority, 15 minutes to respond. On the demo run it came up at 01:34:58, about 20 minutes before the 2% crossing at 01:55:10.")]),
+  ("When does ADV-102 come up?", "Water in oil projected to reach 2% within 35 minutes (with the line above 0.75 m), or the estimate above 1%; High priority, 15 minutes to respond. On the demo run it came up at 01:34:55, about 20 minutes before the 2% crossing at 01:55:10.")]),
  ("Round 6: the what-if", [
   ("What does the what-if do?", "It copies the plant from this moment and runs the next three hours on the copy three ways. It never touches the plant."),
   ("What were the results?", "Do nothing: water in oil crosses 2% (at 01:55:10 on the live run). Lower the setpoint: no help, because the dump valve is already at full capacity. Choke the inflow 20%: water in oil stays at about 0.2%. Choking cuts the whole well stream.")]),
@@ -72,6 +78,21 @@ ROUNDS = [
  ("Round 9: evidence and the ask", [
   ("Is any of this real data?", "Every result is simulated: mean error 0.039 m, worst 0.102 m. We stress-tested with real public data (Petrobras 3W, Equinor Volve, Cranfield University PRONTO, UNIVPM), but there is no real separator data yet. Say \"no real separator data\", never \"no real data\"."),
   ("What do you ask for?", "Real station data first; then mentors to review our alarm design and security zones; then a pilot: one DP transmitter at one station, read-only beside the operators, pilot kit estimated at 7,015,000 naira, our estimate, not a quote.")]),
+ ("Round 10: the standards, ISA-95 and ISA-84", [
+  ("What is ISA-95, and where does SepTwin sit?", "ISA-95 splits a plant into five levels: Level 0 the process, Level 1 sensors and valves, Level 2 control, Level 3 operations, Level 4 business. SepTwin sits at Level 3: it reads Levels 0 to 2 through the control system, never controls, and sends only summaries up to Level 4."),
+  ("What is ISA-84 / IEC 61511?", "The standard for safety instrumented systems: the plant's last line of defence, which trips or shuts the plant down automatically. SepTwin stays outside it: advisory only, it takes no risk-reduction credit, and the plant is as safe without SepTwin as with it.")]),
+ ("Round 11: the opening talk", [
+  ("How does the talk open?", "Picture Emeka, an operator at an older flow station, at 2 AM. Inside the separator, the oil-water line is rising, but it is not on his screen, or he cannot trust the reading. Water leaves with the oil, the crude goes off-specification (off-spec), and he only finds out after."),
+  ("What does off-spec mean?", "Off-specification: the crude no longer meets its limit. In Nigeria, crude has to leave the export terminals with no more than half a percent sediment and water (NEITI audit).")]),
+ ("Round 12: the demo order", [
+  ("What is the order of the demo?", "Quiet Overview; Start at 60x; ADV-102 at 01:34:55, pause; Why it flagged; Acknowledge; What-if; Start again to show the grouping; never writes; Diagnostics and ADV-106; back to the slides."),
+  ("What comes right after Why it flagged?", "Acknowledge, before the What-if. Emeka first says \"I have seen it\", then asks what he can do.")]),
+ ("Round 13: the three buttons", [
+  ("What do Acknowledge, Hold for 30 min and Dismiss do?", "They change only SepTwin's own advisory state, and each action is logged. Acknowledge records that Emeka has seen it. Hold for 30 min shelves it on screen for 30 minutes. Dismiss suppresses it until the condition returns to normal. Following ISA-18.2, the advisory stays until it is seen and the condition has cleared. None of them touches the plant."),
+  ("Doesn't Acknowledge control the plant?", "No. It only records that Emeka has seen it; it changes nothing in the plant and the advisory stays until the problem clears. SepTwin has no write path in its code, and a test proves it. On top of that, we built it to follow ISA/IEC 62443: three security zones with a read-only connection.")]),
+ ("Round 14: after Emeka acts", [
+  ("What happens after Emeka chokes the inflow?", "The oil-water line falls. ADV-101 clears when the line goes below 0.80 m. ADV-102 clears when the 2% limit is no longer projected (projected time to the limit back above 50 minutes or the line below 0.72 m, and the water-in-oil estimate below 0.7%)."),
+  ("Why does ADV-101 come on at 0.85 m but clear at 0.80 m?", "That gap is a deadband. Without it, a line sitting near 0.85 m would make the advisory flicker on and off. With it, ADV-101 comes on above 0.85 m (held for 60 seconds) and goes off only below 0.80 m (held for 30 seconds), so it does not chatter. 0.80 m is a margin below the trigger, not a \"safe\" level.")]),
 ]
 JUDGE_INTRO = ("What we checked: the ISA Nigeria challenge pages (isanigeria.org, Student Technical Challenge, and the ISA Nigeria LinkedIn posts, read 3 December 2026) say proposals must cover the problem, the digital twin, the software, practical workability, and how ISA standards map to the design and the test evidence (\"Naming ISA standards in your proposal isn't enough\"). Judges usually probe those points. Answers below use only SEPTWIN_MASTER.md.")
 JUDGE_QA = [
@@ -95,4 +116,8 @@ JUDGE_QA = [
   "Not yet. There is no usability test with real operators; that is in the plan."),
  ("Who pays, and what is it worth?",
   "Our costs are estimates. No customer or business case has been tested yet."),
+ ("What is consequential alarm grouping?",
+  "Under ISA-18.2, alarms caused by the same root problem are shown under the main one, so the operator sees one problem. Each is still logged with its own time. In SepTwin, ADV-101, ADV-103 and ADV-105 show under ADV-102 while it is active; if ADV-102 clears and they are still active, they come back to the top."),
+ ("What else can it catch?",
+  "The scenario menu in the demo also has a stuck dump valve, foaming, level transmitter drift, DP drift, slugging and a communications freeze (comms freeze). All simulated. With foaming and the two drifts the estimate is weakest; there SepTwin raises ADV-106 (low confidence) instead of a firm advisory."),
 ]

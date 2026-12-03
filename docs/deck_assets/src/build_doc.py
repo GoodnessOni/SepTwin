@@ -1,5 +1,6 @@
 import json, sys
-sys.path.insert(0,'/workspace/deck_work')
+import os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from content import TALK_FIXED, NEW_SENTENCE, DEMO
 from abbrev import segments
 from docx import Document
@@ -46,8 +47,9 @@ def para(text='',size=None,bold=False,color=None,italic=False,after=None,before=
     if before is not None: p.paragraph_format.space_before=Pt(before)
     if align: p.alignment=align
     return p
-def h1(t): return para(t,16,True,NAVY,before=12,after=4)
-def h2(t): return para(t,12.5,True,NAVY,before=8,after=3)
+def _kwn(p): p.paragraph_format.keep_with_next=True; return p
+def h1(t): return _kwn(para(t,16,True,NAVY,before=12,after=4))
+def h2(t): return _kwn(para(t,12.5,True,NAVY,before=8,after=3))
 def bullet(t,style='List Bullet'):
     p=doc.add_paragraph(style=style); add_runs(p,t); p.paragraph_format.space_after=Pt(2); return p
 def cell_text(cell,lines,size=10,bold_first=False,color=None):
@@ -83,7 +85,7 @@ para('ISA NIGERIA NEXT-GEN AUTOMATION CHALLENGE  ·  FINAL',9,True,GOLD,after=2)
 para('SepTwin: 3-minute talk and 5-minute demo',22,True,NAVY,after=2)
 para('Rehearsal script  ·  Thursday 3 December 2026  ·  Four Points by Sheraton Lagos, check-in 8 AM  ·  Goodness Oni speaks, David Gilbert drives the laptop',10,False,GREY,after=8)
 para('Abbreviations: every abbreviation in this document is printed as Full Name (ABBR). The grey italic words are the full meaning. In the 3-minute talk, say only the dark words (the approved wording). In the demo, say the grey full name out loud the first time each abbreviation comes up, then the short form after that. All of them are listed at the end, in "Every abbreviation, in full". Time abbreviations (AM, PM) and units (m, cm, m3/h) are listed there but not expanded in the text.',10,italic=True,after=6)
-para('How to read this document: text in a GOODNESS SAYS box is spoken out loud. Text in a DAVID CLICKS box, and everything in the setup section, is never spoken. Times in the demo are wall-clock from "Let me show you." Plant times (01:20:00, 01:34:58) are on the board header, on the test station clock.',10,italic=True,after=6)
+para('How to read this document: text in a GOODNESS SAYS box is spoken out loud. Text in a DAVID CLICKS box, and everything in the setup section, is never spoken. Times in the demo are wall-clock from "Let me show you." Plant times (01:20:00, 01:34:55) are on the board header, on the test station clock.',10,italic=True,after=6)
 
 h1('How the slot fits together')
 table([['Part','Length','What','Who'],
@@ -91,7 +93,8 @@ table([['Part','Length','What','Who'],
        ['Demo','5 min','Emeka\'s night continues, live on the laptop at http://127.0.0.1:8000','Goodness speaks. David clicks.'],
        ['Questions','2 min','Short answers from the Q&A list at the end','Goodness answers. David stays on the board, hands off.']],
       [Cm(2.2),Cm(1.8),Cm(7.6),Cm(5.8)])
-para('What changed in this version (3 December 2026, about 3 AM): the demo is rewritten as one story with every scored element inside it (screens, soft sensor, surge, ADV-102, grouped advisories, Why it flagged, Acknowledge, what-if, read-only, Diagnostics) and ends with a two-sentence recap, the ask and the closing line; the deck has a stronger evidence slide, a new What we ask slide and a Summary slide for the questions; the Q&A is extended with lesson corrections, lesson questions, round-by-round test questions and likely ISA judge questions. The approved 3-minute talk is word for word the same.',9.5,color=GREY)
+para('Previous version (3 December 2026, about 3 AM): the demo is rewritten as one story with every scored element inside it (screens, soft sensor, surge, ADV-102, grouped advisories, Why it flagged, Acknowledge, what-if, read-only, Diagnostics) and ends with a two-sentence recap, the ask and the closing line; the deck has a stronger evidence slide, a new What we ask slide and a Summary slide for the questions; the Q&A is extended with lesson corrections, lesson questions, round-by-round test questions and likely ISA judge questions. The approved 3-minute talk was unchanged in that version.',9.5,color=GREY)
+para('What changed in this version (3 December 2026, about 3:30 AM): ADV-102 is raised at 01:34:55 everywhere; the talk opening (slides 2 and 3) is Goodness\'s tightened version (older flow station, oil-water line, off-specification (off-spec)); the slide 6 line now names the DP transmitter and what it measures; the demo order is Why it flagged, then Acknowledge, then What-if, then the grouping run to 01:45:00, then never writes (proof first, then three security zones), then Diagnostics; the deck shows the new responsive screens; the Q&A adds rounds 10 to 14 and two judge questions (consequential alarm grouping, what else it can catch).',9.5,color=GREY)
 
 # ---------- what runs where ----------
 h1('What runs where and in what order (setup, never spoken)')
@@ -130,7 +133,7 @@ table([['When','Do this']]+[[a,b] for a,b in steps],[Cm(3.0),Cm(14.4)],size=9)
 
 # ---------- talk ----------
 h1('The 3-minute talk (Goodness)')
-para('About 459 words, about 3 minutes at a calm pace. The one new sentence is in bold. Every other word is the approved talk. Grey italic words are the meanings of abbreviations, printed for your memory only: in the talk, say only the dark words, so the timing stays at 3 minutes.',9.5,color=GREY)
+para('About 453 words, about 3 minutes at a calm pace. The one new sentence is in bold. The opening (slides 2 and 3) and the slide 6 line are Goodness\'s tightened versions; every other word is the approved talk. Grey italic words are the meanings of abbreviations, printed for your memory only: in the talk, say only the dark words, so the timing stays at 3 minutes.',9.5,color=GREY)
 t=doc.add_table(rows=1,cols=1); borders(t,'E3D9B8'); c=t.cell(0,0); shade(c,'FBF7EC'); c.width=Cm(17.4)
 c.paragraphs[0].text=''
 for i,ptxt in enumerate(TALK_FIXED):
@@ -140,8 +143,8 @@ for i,ptxt in enumerate(TALK_FIXED):
 doc.add_paragraph()
 h2('Slide cues for David during the talk')
 cues=[('1  SepTwin (title)','On screen while Goodness walks up. Move to slide 2 as he starts speaking.'),
- ('2  2 AM. Emeka.','"It\'s 2 AM at a flow station in the Niger Delta."'),
- ('3  The line he can\'t see','"But inside the separator, something he can\'t see is changing."'),
+ ('2  2 AM. Emeka.','"Picture Emeka, an operator at an older flow station..."'),
+ ('3  The line he can\'t see','"Inside the separator, the oil-water line is rising..."'),
  ('4  Found at 8 AM. 0.5%','"Emeka finds out at 8 AM..."'),
  ('5  So we built SepTwin','"So we built SepTwin."'),
  ('6  An AI powered digital twin','"SepTwin is an AI-powered digital twin of the separator."'),
@@ -158,15 +161,16 @@ table([['Slide','Move to this slide when Goodness says']]+[[a,b] for a,b in cues
 
 # ---------- demo ----------
 h1('The 5-minute demo: Emeka\'s night, continued')
-para('One story, one path. Emeka is on the night shift at an older onshore flow station; the plant clock says 1:20 AM. His quiet Overview, the soft sensor, the surge, ADV-102 rising early, Why it flagged, Acknowledge, the what-if, the advisories grouped into one problem, read-only security, Diagnostics, and then the recap, the ask and the closing line. About 644 written words; about 670 spoken, with the full names said once (about 135 words a minute, leaving room for the clicks). If you are behind, use the cuts in "If something breaks" below.',10)
+para('One story, one path. Emeka is on the night shift at an older onshore flow station; the plant clock says 1:20 AM. His quiet Overview, the soft sensor, the surge, ADV-102 rising early, Why it flagged, Acknowledge, the what-if, the advisories grouped into one problem, read-only security, Diagnostics, and then the recap, the ask and the closing line. About 670 written words; about 700 spoken, with the full names said once (about 140 words a minute: keep the pace up, and pause only on the clicks). If you are behind, use the cuts in "If something breaks" below.',10)
 h2('Verified plant times on this run (Inflow surge, seed 2, start 01:20:00, 60x)')
 table([['Event','Plant time','Notes'],
  ['Pre-show pause','01:20:00','No advisories. Total level about 1.40 m. Estimated interface about 0.62 m.'],
  ['Inflow surge begins','01:30:00','More fluid and more water from the wells.'],
- ['ADV-102 first appears','01:34:58','Water carry-over predicted, High priority. About 15 seconds of wall time after Start. Pause here.'],
- ['ADV-103 appears','01:35:58','Water dump valve at limit or not responding (Medium).'],
+ ['ADV-102 first appears','01:34:55','Water carry-over predicted, High priority. About 15 seconds of wall time after Start. Pause here.'],
+ ['ADV-103 appears','01:35:58','Water dump valve at limit or not responding (Medium). Grouping first appears: ADV-103 is shown under ADV-102.'],
  ['ADV-105 appears','01:37:26','Inflow surge (Low).'],
- ['ADV-101 appears','01:42:47','Estimated interface high (Medium). About 12 minutes before the 2% crossing. Pause here in the grouping block.'],
+ ['ADV-101 appears','01:42:47','Estimated interface high (Medium). About 12 minutes before the 2% crossing.'],
+ ['All three grouped','01:45:00','ADV-102 is the only top-level item; the banner reads "Related: ADV-101, ADV-103, ADV-105" (same root problem, still logged separately). Pause here in the grouping block.'],
  ['True water in oil crosses 2%','01:55:10','About 20 minutes after ADV-102 on this run. Across the 12 simulated test cases: warned in 12 of 12, median 23 minutes.']],
  [Cm(4.2),Cm(2.4),Cm(10.8)],size=9)
 h2('Standards named in the demo')
@@ -189,7 +193,14 @@ for b in DEMO:
     set_widths(tt,[Cm(9.4),Cm(8.0)])
     m=tt.cell(2,0).merge(tt.cell(2,1)); shade(m,'F2F4F7'); cell_text(m,['Move on when: '+b['cue']],size=9.5)
     m.paragraphs[0].runs[0].bold=True
+    for r_ in tt.rows[:2]:
+        for c_ in r_.cells:
+            for p_ in c_.paragraphs: p_.paragraph_format.keep_with_next=True
     doc.add_paragraph().paragraph_format.space_after=Pt(2)
+    if b['title'].startswith('One problem'):
+        pp=doc.add_paragraph(); pp.alignment=WD_ALIGN_PARAGRAPH.CENTER
+        pp.add_run().add_picture(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','screens','fit_1366x700_why_it_flagged.png'),width=Cm(15.5))
+        para('What David should see at 01:45:00 (Why it flagged, 1366 x 700 window): ADV-102 on top, and under Related advisories ADV-101, ADV-103 and ADV-105, each with its own raise time.',9,italic=True,color=GREY,align=WD_ALIGN_PARAGRAPH.CENTER)
 
 # ---------- fallbacks ----------
 h1('If something breaks (setup, never spoken)')
@@ -199,7 +210,7 @@ for t in ['Wrong scenario, seed or time before you start: Reset, run the 4799-se
  'ADV-102 has not appeared by 01:38: pause, check Inflow surge and seed 2; if wrong, go to the fallback video.',
  'What-if still computing at 2:35: leave it and carry on with the grouping block; Goodness has already said it runs on a copy.',
  'Behind at 2:40: skip the grouping run; say "If nobody acts, more advisories come, and SepTwin shows them as related under ADV-102: one problem, not a flood." Behind at 3:40: one sentence on read-only, skip Diagnostics. Never cut the recap, the ask or the closing line.',
- 'Grouping list empty (the consequential grouping is being finished in parallel): stay on Overview and point at the advisory list; Goodness says the same line.']:
+ 'Grouping list empty (grouping is on by default; it is off only if SEPTWIN_ALARM_GROUPING=0 was set): stay on Overview and point at the advisory list; Goodness says the same line.']:
     bullet(t)
 h2('Optional 15-second Grafana look (only if "Grafana dashboard is ready" already showed in pre-show)')
 table([['GOODNESS SAYS','DAVID CLICKS'],
@@ -208,7 +219,7 @@ table([['GOODNESS SAYS','DAVID CLICKS'],
  [Cm(9.4),Cm(8.0)],header_fill='0B3BA8',size=9.5)
 h2('What not to show live')
 for t in ['Grafana during the required 5 minutes, unless it was already ready in pre-show.',
- 'Comms freeze, DP drift or any other scenario in the dropdown. They are there if a judge asks afterwards.',
+ 'Communications freeze (Comms freeze), DP drift or any other scenario in the dropdown. They are there if a judge asks afterwards. If a judge asks "what else can it catch?", Goodness answers in words: the scenario menu also has a stuck dump valve, foaming, level transmitter drift, DP drift, slugging and a comms freeze; see J12.',
  'The OPC UA demo on port 8001.',
  'The fallback video as the planned path.']:
     bullet(t)
@@ -241,7 +252,7 @@ h1('Test questions by round, with model answers')
 for title,items in ROUNDS:
     h2(title)
     for qq,aa in items:
-        para('Q: '+qq,10,True,after=1); para('A: '+aa,10)
+        _kwn(para('Q: '+qq,10,True,after=1)); para('A: '+aa,10)
 h1('Likely ISA judge questions')
 para(JUDGE_INTRO,9.5,italic=True,color=GREY)
 for n,(qq,aa) in enumerate(JUDGE_QA,1):
@@ -250,7 +261,7 @@ for n,(qq,aa) in enumerate(JUDGE_QA,1):
 
 # ---------- glossary ----------
 RAW[0]=True
-h1('Every abbreviation, in full')
+h1('Every abbreviation, in full').paragraph_format.page_break_before=True
 para('Alphabetical. Checked against docs/SEPTWIN_MASTER.md (section 13 glossary and section 12 sources) and the official names of each organisation or standard. Entries marked "not in this pitch" are not used in the talk, demo or deck, but a judge may ask.',9.5,color=GREY)
 GL=[
  ('3W','Not an abbreviation: the name of the Petrobras dataset','Petrobras public dataset of real oil-well events; we replayed its real slugging as inflow (periods 47 to 104 min).'),
@@ -274,7 +285,9 @@ GL=[
  ('CPU','central processing unit','The computer\'s processor.'),
  ('DCS','distributed control system','The plant\'s main control system (not in this pitch).'),
  ('DP','differential pressure','The pressure difference between a bottom and a top nozzle; heavier water raises it, so it tracks the oil-water line.'),
- ('DPT-101','Differential Pressure Transmitter 101','The one optional pressure sensor SepTwin adds (tag name).'),
+ ('DPT-101','Differential Pressure Transmitter 101','The DP transmitter SepTwin adds (tag name); it measures the pressure difference from the top to the bottom of the tank.'),
+ ('Off-spec','off-specification','Crude that no longer meets its limit, for example more than half a percent sediment and water at the export terminals.'),
+ ('Comms freeze','communications freeze','A demo scenario in which the published instrument values stop updating while the local control loops keep running; stale tags raise ADV-106.'),
  ('DWSIM','No official expansion','An open-source chemical process simulator by Daniel Wagner Oliveira de Medeiros. The name is often read as "Daniel Wagner simulator", but the project does not publish an official expansion; say "DWSIM, a free, open-source chemical process simulator".'),
  ('EKF','extended Kalman filter','A method that blends a physics model with noisy readings to estimate hidden values with an uncertainty band (written in full in the pitch).'),
  ('EST','estimated','Marks a SepTwin estimate on the screen, not a station instrument.'),
