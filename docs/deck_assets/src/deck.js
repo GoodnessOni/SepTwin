@@ -10,7 +10,7 @@ const WHITE = "FFFFFF", SKY = "7CC4FF", GOLD = "FFC928", NAVY = "041030", INK = 
 const W = 13.333, M = 0.7;
 const T = (...ix) => ix.map(i => TALK[i]).join(" ");
 const FT = { G: "Gas", O: "Oil", W: "Water" };
-const FULL = { "ISA": "International Society of Automation", "IEC": "International Electrotechnical Commission", "OPC UA": "Open Platform Communications Unified Architecture", "OPC": "Open Platform Communications", "DPT-101": "Differential Pressure Transmitter 101", "LT-101": "Level Transmitter 101", "PT-101": "Pressure Transmitter 101", "TT-101": "Temperature Transmitter 101", "LG-101": "Level Gauge 101", "V-101": "Vessel 101", "AI": "artificial intelligence", "DP": "differential pressure", "EST": "estimated", "UNACK": "unacknowledged", "ACKED": "acknowledged", "NEITI": "Nigeria Extractive Industries Transparency Initiative", "Q&A": "questions and answers", "CPU": "central processing unit", "HDMI": "High-Definition Multimedia Interface" };
+const FULL = { "EKF": "Extended Kalman Filter", "ML": "machine learning", "RMS": "root mean square", "PLC": "programmable logic controller", "NNRA": "Nigerian Nuclear Regulatory Authority", "SPDC": "Shell Petroleum Development Company of Nigeria", "NOK": "Norwegian kroner", "UNIVPM": "Università Politecnica delle Marche", "SPE": "Society of Petroleum Engineers", "ATCE": "Annual Technical Conference and Exhibition", "JPT": "Journal of Petroleum Technology", "LIC-102": "Level Indicating Controller 102", "GOR": "gas-oil ratio", "ISA": "International Society of Automation", "IEC": "International Electrotechnical Commission", "OPC UA": "Open Platform Communications Unified Architecture", "OPC": "Open Platform Communications", "DPT-101": "Differential Pressure Transmitter 101", "LT-101": "Level Transmitter 101", "PT-101": "Pressure Transmitter 101", "TT-101": "Temperature Transmitter 101", "LG-101": "Level Gauge 101", "V-101": "Vessel 101", "AI": "artificial intelligence", "DP": "differential pressure", "EST": "estimated", "UNACK": "unacknowledged", "ACKED": "acknowledged", "NEITI": "Nigeria Extractive Industries Transparency Initiative", "Q&A": "questions and answers", "CPU": "central processing unit", "HDMI": "High-Definition Multimedia Interface" };
 function fullOf(m) {
   if (m === "ISA/IEC 62443") return "International Society of Automation and International Electrotechnical Commission 62443";
   if (m.startsWith("ISA-")) return "International Society of Automation " + m.slice(4);
@@ -19,9 +19,10 @@ function fullOf(m) {
   if (m.startsWith("FT-101")) return "Flow Transmitter 101 " + FT[m.slice(-1)];
   return FULL[m];
 }
-const PAT = /ISA\/IEC 62443|ISA-\d+(?:\.\d+)?|IEC \d+|\bISA\b|\bIEC\b|\bOPC UA\b|\bOPC\b|\bADV-\d+|\bDPT-101\b|\bLT-101\b|\bPT-101\b|\bTT-101\b|\bFT-101[GOW]\b|\bLG-101\b|\bV-101\b|\bAI\b|\bDP\b|\bEST\b|\bUNACK\b|\bACKED\b|\bNEITI\b|Q&A|\bCPU\b|\bHDMI\b/g;
+const PAT = /ISA\/IEC 62443|ISA-\d+(?:\.\d+)?|IEC \d+|\bISA\b|\bIEC\b|\bOPC UA\b|\bOPC\b|\bADV-\d+|\bDPT-101\b|\bLT-101\b|\bPT-101\b|\bTT-101\b|\bFT-101[GOW]\b|\bLG-101\b|\bV-101\b|\bAI\b|\bDP\b|\bEST\b|\bUNACK\b|\bACKED\b|\bNEITI\b|Q&A|\bCPU\b|\bHDMI\b|\bEKF\b|\bML\b|\bRMS\b|\bPLC\b|\bNNRA\b|\bSPDC\b|\bNOK\b|\bUNIVPM\b|\bSPE\b|\bATCE\b|\bJPT\b|\bLIC-102\b|\bGOR\b/g;
 function X(t) {
   t = t.replace("Open Platform Communications Unified Architecture (OPC UA)", "OPC UA");
+  for (const [a, b] of [["Extended Kalman Filter (EKF)", "EKF"], ["extended Kalman filter (EKF)", "EKF"], ["machine learning (ML)", "ML"], ["Machine learning (ML)", "ML"], ["root mean square (RMS)", "RMS"], ["Root mean square (RMS)", "RMS"], ["programmable logic controller (PLC)", "PLC"], ["Programmable logic controller (PLC)", "PLC"], ["Nigerian Nuclear Regulatory Authority (NNRA)", "NNRA"], ["nigerian nuclear regulatory authority (NNRA)", "NNRA"], ["Shell Petroleum Development Company of Nigeria (SPDC)", "SPDC"], ["shell Petroleum Development Company of Nigeria (SPDC)", "SPDC"], ["Norwegian kroner (NOK)", "NOK"], ["norwegian kroner (NOK)", "NOK"], ["Universit\u00e0 Politecnica delle Marche (UNIVPM)", "UNIVPM"], ["universit\u00e0 politecnica delle marche (UNIVPM)", "UNIVPM"], ["Society of Petroleum Engineers (SPE)", "SPE"], ["society of petroleum engineers (SPE)", "SPE"], ["Annual Technical Conference and Exhibition (ATCE)", "ATCE"], ["annual technical conference and exhibition (ATCE)", "ATCE"], ["Journal of Petroleum Technology (JPT)", "JPT"], ["journal of petroleum technology (JPT)", "JPT"], ["Level Indicating Controller 102 (LIC-102)", "LIC-102"], ["level indicating controller 102 (LIC-102)", "LIC-102"], ["gas-oil ratio (GOR)", "GOR"], ["Gas-oil ratio (GOR)", "GOR"], ["International Society of Automation (ISA)", "ISA"], ["International Electrotechnical Commission (IEC)", "IEC"]]) t = t.split(a).join(b);
   return t.replace(PAT, (m, off, str) => { let f = fullOf(m); const b = str.slice(0, off).trimEnd(); if ((b === "" || /[.:"?]$/.test(b)) && /^[a-z]/.test(f)) f = f[0].toUpperCase() + f.slice(1); return f + " (" + m + ")"; });
 }
 
@@ -124,7 +125,7 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
   box(s, 9.33, y, bw, h, "Emeka", { fontSize: 30 });
   arrow(s, 4.2, y + 0.58); arrow(s, 8.5, y + 0.58);
   s.addText("READ-ONLY", { x: M, y: 4.45, w: 12, h: 0.8, fontFace: TF, fontSize: 36, color: GOLD, margin: 0, align: "center" });
-  notes(s, TALK[12].split(". ")[0] + ".\n\nStandards line (spoken in the demo security block, not in the talk): Following ISA/IEC 62443 and ISA-84, SepTwin sits outside the control and safety systems and can never write to the plant.", "Next slide on: \"It connects over OPC Unified Architecture...\"");
+  notes(s, TALK[12].split(". ")[0] + ".\n\nStandards line (spoken in the demo security block, not in the talk): The code has no write path, and a test proves it. As a second layer, following ISA/IEC 62443, the industrial cybersecurity standard of zones and conduits, it sits in its own zone, with one read-only link over OPC UA, so far tested against a simulated server. Following ISA-84, the standard for the plant's separate safety systems (the last line of defence that trips the plant automatically), it stays outside the safety path: the plant is as safe without SepTwin as with it. We are built to follow these standards, not certified to them.", "Next slide on: \"It connects over OPC Unified Architecture...\"");
 }
 // 9b Standards
 { const s = slide("bg2.png");
@@ -140,15 +141,24 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
     s.addText(t[1], { x, y: y + 0.85, w: tw, h: 0.5, fontFace: BF, fontSize: 24, bold: true, color: WHITE, align: "center", valign: "middle", margin: 0 });
   });
   s.addText("ISA/IEC: with the International Electrotechnical Commission (IEC)", { x: M, y: 5.4, w: 12, h: 0.6, fontFace: BF, fontSize: 24, bold: true, color: SKY, align: "center", margin: 0 });
-  notes(s, TALK[12].split(". ").slice(1).join(". ") + "\n\nReference for Q&A (not part of the talk): We built SepTwin to follow five ISA standards. ISA-18.2 for the advisories: cause, consequence, action, priority and time to respond, with an on-delay and a deadband. ISA-101 for the screens: Overview, Separator, Trends, Diagnostics; grey when normal, colour only when something is wrong. ISA-95: the twin sits at Level 3, reads Levels 0 to 2, sends only summaries up, and uses tag names from the equipment hierarchy. ISA/IEC 62443: zones with one read-only conduit, read-only OPC UA, no write path. ISA-84 with IEC 61511: advisory only, outside the safety system, takes no risk-reduction credit; stopping the twin changes nothing. ISA-88 is not applicable because the separator is a continuous process. Built to follow, not audited or certified.", "Show this on \"It connects over OPC Unified Architecture...\" Next slide on: \"We checked our fluid numbers against DWSIM...\"");
+  notes(s, TALK[12].split(". ").slice(1).join(". ") + "\n\nReference for Q&A (not part of the talk). Each standard: what it is, then what it made us do.\n- ISA-18.2: The alarm management standard: a life cycle for alarms, from an alarm philosophy through rationalising each alarm, design, operation, monitoring and change control, so operators get few, meaningful alarms. Made us: Every advisory has a cause, consequence, operator action, priority and time to respond, with on-delays and deadbands; designed suppression when confidence is low; related advisories grouped under the main one (consequential suppression); 0 advisories in 144 simulated quiet hours after the final fix.\n- ISA-101: The operator screen standard: how to design control-room screens (human-machine interfaces) so problems stand out, with a hierarchy of displays and calm colours. Made us: Screens go Overview, Separator, Trends, Diagnostics; grey when normal, colour only when something is wrong; estimates drawn with their own dashed marker and band.\n- ISA/IEC 62443: The industrial cybersecurity standard: split the control system into zones and allow traffic between them only through defined conduits, each with a target security level. Made us: SepTwin sits in its own zone with one read-only conduit over OPC UA; no write path in the code, and write attempts are refused and tested (against a simulated server); no inbound internet.\n- ISA-95: Splits a plant into levels: 0 the process, 1 sensors and valves, 2 control, 3 operations software, 4 business systems. Made us: SepTwin sits at Level 3, reads Levels 0 to 2 through the control system, never controls, and sends only summaries up to Level 4; tag names follow the equipment hierarchy.\n- ISA-84 / IEC 61511: Functional safety: the plant's last line of defence, separate safety instrumented systems that trip or shut the plant down automatically. Made us: SepTwin stays outside the safety path: advisory only, it takes no risk-reduction credit, and the plant is as safe without it as with it.\n- ISA-88: Batch control: how to structure processes that run in batches, step by step. Made us: Not applicable: a separator is a continuous process. We say so rather than force it.\nWe are built to follow these standards, not audited or certified.", "Show this on \"It connects over OPC Unified Architecture...\" Next slide on: \"We checked our fluid numbers against DWSIM...\"");
 }
 // 10 Evidence
 { const s = slide("bg2.png");
-  s.addText("1.4 cm", { x: M, y: 1.0, w: 6, h: 1.6, fontFace: TF, fontSize: 96, color: GOLD, margin: 0 });
-  s.addText("Within 1.4 centimetres of DWSIM.", { x: M, y: 2.75, w: 5.8, h: 1.1, fontFace: BF, fontSize: 28, bold: true, color: WHITE, margin: 0 });
-  s.addText("Real field data: Petrobras and Equinor's Volve.", { x: M, y: 4.1, w: 5.8, h: 1.2, fontFace: BF, fontSize: 24, bold: true, color: SKY, margin: 0 });
-  frame(s, I + "trends.png", 6.85, 1.6, 5.85, 5.85 * 9 / 16);
-  notes(s, T(13), "Next slide on: \"What we need now is one real station.\"");
+  s.addText("1.4 cm", { x: M, y: 0.45, w: 3.7, h: 1.3, fontFace: TF, fontSize: 72, color: GOLD, margin: 0, valign: "middle" });
+  s.addText("Within 1.4 centimetres of DWSIM, a free, open-source chemical process simulator.", { x: 4.5, y: 0.5, w: 8.2, h: 1.2, fontFace: BF, fontSize: 24, bold: true, color: WHITE, margin: 0, valign: "middle" });
+  const card = (y, h) => s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: M, y, w: 12.0, h, rectRadius: 0.12, fill: { color: CARD, transparency: 20 }, line: { color: "3DA9FF", width: 1.5 } });
+  card(2.0, 1.45);
+  s.addText([{ text: "SIMULATED", options: { fontFace: TF, fontSize: 28, color: GOLD, breakLine: true } },
+             { text: "Mean error 0.039 m, worst 0.102 m. No real separator data yet.", options: { fontFace: BF, fontSize: 24, bold: true, color: WHITE } }],
+    { x: M + 0.3, y: 2.1, w: 11.4, h: 1.25, margin: 0, valign: "middle" });
+  card(3.7, 2.55);
+  s.addText([{ text: "STRESS-TESTED WITH REAL PUBLIC DATA", options: { fontFace: TF, fontSize: 28, color: GOLD, breakLine: true } },
+             { text: "Petrobras 3W well slugging. Equinor Volve water cut and gas-oil ratio.", options: { fontFace: BF, fontSize: 24, bold: true, color: WHITE, breakLine: true } },
+             { text: "Cranfield University PRONTO and Università Politecnica delle Marche (UNIVPM) level signals.", options: { fontFace: BF, fontSize: 24, bold: true, color: WHITE } }],
+    { x: M + 0.3, y: 3.8, w: 11.4, h: 2.35, margin: 0, valign: "middle", paraSpaceAfter: 4 });
+  s.addText("None has a real oil-water line.", { x: M, y: 6.45, w: 12, h: 0.6, fontFace: BF, fontSize: 24, bold: true, color: SKY, margin: 0 });
+  notes(s, T(13) + "\n\nIf asked about evidence: Our accuracy results are simulated: mean error 0.039 m, worst 0.102 m, and there is no real separator data yet. We stress-tested SepTwin with real public data: Petrobras 3W real well slugging, replayed as inflow (periods 47 to 104 minutes); Equinor Volve real water-cut and gas-oil ratio changes; and Cranfield University PRONTO and UNIVPM laboratory level signals. None has a real oil-water line. DWSIM is a free, open-source chemical process simulator. Say \"no real separator data\", never \"no real data\".", "Next slide on: \"What we need now is one real station.\"");
 }
 // 11 Ask
 { const s = slide("ask.jpg");
@@ -162,18 +172,36 @@ const arrow = (s, x, y) => s.addShape(pres.shapes.RIGHT_ARROW, { x, y, w: 0.55, 
 { const s = slide();
   s.addText("LET ME\nSHOW YOU.", { x: M, y: 1.6, w: 5.4, h: 2.6, fontFace: TF, fontSize: 52, color: WHITE, margin: 0, valign: "top" });
   frame(s, I + "overview0120.png", 6.2, 1.5, 6.5, 6.5 * 9 / 16);
-  notes(s, T(16), "On \"Let me show you\", press Alt+Tab to the SepTwin board (Overview, paused at 01:20:00). Follow the DAVID CLICKS column in SEPTWIN_PITCH_AND_DEMO.");
+  notes(s, T(16), "On \"Let me show you\", press Alt+Tab to the SepTwin board (Overview, paused at 01:20:00). Follow the DAVID CLICKS column in SEPTWIN_PITCH_AND_DEMO. At demo 4:05 (\"So, to sum up\") come back to the deck: slide 14.");
 }
-// 13 Thanks
+// 14 What we ask (end of the demo)
+{ const s = slide("bg2.png");
+  s.addText("WHAT WE ASK.", { x: M, y: 0.45, w: 12, h: 1.0, fontFace: TF, fontSize: 54, color: WHITE, margin: 0 });
+  const cw = 3.8, gap = 0.3, cy = 1.5, ch = 4.55;
+  const cards = [["1", "REAL STATION DATA", "Every number is simulated."], ["2", "MENTORS", "Review our alarm design and security zones."], ["3", "A PILOT", "One differential pressure (DP) transmitter at one station."]];
+  cards.forEach((c, i) => { const x = M + i * (cw + gap);
+    s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x, y: cy, w: cw, h: ch, rectRadius: 0.14, fill: { color: CARD, transparency: 15 }, line: { color: "3DA9FF", width: 1.5 } });
+    s.addText(c[0], { x: x + 0.25, y: cy + 0.2, w: 1, h: 0.7, fontFace: TF, fontSize: 40, color: GOLD, margin: 0 });
+    s.addText(c[1], { x: x + 0.25, y: cy + 0.95, w: cw - 0.5, h: 0.95, fontFace: TF, fontSize: 26, color: WHITE, margin: 0, valign: "top" });
+    if (i === 2) s.addText("\u20A67,015,000 kit, our estimate", { x: x + 0.25, y: cy + 3.65, w: cw - 0.45, h: 0.8, fontFace: BF, fontSize: 24, bold: true, color: GOLD, margin: 0, valign: "top" });
+    s.addText(c[2], { x: x + 0.25, y: cy + 1.95, w: cw - 0.45, h: 1.65, fontFace: BF, fontSize: 24, bold: true, color: INK, margin: 0, valign: "top" });
+  });
+  s.addText("GOODNESS ONI  \u00B7  DAVID GILBERT  \u00B7  SEPTWIN", { x: M, y: 6.35, w: 12, h: 0.65, fontFace: TF, fontSize: 28, color: GOLD, margin: 0 });
+  notes(s, "(Demo block 4:05, spoken while this slide is up.)\nSo, to sum up. At many older stations the oil-water line is not on the control-room screen, so the station finds out at 8 AM. SepTwin estimates that line from the instruments already there plus one DP transmitter, warned about 20 minutes early on this run and in 12 of 12 simulated cases, and never writes to the plant.\nEvery number you saw is simulated. So first, we ask for real station data. Second, mentors to review our alarm design and security zones. Third, a pilot: one DP transmitter at one station, read-only beside the operators. We estimate the pilot kit at 7,015,000 naira: our estimate, not a quote.\nI am Goodness Oni, and with David Gilbert, this is SepTwin.\n\nCost breakdown if asked (SEPTWIN_MASTER 4.6, planning estimates, not vendor quotes): industrial fanless edge PC 1,500,000; industrial firewall or one-way gateway 1,200,000; uninterruptible power supply, enclosure, cabling and switch 600,000; control-room monitor 300,000; DP transmitter with manifold 2,500,000; contingency 15% 915,000; total 7,015,000 naira. Installation labour not included. Never call it cheap.", "On \"So, to sum up\" (demo 4:05), Alt+Tab from the SepTwin board back to the deck and show this slide. When the questions start, go to slide 15.");
+}
+// 15 Summary (during questions)
 { const s = slide("thanks.jpg");
-  s.addText("THANK YOU.", { x: M, y: 1.3, w: 11, h: 1.3, fontFace: TF, fontSize: 80, color: WHITE, margin: 0 });
-  s.addText("QUESTIONS?", { x: M, y: 2.65, w: 11, h: 0.9, fontFace: TF, fontSize: 44, color: SKY, margin: 0 });
-  s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 4.15, w: W, h: 2.5, fill: { color: "020A1F", transparency: 25 }, line: { color: "020A1F", transparency: 100 } });
-  s.addText([{ text: "Photos via Wikimedia Commons, Creative Commons (CC) licences:", options: { breakLine: true } },
-             { text: "W.carter (CC0, public domain); Glen Dillon (CC BY 3.0, Attribution);", options: { breakLine: true } },
-             { text: "Program Executive Office, Assembled Chemical Weapons Alternatives (PEO ACWA) (CC BY 2.0, Attribution);", options: { breakLine: true } },
-             { text: "Windfallengprojectsltd (CC BY-SA 4.0, Attribution-ShareAlike)" }],
-    { x: M, y: 4.35, w: 12.3, h: 2.1, fontFace: BF, fontSize: 18, color: WHITE, margin: 0, paraSpaceAfter: 4, valign: "top" });
-  notes(s, "Happy to take your questions.", "Only show this slide during Q&A if Goodness asks. Otherwise stay on the SepTwin board.");
+  s.addShape(pres.shapes.RECTANGLE, { x: 0, y: 0, w: W, h: 7.5, fill: { color: "020A1F", transparency: 22 }, line: { color: "020A1F", transparency: 100 } });
+  s.addText("SUMMARY", { x: M, y: 0.35, w: 12, h: 0.85, fontFace: TF, fontSize: 44, color: WHITE, margin: 0 });
+  const chunks = [["SEES ", "the hidden oil-water line, from the instruments already there plus one transmitter."],
+    ["WARNS ", "about 20 minutes early, in 12 of 12 simulated cases, as one grouped problem, not a flood."],
+    ["ONLY READS: ", "it never writes to the plant. Built to follow International Society of Automation (ISA) standards."],
+    ["SIMULATED SO FAR: ", "mean error 0.039 m, worst 0.102 m; stress-tested with real public data."],
+    ["NEXT: ", "real station data, mentors, and a pilot kit we estimate at \u20A67,015,000."]];
+  chunks.forEach((c, i) => s.addText([{ text: c[0], options: { bold: true, color: GOLD } }, { text: c[1], options: { bold: true, color: WHITE } }],
+    { x: M, y: 1.35 + i * 1.0, w: 12.0, h: 0.92, fontFace: BF, fontSize: 24, margin: 0, valign: "middle" }));
+  s.addText("Photos via Wikimedia Commons, Creative Commons (CC) licences: W.carter (CC0), Program Executive Office, Assembled Chemical Weapons Alternatives (PEO ACWA) (CC BY 2.0), Glen Dillon (CC BY 3.0), Windfallengprojectsltd (CC BY-SA 4.0)",
+    { x: M, y: 6.45, w: 12.1, h: 0.8, fontFace: BF, fontSize: 18, color: INK, margin: 0, valign: "top" });
+  notes(s, "(No script. Leave this slide up for all questions; point at the chunk that answers.)\n\nHidden map, question to chunk:\n- How accurate is it? Is it real? -> SIMULATED SO FAR (mean 0.039 m, worst 0.102 m; no real separator data yet).\n- Did you use any real data? -> SIMULATED SO FAR, \"stress-tested with real public data\" (Petrobras 3W, Equinor Volve, Cranfield University PRONTO, UNIVPM; none has a real oil-water line).\n- How early does it warn? -> WARNS (about 20 minutes on the demo run; median 23 minutes, 12 of 12 simulated).\n- Won't operators drown in alarms? -> WARNS, \"one grouped problem, not a flood\" (ten advisories defined; 0 in 144 simulated quiet hours after the final fix; ADV-101, ADV-103 and ADV-105 grouped under ADV-102, following ISA-18.2 consequential suppression).\n- Why not radar, a nucleonic profiler or a commercial twin? -> SEES, \"instruments already there plus one transmitter\" (radar and nucleonic need new nozzles and hot work, nucleonic needs an NNRA licence; commercial options exist and are more proven; SepTwin targets the low-instrument case).\n- Is it safe? Can it affect the plant? -> ONLY READS (the code has no write path and a test proves it; zones are a second layer; OPC UA tested only against a simulated server).\n- Which standards? -> ONLY READS, \"Built to follow ISA standards\" (ISA-18.2, ISA-101, ISA/IEC 62443, ISA-95, ISA-84; not audited or certified).\n- What does it cost? -> NEXT, \"pilot kit we estimate at 7,015,000 naira\" (our estimate, not a quote; never call it cheap).\n- What is the next step? What do you need? -> NEXT, \"real station data\" first.\n\nPhoto credits are on this slide and in docs/deck_assets/CREDITS.md.", "Show this slide when the questions start, after \"this is SepTwin.\" Leave it up. Hands off.");
 }
 pres.writeFile({ fileName: OUT }).then(f => console.log("wrote", f));

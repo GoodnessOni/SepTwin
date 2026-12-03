@@ -83,7 +83,7 @@ para('ISA NIGERIA NEXT-GEN AUTOMATION CHALLENGE  ·  FINAL',9,True,GOLD,after=2)
 para('SepTwin: 3-minute talk and 5-minute demo',22,True,NAVY,after=2)
 para('Rehearsal script  ·  Thursday 3 December 2026  ·  Four Points by Sheraton Lagos, check-in 8 AM  ·  Goodness Oni speaks, David Gilbert drives the laptop',10,False,GREY,after=8)
 para('Abbreviations: every abbreviation in this document is printed as Full Name (ABBR). The grey italic words are the full meaning. In the 3-minute talk, say only the dark words (the approved wording). In the demo, say the grey full name out loud the first time each abbreviation comes up, then the short form after that. All of them are listed at the end, in "Every abbreviation, in full". Time abbreviations (AM, PM) and units (m, cm, m3/h) are listed there but not expanded in the text.',10,italic=True,after=6)
-para('How to read this document: text in a GOODNESS SAYS box is spoken out loud. Text in a DAVID CLICKS box, and everything in the setup section, is never spoken. Times in the demo are wall-clock from "Let me show you." Plant times (01:20:00, 01:34:55) are on the board header, on the test station clock.',10,italic=True,after=6)
+para('How to read this document: text in a GOODNESS SAYS box is spoken out loud. Text in a DAVID CLICKS box, and everything in the setup section, is never spoken. Times in the demo are wall-clock from "Let me show you." Plant times (01:20:00, 01:34:58) are on the board header, on the test station clock.',10,italic=True,after=6)
 
 h1('How the slot fits together')
 table([['Part','Length','What','Who'],
@@ -91,7 +91,7 @@ table([['Part','Length','What','Who'],
        ['Demo','5 min','Emeka\'s night continues, live on the laptop at http://127.0.0.1:8000','Goodness speaks. David clicks.'],
        ['Questions','2 min','Short answers from the Q&A list at the end','Goodness answers. David stays on the board, hands off.']],
       [Cm(2.2),Cm(1.8),Cm(7.6),Cm(5.8)])
-para('What changed in this version (3 December 2026, after midnight): three short standards lines added to the demo and a "Which standards?" answer added to the Q&A. Earlier (2 December, evening): one sentence added to the talk saying what SepTwin is; the demo is now one story with a GOODNESS SAYS and DAVID CLICKS column; a new section says what runs where and in what order. The approved talk is otherwise word for word the same.',9.5,color=GREY)
+para('What changed in this version (3 December 2026, about 3 AM): the demo is rewritten as one story with every scored element inside it (screens, soft sensor, surge, ADV-102, grouped advisories, Why it flagged, Acknowledge, what-if, read-only, Diagnostics) and ends with a two-sentence recap, the ask and the closing line; the deck has a stronger evidence slide, a new What we ask slide and a Summary slide for the questions; the Q&A is extended with lesson corrections, lesson questions, round-by-round test questions and likely ISA judge questions. The approved 3-minute talk is word for word the same.',9.5,color=GREY)
 
 # ---------- what runs where ----------
 h1('What runs where and in what order (setup, never spoken)')
@@ -144,39 +144,36 @@ cues=[('1  SepTwin (title)','On screen while Goodness walks up. Move to slide 2 
  ('3  The line he can\'t see','"But inside the separator, something he can\'t see is changing."'),
  ('4  Found at 8 AM. 0.5%','"Emeka finds out at 8 AM..."'),
  ('5  So we built SepTwin','"So we built SepTwin."'),
- ('6  An AI-powered digital twin','"SepTwin is an AI-powered digital twin of the separator."'),
+ ('6  An AI powered digital twin','"SepTwin is an AI-powered digital twin of the separator."'),
  ('7  23 minutes of warning','"Now replay Emeka\'s night with SepTwin."'),
  ('8  What can I do about it?','"Then Emeka asks, what can I do about it?"'),
  ('9  SepTwin never writes to the plant','"And SepTwin never writes to the plant."'),
  ('10  Built to follow ISA standards','"It connects over OPC Unified Architecture..."'),
- ('11  1.4 cm','"We checked our fluid numbers against DWSIM..."'),
+ ('11  1.4 cm, simulated, stress-tested with real public data','"We checked our fluid numbers against DWSIM..."'),
  ('12  One real station','"What we need now is one real station."'),
  ('13  Let me show you','"Let me show you." Then Alt+Tab to the SepTwin board.'),
- ('14  Thank you. Questions?','Optional, during the 2-minute Q&A, only if Goodness asks.')]
+ ('14  What we ask','Demo block 4:05: on "So, to sum up", Alt+Tab back to the deck and show slide 14.'),
+ ('15  Summary','When the 2-minute Q&A starts, after "this is SepTwin." Leave it on screen for all questions.')]
 table([['Slide','Move to this slide when Goodness says']]+[[a,b] for a,b in cues],[Cm(4.2),Cm(13.2)],size=9)
 
 # ---------- demo ----------
 h1('The 5-minute demo: Emeka\'s night, continued')
-para('One story, one path. It is 1:20 AM at the flow station (test station clock). The surge comes, SepTwin warns, Emeka asks why, checks the estimate, acknowledges, asks what he can do, sees that SepTwin is safe and checks its own health, and morning comes with the ask. About 740 spoken words. If you are behind, use the cuts in "If something breaks" below.',10)
-h2('Verified plant times on this run (Inflow surge, seed 2, 60x, re-run on main on 2 December 2026)')
+para('One story, one path. Emeka is on the night shift at an older onshore flow station; the plant clock says 1:20 AM. His quiet Overview, the soft sensor, the surge, ADV-102 rising early, Why it flagged, Acknowledge, the what-if, the advisories grouped into one problem, read-only security, Diagnostics, and then the recap, the ask and the closing line. About 644 written words; about 670 spoken, with the full names said once (about 135 words a minute, leaving room for the clicks). If you are behind, use the cuts in "If something breaks" below.',10)
+h2('Verified plant times on this run (Inflow surge, seed 2, start 01:20:00, 60x)')
 table([['Event','Plant time','Notes'],
- ['Pre-show pause','01:20:00','No advisories. LT-101 about 1.41 m. Estimated interface about 0.62 m. Estimated water in oil about 0.12%.'],
- ['Inflow surge begins','01:30:00','Inlet from 100 to 150 cubic metres per hour; water cut from 0.40 to 0.60.'],
- ['Water dump at 95% of 80 m3/h','01:33:45','About one second of wall time at 60x; do not try to pause here.'],
- ['ADV-102 first appears','01:34:55','Water carry-over predicted. Interface 0.75 m, rising 1.0 cm/min; water in oil about 0.2% (EST tile about 0.17%).'],
- ['True water in oil crosses 2%','01:55:10','20.2 minutes after ADV-102 on this run. Median across the 12 test cases: 23 minutes; warned in 12 of 12.']],
+ ['Pre-show pause','01:20:00','No advisories. Total level about 1.40 m. Estimated interface about 0.62 m.'],
+ ['Inflow surge begins','01:30:00','More fluid and more water from the wells.'],
+ ['ADV-102 first appears','01:34:58','Water carry-over predicted, High priority. About 15 seconds of wall time after Start. Pause here.'],
+ ['ADV-103 appears','01:35:58','Water dump valve at limit or not responding (Medium).'],
+ ['ADV-105 appears','01:37:26','Inflow surge (Low).'],
+ ['ADV-101 appears','01:42:47','Estimated interface high (Medium). About 12 minutes before the 2% crossing. Pause here in the grouping block.'],
+ ['True water in oil crosses 2%','01:55:10','About 20 minutes after ADV-102 on this run. Across the 12 simulated test cases: warned in 12 of 12, median 23 minutes.']],
  [Cm(4.2),Cm(2.4),Cm(10.8)],size=9)
 h2('Standards named in the demo')
 para('SepTwin is built to follow standards from the International Society of Automation (ISA) and the International Electrotechnical Commission (IEC). It is not audited or certified against any of them. Say "built to follow", never "compliant" or "certified".',10)
-table([['Standard','What it covers','How SepTwin follows it'],
- ['ISA-101','Operator screen design','Display hierarchy: Overview, Separator, Trends, Diagnostics. Grey background; colour only for abnormal states.'],
- ['ISA-18.2','Alarm management','Every advisory has a cause, consequence, operator action, priority and time to respond, with an on-delay and a deadband.'],
- ['ISA/IEC 62443','Industrial cybersecurity','Zones with one read-only conduit; read-only Open Platform Communications Unified Architecture (OPC UA); no write path.'],
- ['ISA-95','Plant levels','The twin sits at Level 3, reads Levels 0 to 2 and sends only summaries up; tag names come from the equipment hierarchy.'],
- ['ISA-84 / IEC 61511','Functional safety','Advisory only, outside the safety system, takes no risk-reduction credit; stopping the twin changes nothing.'],
- ['ISA-88','Batch control','Marked not applicable: the separator is a continuous process.']],
- [Cm(3.2),Cm(3.6),Cm(10.6)],size=9)
-para('Where the three spoken standards lines sit: ISA-101 in the 0:00 block (Separator screen), ISA-18.2 in the 1:15 block (Why it flagged), ISA/IEC 62443 and ISA-84 in the 3:50 block (read-only point).',9.5,color=GREY)
+from stds import STDS, qa_text
+table([['Standard','What it is (plain words)','What it made us do']]+[[a,x,y] for a,x,y in STDS],[Cm(3.0),Cm(6.6),Cm(7.8)],size=9)
+para('Where the standards are spoken: ISA-101 in the 0:00 block (Overview), ISA-18.2 in the 1:05 block (Why it flagged) and the 2:40 block (consequential suppression), ISA/IEC 62443 and ISA-84 in the 3:10 block (read-only).',9.5,color=GREY)
 for b in DEMO:
     bar=doc.add_table(rows=1,cols=1); c=bar.cell(0,0); shade(c,'122A4A'); c.width=Cm(17.4)
     cell_text(c,[f"{b['t']}   {b['title']}   (screen: {b['screen']})"],size=11)
@@ -199,9 +196,10 @@ h1('If something breaks (setup, never spoken)')
 for t in ['Wrong scenario, seed or time before you start: Reset, run the 4799-second curl step again, and start the first block again.',
  'Laptop board will not load or freezes: switch to the Render window. Reset, Inflow surge, seed 2, 60x, press Start and Pause near 01:20:00 (about 80 seconds), then carry on. Goodness bridges: "Same night, on the hosted copy."',
  'Render also fails: play demo/septwin-fallback.mp4 and narrate the same story over it. That recording is from the 24 November build, so ADV-102 appears later (about 01:39); say "about 20 minutes of warning on our current build" and do not quote the old 16-minute figure.',
- 'ADV-102 has not appeared by 01:42: pause, check Inflow surge and seed 2; if wrong, go to the fallback video.',
- 'What-if still computing at 3:50: leave it and carry on with the security block; Goodness has already said it runs on a copy.',
- 'Behind at 3:30: skip Trends. Behind at 4:00: do not wait for the what-if table. Behind at 4:30: one sentence on read-only, one on Diagnostics, then the ask. Behind at 4:50: cut the DWSIM sentence and go straight to the ask.']:
+ 'ADV-102 has not appeared by 01:38: pause, check Inflow surge and seed 2; if wrong, go to the fallback video.',
+ 'What-if still computing at 2:35: leave it and carry on with the grouping block; Goodness has already said it runs on a copy.',
+ 'Behind at 2:40: skip the grouping run; say "If nobody acts, more advisories come, and SepTwin shows them as related under ADV-102: one problem, not a flood." Behind at 3:40: one sentence on read-only, skip Diagnostics. Never cut the recap, the ask or the closing line.',
+ 'Grouping list empty (the consequential grouping is being finished in parallel): stay on Overview and point at the advisory list; Goodness says the same line.']:
     bullet(t)
 h2('Optional 15-second Grafana look (only if "Grafana dashboard is ready" already showed in pre-show)')
 table([['GOODNESS SAYS','DAVID CLICKS'],
@@ -220,7 +218,7 @@ tail=json.load(open('/workspace/deck_work/qa_tail.json'))
 for style,text in tail[:-1]:
     if text=='Facts to keep honest':
         h2('10. Which standards?')
-        para('We built SepTwin to follow five International Society of Automation (ISA) standards. ISA-18.2 for the advisories: cause, consequence, action, priority and time to respond. ISA-101 for the screens: grey when normal, colour only when something is wrong. ISA-95 for where it sits: Level 3, reading Levels 0 to 2 and sending only summaries up. ISA/IEC 62443 for security: zones with one read-only conduit, and no write path. And ISA-84, with IEC 61511, for safety: it sits outside the safety path, takes no risk-reduction credit, and stopping it changes nothing. ISA-88 does not apply, because a separator is a continuous process, not a batch. We are built to follow these standards; we have not been audited or certified.',10)
+        para('We built SepTwin to follow five International Society of Automation (ISA) standards. For each, first what it is, then what it made us do. '+qa_text(),10)
         h2('11. Do brownfield stations really have no interface instrument?')
         para('Many do have one: a local displacer or radar on the vessel that drives the water dump valve. The problem is that this reading is often not on the control-room screen, or it is not trusted, so the station finds out late. We do not have a count of how many Nigerian stations are like this, and we will not invent one. What we can show: some Nigerian fields are old and still producing (a Society of Petroleum Engineers (SPE) Annual Technical Conference and Exhibition (ATCE) 2024 abstract says Ughelli East, Ughelli West and Utorogu, discovered in 1959 to 1964, are still producing); at least one contractor describes upgrading a flow station from pneumatic to electric operation (Lee Engineering project page, Odidi and Jones Creek); and the Society of Petroleum Engineers (SPE) Journal of Petroleum Technology (JPT) "Savvy Separator" article (2017) says poor separator performance gives water in the oil that misses sales specification. That is why we say "many older stations", never "most".',10)
         h2('12. What is a soft sensor, and how accurate is it?')
@@ -232,12 +230,39 @@ for style,text in tail[:-1]:
 bullet('Not ISA/IEC 62443 certified. We claim the design direction only.')
 para('Sources: docs/DEMO_SCRIPT.md on main (verified 2 December 2026 timings), render.yaml, scripts/run_demo.sh, docs/HOSTING.md, addons/windows. All numbers on the screens are simulated.',9,italic=True,color=GREY,before=6)
 
+from qa_new import CORRECTIONS, LESSON_QA, ROUNDS, JUDGE_INTRO, JUDGE_QA
+h1('Lesson corrections')
+para('Things we said wrongly in practice, and the safe version. Learn the right-hand side of each.',10,italic=True,color=GREY)
+for t in CORRECTIONS: bullet(t)
+h1('Questions from our lessons')
+for n,(qq,aa) in enumerate(LESSON_QA,1):
+    h2(f'L{n}. {qq}'); para(aa,10)
+h1('Test questions by round, with model answers')
+for title,items in ROUNDS:
+    h2(title)
+    for qq,aa in items:
+        para('Q: '+qq,10,True,after=1); para('A: '+aa,10)
+h1('Likely ISA judge questions')
+para(JUDGE_INTRO,9.5,italic=True,color=GREY)
+for n,(qq,aa) in enumerate(JUDGE_QA,1):
+    h2(f'J{n}. {qq}'); para(aa,10)
+
 
 # ---------- glossary ----------
 RAW[0]=True
 h1('Every abbreviation, in full')
 para('Alphabetical. Checked against docs/SEPTWIN_MASTER.md (section 13 glossary and section 12 sources) and the official names of each organisation or standard. Entries marked "not in this pitch" are not used in the talk, demo or deck, but a judge may ask.',9.5,color=GREY)
 GL=[
+ ('3W','Not an abbreviation: the name of the Petrobras dataset','Petrobras public dataset of real oil-well events; we replayed its real slugging as inflow (periods 47 to 104 min).'),
+ ('LIC-102','Level Indicating Controller 102','The local interface controller on the water dump valve in our model; its reading is not sent to the control room.'),
+ ('mA','milliamp','Unit of the 4 to 20 milliamp electronic instrument signal.'),
+ ('NGN, ₦','Nigerian naira','Currency of the pilot kit estimate (7,015,000 naira).'),
+ ('NNRA','Nigerian Nuclear Regulatory Authority','Licenses radioactive sources, such as those in nucleonic interface profilers.'),
+ ('NOK','Norwegian kroner','Currency of the Shell Nyhamna twin figure (about 100 million).'),
+ ('PRONTO','Name of the Cranfield University benchmark; no expansion used in our sources','Real laboratory rig data (air and water) whose level signals we used for checks.'),
+ ('psi','pounds per square inch','Unit of the 3 to 15 pounds per square inch pneumatic signal.'),
+ ('SPDC','Shell Petroleum Development Company of Nigeria','Shell company in Nigeria; put out a 2024 brownfield facilities upgrade tender.'),
+ ('UNIVPM','Università Politecnica delle Marche','Italian university whose public laboratory level recordings we used for checks.'),
  ('ACKED','acknowledged','The advisory state after the operator presses Acknowledge on SepTwin.'),
  ('ADV','Advisory','SepTwin\'s ten operator messages, ADV-101 to ADV-110 (for example ADV-102, water carry-over predicted).'),
  ('AI','artificial intelligence','Here: the machine learning model that sharpens the water-in-oil estimate.'),
@@ -250,7 +275,7 @@ GL=[
  ('DCS','distributed control system','The plant\'s main control system (not in this pitch).'),
  ('DP','differential pressure','The pressure difference between a bottom and a top nozzle; heavier water raises it, so it tracks the oil-water line.'),
  ('DPT-101','Differential Pressure Transmitter 101','The one optional pressure sensor SepTwin adds (tag name).'),
- ('DWSIM','No official expansion','An open-source chemical process simulator by Daniel Wagner Oliveira de Medeiros. The name is often read as "Daniel Wagner simulator", but the project does not publish an official expansion; say "DWSIM, an open-source process simulator".'),
+ ('DWSIM','No official expansion','An open-source chemical process simulator by Daniel Wagner Oliveira de Medeiros. The name is often read as "Daniel Wagner simulator", but the project does not publish an official expansion; say "DWSIM, a free, open-source chemical process simulator".'),
  ('EKF','extended Kalman filter','A method that blends a physics model with noisy readings to estimate hidden values with an uncertainty band (written in full in the pitch).'),
  ('EST','estimated','Marks a SepTwin estimate on the screen, not a station instrument.'),
  ('FT-101G / FT-101O / FT-101W','Flow Transmitter 101 Gas / Oil / Water','Tag names of the three outlet flow meters on the separator.'),
