@@ -323,6 +323,111 @@ footer.app {
 #grafana-overlay .card img { width: 100%; height: auto; border: 1px solid #555; display: block; }
 
 
+.evidence-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 42;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  overflow-x: hidden;
+}
+.evidence-overlay.show { display: flex; }
+.evidence-overlay .card {
+  background: var(--panel-hi);
+  color: var(--text);
+  border: 1px solid var(--line);
+  max-width: min(1180px, 100%);
+  width: 100%;
+  max-height: 92vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 10px 14px 16px;
+}
+.evidence-overlay .card-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  position: sticky;
+  top: 0;
+  background: var(--panel-hi);
+  padding: 4px 0 8px;
+  z-index: 1;
+}
+.evidence-overlay h2 {
+  margin: 0;
+  font-size: 24px;
+  flex: 1 1 220px;
+  overflow-wrap: anywhere;
+}
+.evidence-overlay p, .evidence-overlay li, .evidence-overlay td, .evidence-overlay th, .evidence-overlay .files {
+  font-size: 18px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.evidence-overlay p { margin: 0 0 8px; }
+.evidence-overlay ul { margin: 0 0 10px; padding-left: 1.2em; }
+.evidence-overlay .headline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 0 0 10px;
+}
+.evidence-overlay .hi {
+  flex: 1 1 160px;
+  background: #ececec;
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  min-width: 0;
+}
+.evidence-overlay .hi .n { font-size: 28px; font-weight: 700; line-height: 1.15; }
+.evidence-overlay .hi .l { font-size: 18px; margin-top: 2px; }
+.evidence-overlay table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 4px 0 10px;
+  table-layout: auto;
+}
+.evidence-overlay th, .evidence-overlay td {
+  border: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.evidence-overlay td.num, .evidence-overlay .hi .n { font-variant-numeric: tabular-nums; }
+.evidence-overlay .btn-close, .evidence-overlay .btn-ev {
+  font-size: 20px;
+  font-weight: 700;
+  padding: 10px 20px;
+  min-height: 48px;
+  cursor: pointer;
+}
+.evidence-overlay .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.evidence-overlay .tag-pill {
+  font-size: 18px;
+  border: 1px solid var(--line);
+  background: #ececec;
+  padding: 4px 8px;
+}
+.evidence-overlay iframe {
+  width: 100%;
+  height: calc(92vh - 90px);
+  min-height: 280px;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+.evidence-overlay code { font-size: 18px; overflow-wrap: anywhere; word-break: break-word; }
+
+
+
 /* ---- Responsive layout (3 Dec 2026): fits 1280 to 1920 px wide at 100% zoom, no horizontal scroll,
    body text at least 16 px, key numbers large. Wraps and stacks instead of shrinking text. ---- */
 .hdr-item { font-size: 16px; }
@@ -432,6 +537,8 @@ footer.app { font-size: 13px; }
   </div>
   <span class="spacer"></span>
   <button class="btn" type="button" id="btn-grafana">Grafana view</button>
+  <button class="btn" type="button" id="btn-dwsim-evidence">DWSIM evidence</button>
+  <button class="btn" type="button" id="btn-opcua-evidence">OPC UA evidence</button>
   <span class="busy" id="clock-state">Paused</span>
 </div>
 <div id="grafana-note" hidden role="status"></div>
@@ -441,6 +548,78 @@ footer.app { font-size: 13px; }
     <p>This picture was captured on the build computer. The live Grafana stack is not available on this laptop right now. SepTwin itself is still running and is still read only.</p>
     <img id="grafana-saved-img" alt="Saved SepTwin Grafana dashboard, not a live view" src="">
     <p style="margin-top:12px;"><button class="btn" type="button" id="grafana-overlay-close">Close</button></p>
+  </div>
+</div>
+
+<div id="dwsim-overlay" class="evidence-overlay" hidden>
+  <div class="card">
+    <div class="card-toolbar">
+      <h2>DWSIM evidence</h2>
+      <button class="btn btn-ev" type="button" id="btn-dwsim-full-report">View full report</button>
+      <button class="btn btn-ev" type="button" id="btn-dwsim-back" hidden>Back to summary</button>
+      <button class="btn btn-close" type="button" id="dwsim-overlay-close">Close</button>
+    </div>
+    <div id="dwsim-summary">
+      <div class="headline">
+        <div class="hi"><div class="n">0.014 m</div><div class="l">what-if peak interface difference</div></div>
+        <div class="hi"><div class="n">0.10 m</div><div class="l">proposal target</div></div>
+        <div class="hi"><div class="n">T4 met</div><div class="l">within 0.014 m of SepTwin</div></div>
+      </div>
+      <p>We ran the real DWSIM process simulator, version 9.0.5, with a Peng-Robinson three-phase flash. The flowsheet has separator V-101 at 10 barg and 40 C, plus stock tank V-102.</p>
+      <p>Headline: the what-if peak interface came out within <strong>0.014 m</strong> of SepTwin's answer, against a <strong>0.10 m</strong> target. T4 is met.</p>
+      <p>Two of SepTwin's assumed numbers were off, which is why a pilot starts with a well-test calibration:</p>
+      <ul>
+        <li>Oil density in the vessel is <strong class="num" style="font-size:28px;">828</strong> kg/m3, not the assumed <strong class="num" style="font-size:28px;">850</strong> kg/m3 (850 is the stock-tank value).</li>
+        <li>Only about <strong class="num" style="font-size:28px;">40</strong> of the <strong class="num" style="font-size:28px;">50</strong> standard m3 of gas per m3 of oil comes off in the separator. The rest comes off in the stock tank.</li>
+      </ul>
+      <table>
+        <thead>
+          <tr><th>What-if option</th><th>SepTwin what-if peak</th><th>True peak, DWSIM-property plant</th><th>Difference</th><th>T4 (0.10 m)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Do nothing</td><td class="num">1.074 m</td><td class="num">1.073 m</td><td class="num">0.001 m</td><td>Met</td></tr>
+          <tr><td>Choke inflow 20%</td><td class="num">0.828 m</td><td class="num">0.814 m</td><td class="num">0.014 m</td><td>Met</td></tr>
+          <tr><td>Lower interface setpoint to 0.45 m</td><td class="num">1.074 m</td><td class="num">1.073 m</td><td class="num">0.001 m</td><td>Met</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Honest limits:</strong> this is a static fluid-property check. DWSIM's own dynamic mode was not run. The fluid is a surrogate fitted to the design basis, not a real crude assay.</p>
+      <p class="files"><strong>Evidence files:</strong> <code>addons/dwsim/septwin_v101.dwxmz</code>, <code>addons/dwsim/run_dwsim.py</code>, <code>results/dwsim_crosscheck.md</code>.</p>
+    </div>
+    <iframe id="dwsim-full" title="DWSIM cross-check report" hidden></iframe>
+  </div>
+</div>
+<div id="opcua-overlay" class="evidence-overlay" hidden>
+  <div class="card">
+    <div class="card-toolbar">
+      <h2>Open Platform Communications Unified Architecture (OPC UA) evidence</h2>
+      <button class="btn btn-ev" type="button" id="btn-opcua-full-code">View read path</button>
+      <button class="btn btn-ev" type="button" id="btn-opcua-back" hidden>Back to summary</button>
+      <button class="btn btn-close" type="button" id="opcua-overlay-close">Close</button>
+    </div>
+    <div id="opcua-summary">
+      <p>Open Platform Communications Unified Architecture (OPC UA) is the standard way plant systems publish readings to other software. SepTwin reads a pretend flow-station server over a real <code>opc.tcp</code> connection and shows the same dashboard. This answers how SepTwin would connect to a real plant.</p>
+      <p><strong>Endpoint:</strong> <code>opc.tcp://127.0.0.1:4840/septwin/</code></p>
+      <p><strong>Tags SepTwin reads:</strong></p>
+      <div class="tags">
+        <span class="tag-pill">PT-101 pressure</span>
+        <span class="tag-pill">TT-101 temperature</span>
+        <span class="tag-pill">LT-101 total level</span>
+        <span class="tag-pill">DPT-101 differential pressure</span>
+        <span class="tag-pill">FT-101G gas flow</span>
+        <span class="tag-pill">FT-101O oil flow</span>
+        <span class="tag-pill">FT-101W water dump flow</span>
+        <span class="tag-pill">LIC-101.OP oil valve</span>
+        <span class="tag-pill">PIC-101.OP gas valve</span>
+        <span class="tag-pill">LIC-102.OP water dump valve</span>
+        <span class="tag-pill">LG-101 sight glass</span>
+        <span class="tag-pill">WELL-SEL well selection</span>
+      </div>
+      <p><strong>Read only.</strong> There are no write calls in <code>septwin/addons/opcua/link.py</code> or in the reader. The tests in <code>tests/test_additions_opcua.py</code> prove three things: the reader source has no write calls, the client never sends a write request, and the server refuses every write, method call, and add or delete with BadUserAccessDenied.</p>
+      <p><strong>Security modes:</strong> sign-and-encrypt (Basic256Sha256) with a username, in which anonymous logins are refused; or the laptop demo default, security None and anonymous, which is acceptable only because both ends are on 127.0.0.1 with simulated data.</p>
+      <p><strong>To run it live</strong> (optional, a second window, does not replace this demo): <code>addons\windows\run-additions.bat --opcua --port 8001</code>, then open <code>http://127.0.0.1:8001/api/addons</code> to see the packet count going up.</p>
+      <p id="opcua-live-packets">Live packet count: not checked yet.</p>
+    </div>
+    <iframe id="opcua-full" title="Open Platform Communications Unified Architecture read path" hidden></iframe>
   </div>
 </div>
 <main>
@@ -1495,6 +1674,94 @@ footer.app { font-size: 13px; }
     });
   });
   $("grafana-overlay-close").addEventListener("click", hideSavedGrafanaView);
+
+  function hideOverlay(id) {
+    var ov = $(id);
+    ov.hidden = true;
+    ov.classList.remove("show");
+  }
+  function showOverlay(id) {
+    var ov = $(id);
+    ov.hidden = false;
+    ov.classList.add("show");
+  }
+  function showDwsimSummary() {
+    $("dwsim-summary").hidden = false;
+    $("dwsim-full").hidden = true;
+    $("dwsim-full").removeAttribute("src");
+    $("btn-dwsim-full-report").hidden = false;
+    $("btn-dwsim-back").hidden = true;
+  }
+  function showDwsimEvidence() {
+    showDwsimSummary();
+    showOverlay("dwsim-overlay");
+  }
+  function hideDwsimEvidence() {
+    showDwsimSummary();
+    hideOverlay("dwsim-overlay");
+  }
+  function showOpcuaSummary() {
+    $("opcua-summary").hidden = false;
+    $("opcua-full").hidden = true;
+    $("opcua-full").removeAttribute("src");
+    $("btn-opcua-full-code").hidden = false;
+    $("btn-opcua-back").hidden = true;
+  }
+  function fillOpcuaPackets() {
+    var el = $("opcua-live-packets");
+    el.textContent = "Checking for a live Open Platform Communications Unified Architecture (OPC UA) link...";
+    fetch("/api/addons", { credentials: "same-origin" }).then(function (r) {
+      if (!r.ok) throw new Error("no addons");
+      return r.json();
+    }).then(function (d) {
+      if (d && d.opcua && typeof d.opcua.packets === "number") {
+        var bits = "Live packet count: " + d.opcua.packets;
+        if (d.opcua.mean_round_trip_ms != null) bits += " (mean round trip " + d.opcua.mean_round_trip_ms + " ms)";
+        if (d.opcua.endpoint) bits += ". Endpoint: " + d.opcua.endpoint;
+        el.textContent = bits + ".";
+      } else {
+        el.textContent = "No live Open Platform Communications Unified Architecture (OPC UA) link is running in this demo session. Start it with addons\\windows\\run-additions.bat --opcua --port 8001, then /api/addons shows the packet count.";
+      }
+    }).catch(function () {
+      el.textContent = "No live Open Platform Communications Unified Architecture (OPC UA) link is running in this demo session.";
+    });
+  }
+  function showOpcuaEvidence() {
+    showOpcuaSummary();
+    fillOpcuaPackets();
+    showOverlay("opcua-overlay");
+  }
+  function hideOpcuaEvidence() {
+    showOpcuaSummary();
+    hideOverlay("opcua-overlay");
+  }
+  $("btn-dwsim-evidence").addEventListener("click", showDwsimEvidence);
+  $("dwsim-overlay-close").addEventListener("click", hideDwsimEvidence);
+  $("btn-dwsim-full-report").addEventListener("click", function () {
+    $("dwsim-summary").hidden = true;
+    $("dwsim-full").src = "/evidence/dwsim";
+    $("dwsim-full").hidden = false;
+    $("btn-dwsim-full-report").hidden = true;
+    $("btn-dwsim-back").hidden = false;
+  });
+  $("btn-dwsim-back").addEventListener("click", showDwsimSummary);
+  $("btn-opcua-evidence").addEventListener("click", showOpcuaEvidence);
+  $("opcua-overlay-close").addEventListener("click", hideOpcuaEvidence);
+  $("btn-opcua-full-code").addEventListener("click", function () {
+    $("opcua-summary").hidden = true;
+    $("opcua-full").src = "/evidence/opcua";
+    $("opcua-full").hidden = false;
+    $("btn-opcua-full-code").hidden = true;
+    $("btn-opcua-back").hidden = false;
+  });
+  $("btn-opcua-back").addEventListener("click", showOpcuaSummary);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") return;
+    hideDwsimEvidence();
+    hideOpcuaEvidence();
+    hideSavedGrafanaView();
+  });
+
 
   $("btn-start").addEventListener("click", function () { post("/api/session/start").then(render); });
   $("btn-pause").addEventListener("click", function () { post("/api/session/pause").then(render); });

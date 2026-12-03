@@ -12,8 +12,9 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response, WebSocket, WebSocketDisconnect
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from pydantic import BaseModel, Field
+from html import escape as html_escape
 
 from septwin.demo.session import (
     COOKIE_NAME,
@@ -28,6 +29,7 @@ from septwin.demo.session import (
 )
 
 STATIC = Path(__file__).resolve().parent / "static"
+REPO = Path(__file__).resolve().parents[2]
 
 
 class SessionNew(BaseModel):
@@ -291,6 +293,110 @@ def grafana_saved_view():
     if not path.is_file():
         raise HTTPException(404, "Saved Grafana view is not in this copy of the repo")
     return FileResponse(path, media_type="image/png", filename="grafana_dashboard.png")
+
+
+@app.get("/api/addons")
+def addons_status():
+    """Optional additions status. Present even in the plain demo (values are null)."""
+    cur = getattr(app.state, "addons", None) or {}
+    opc = cur.get("opcua") if isinstance(cur, dict) else None
+    ts = cur.get("timeseries") if isinstance(cur, dict) else None
+    return {
+        "simulated": True,
+        "opcua": opc.stats() if opc is not None else None,
+        "timeseries": ts.stats() if ts is not None else None,
+    }
+
+
+def _evidence_html(title: str, body: str) -> HTMLResponse:
+    page = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html_escape(title)}</title>
+<style>
+html, body {{ margin: 0; padding: 0; background: #d2d2d2; color: #1a1a1a;
+  font-family: "Liberation Sans", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
+  font-size: 18px; line-height: 1.4; overflow-x: hidden; }}
+main {{ max-width: 1100px; margin: 0 auto; padding: 16px 18px 32px; }}
+h1 {{ font-size: 28px; margin: 0 0 12px; }}
+p.note {{ font-size: 18px; margin: 0 0 16px; }}
+pre {{ font-size: 18px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere;
+  word-break: break-word; background: #ececec; border: 1px solid #737373; padding: 14px;
+  max-width: 100%; overflow-x: hidden; }}
+</style>
+</head>
+<body>
+<main>
+<h1>{html_escape(title)}</h1>
+<p class="note">This is a read-only evidence page. It does not change the demo session. Close this tab to return to the demo.</p>
+<pre>{html_escape(body)}</pre>
+</main>
+</body>
+</html>
+"""
+    return HTMLResponse(page)
+
+
+@app.get("/evidence/dwsim")
+def evidence_dwsim():
+    path = REPO / "results" / "dwsim_crosscheck.md"
+    if not path.is_file():
+        raise HTTPException(404, "DWSIM cross-check report is not in this copy of the repo")
+    return _evidence_html(
+        "DWSIM cross-check report (read only)",
+        path.read_text(encoding="utf-8"),
+    )
+
+
+def _python_excerpt(path: Path, def_name: str) -> str:
+    """Return a def or async def block from a Python file, including its docstring."""
+    lines = path.read_text(encoding="utf-8").splitlines()
+    start = None
+    indent = None
+    for i, line in enumerate(lines):
+        stripped = line.lstrip()
+        if stripped.startswith(f"def {def_name}(") or stripped.startswith(f"async def {def_name}("):
+            start = i
+            indent = len(line) - len(stripped)
+            break
+    if start is None:
+        return f"(Could not find {def_name} in {path.name})"
+    chunk = [lines[start]]
+    for line in lines[start + 1:]:
+        if not line.strip():
+            chunk.append(line)
+            continue
+        cur = len(line) - len(line.lstrip())
+        if cur <= indent and (line.lstrip().startswith("def ") or line.lstrip().startswith("async def ") or line.lstrip().startswith("class ")):
+            break
+        chunk.append(line)
+    while chunk and not chunk[-1].strip():
+        chunk.pop()
+    return "\n".join(chunk)
+
+
+@app.get("/evidence/opcua")
+def evidence_opcua():
+    link_path = REPO / "septwin" / "addons" / "opcua" / "link.py"
+    client_path = REPO / "septwin" / "addons" / "opcua" / "client.py"
+    parts = [
+        "Open Platform Communications Unified Architecture (OPC UA) read path.",
+        "SepTwin only publishes a packet, then reads it back. There is no write call.",
+        "",
+        f"From {link_path.relative_to(REPO)} (lock-step transfer):",
+        "",
+        _python_excerpt(link_path, "transfer"),
+        "",
+        f"From {client_path.relative_to(REPO)} (the Read service call):",
+        "",
+        _python_excerpt(client_path, "read_packet"),
+    ]
+    return _evidence_html(
+        "Open Platform Communications Unified Architecture (OPC UA) read path (read only)",
+        "\n".join(parts),
+    )
 
 
 @app.websocket("/ws")
