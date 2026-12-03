@@ -42,6 +42,13 @@ def test_evidence_routes_return_200_and_do_not_change_session_state():
         assert "9.0.5" in dw.text
         assert "0.014" in dw.text
         assert "T4" in dw.text
+        assert "<table>" in dw.text
+        assert "<h2>" in dw.text
+        assert "<strong>" in dw.text
+        assert "<ul>" in dw.text
+        assert "font-size: 18px" in dw.text
+        assert "**The interface" not in dw.text
+        assert "**Every number" not in dw.text
 
         opc = client.get("/evidence/opcua")
         assert opc.status_code == 200
@@ -49,6 +56,9 @@ def test_evidence_routes_return_200_and_do_not_change_session_state():
         assert "Open Platform Communications Unified Architecture (OPC UA)" in opc.text
         assert "def transfer" in opc.text
         assert "read_packet" in opc.text
+        assert "<pre>" in opc.text
+        assert "<p>" in opc.text
+        assert "white-space: pre-wrap" in opc.text
 
         addons = client.get("/api/addons")
         assert addons.status_code == 200

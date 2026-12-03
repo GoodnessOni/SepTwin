@@ -948,6 +948,15 @@ footer.app { font-size: 13px; }
     });
     document.body.setAttribute("data-screen", id);
     if (state) drawCharts(state);
+    if (id === "what-if") prefetchWhatif();
+  }
+  function prefetchWhatif() {
+    fetch("/api/what-if/prefetch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ horizon_s: 3 * 3600, choke_frac: 0.20, interface_sp: 0.45, dt: 5 })
+    }).catch(function () {});
   }
   tabs.forEach(function (t) {
     t.addEventListener("click", function () {
@@ -1784,8 +1793,14 @@ footer.app { font-size: 13px; }
     if (featuredId) post("/api/alarms/" + featuredId + "/dismiss").then(render);
   });
   $("btn-whatif").addEventListener("click", function () {
-    $("wf-status").textContent = "Running a forked simulated comparison. The live station is not changed.";
     $("btn-whatif").disabled = true;
+    var startedAt = Date.now();
+    function runningLabel() {
+      var s = Math.floor((Date.now() - startedAt) / 1000);
+      $("wf-status").textContent = "Running... " + s + " s. The live station is not changed.";
+    }
+    runningLabel();
+    var timer = setInterval(runningLabel, 250);
     post("/api/what-if", { horizon_s: 3 * 3600, choke_frac: 0.20, interface_sp: 0.45, dt: 5 })
       .then(function (w) {
         function fill(i, col) {
@@ -1820,7 +1835,10 @@ footer.app { font-size: 13px; }
         $("wf-status").textContent = "Comparison finished. All figures are simulated.";
       })
       .catch(function (e) { $("wf-status").textContent = "Comparison failed: " + e.message; })
-      .then(function () { $("btn-whatif").disabled = false; });
+      .then(function () {
+        clearInterval(timer);
+        $("btn-whatif").disabled = false;
+      });
   });
 
   function connect() {

@@ -40,6 +40,8 @@ DEFAULT_SCENARIO = "surge"
 DEFAULT_SEED = 2
 DEFAULT_SPEED = 60
 HISTORY_EVERY_S = 10.0
+# Same request the demo What-if button sends.
+WHATIF_DEFAULTS = dict(horizon_s=3 * 3600.0, choke_frac=0.20, interface_sp=0.45, dt=5.0)
 HEALTH_LIMIT = 1.0
 DUMP_CAP = VESSEL.dump_capacity_m3h
 OFFSPEC = 0.02
@@ -182,6 +184,10 @@ class DemoSession:
     sid: str | None = field(default=None, repr=False, compare=False)
     last_used: float = field(default_factory=time.monotonic, repr=False, compare=False)
     ml_model: object | None = field(default=None, repr=False, compare=False)
+    _wf_cache_key: object = field(default=None, repr=False, compare=False)
+    _wf_cache_result: dict | None = field(default=None, repr=False, compare=False)
+    _wf_job: dict | None = field(default=None, repr=False, compare=False)
+    _wf_gen: int = field(default=0, repr=False, compare=False)
 
     def __post_init__(self):
         self._ml = self.ml_model if self.ml_model is not None else shared_ml()
@@ -250,6 +256,7 @@ class DemoSession:
     # ---- controls ------------------------------------------------------
     def reset(self, scenario: str | None = None, seed: int | None = None):
         with self.lock:
+            self._invalidate_whatif()
             if scenario is not None:
                 if scenario not in SCENARIOS:
                     raise ValueError("Unknown scenario: " + str(scenario))
@@ -280,6 +287,7 @@ class DemoSession:
     def pause(self):
         with self.lock:
             self.running = False
+        self.prefetch_whatif()
 
     def set_speed(self, speed: int):
         if int(speed) not in SPEEDS:
@@ -293,6 +301,8 @@ class DemoSession:
             return self.snapshot()
 
     def _step_n(self, n: int):
+        if n > 0:
+            self._invalidate_whatif()
         st, tw = self.station, self.twin
         end = st.t + n
         dur = self._spec.duration_s
@@ -384,37 +394,23 @@ class DemoSession:
         )
 
     # ---- what-if (forked plant, read-only on the live station) ---------
-    def whatif(self, horizon_s: float = 3 * 3600.0, choke_frac: float = 0.20,
-               interface_sp: float = 0.45, dt: float = 5.0) -> dict:
-        with self.lock:
-            live = self._plant_fingerprint()
-            t0 = self.station.t
-            remaining = max(0.0, self._spec.duration_s - t0)
-            horizon_s = min(float(horizon_s), remaining if remaining > 0 else float(horizon_s))
-            saved_ml = self.twin.ml
-            self.twin.ml = None
-            try:
-                station0 = copy.deepcopy(self.station)
-                twin0 = copy.deepcopy(self.twin)
-            finally:
-                self.twin.ml = saved_ml
-            twin0.ml = saved_ml
-            if twin0.alarms is not None:
-                twin0.alarms.twin = twin0
-        # run forks outside the live lock so the demo clock can stay paused by the caller
-        cols = {
-            "do_nothing": self._run_fork(copy.deepcopy(station0), copy.deepcopy(twin0),
-                                         horizon_s, dt, None, None),
-            "choke": self._run_fork(copy.deepcopy(station0), copy.deepcopy(twin0),
-                                    horizon_s, dt, choke_frac, None),
-            "lower_sp": self._run_fork(copy.deepcopy(station0), copy.deepcopy(twin0),
-                                       horizon_s, dt, None, interface_sp),
-        }
-        with self.lock:
-            now = self._plant_fingerprint()
-            # If the live clock did not step, every plant field must be unchanged.
-            if now[0] == live[0] and now != live:
-                raise RuntimeError("What-if changed the live plant; that is not allowed")
+    def _invalidate_whatif(self) -> None:
+        """Drop a cached or in-flight result when plant time is about to change."""
+        self._wf_gen += 1
+        self._wf_cache_key = None
+        self._wf_cache_result = None
+
+    def _clip_whatif(self, horizon_s, choke_frac, interface_sp, dt):
+        t0 = self.station.t
+        remaining = max(0.0, self._spec.duration_s - t0)
+        horizon_s = min(float(horizon_s), remaining if remaining > 0 else float(horizon_s))
+        return (t0, float(horizon_s), float(choke_frac), float(interface_sp), float(dt))
+
+    def _whatif_key(self, t0, horizon_s, choke_frac, interface_sp, dt):
+        return (round(t0, 3), round(horizon_s, 3), round(choke_frac, 5),
+                round(interface_sp, 5), round(dt, 5))
+
+    def _whatif_payload(self, t0, horizon_s, choke_frac, interface_sp, dt, cols) -> dict:
         return {
             "simulated": True,
             "from_t": t0,
@@ -429,7 +425,143 @@ class DemoSession:
                      "to the live station, the safety system, or any setpoint."),
         }
 
-    def _run_fork(self, station, twin, horizon_s, dt, choke_frac, interface_sp):
+    def whatif_precompute_state(self) -> dict:
+        """Test helper: whether a what-if result is cached or still running."""
+        with self.lock:
+            job = self._wf_job
+            inflight = bool(job) and not job["event"].is_set()
+            return {
+                "t": self.station.t,
+                "cached": self._wf_cache_result is not None,
+                "inflight": inflight,
+                "gen": self._wf_gen,
+                "key": self._wf_cache_key if self._wf_cache_result is not None else (
+                    job["key"] if job is not None else None),
+            }
+
+    def wait_whatif_precompute(self, timeout: float = 60.0) -> bool:
+        job = self._wf_job
+        if self._wf_cache_result is not None:
+            return True
+        if job is None:
+            return False
+        return bool(job["event"].wait(timeout=timeout))
+
+    def prefetch_whatif(self, horizon_s: float | None = None, choke_frac: float | None = None,
+                        interface_sp: float | None = None, dt: float | None = None) -> None:
+        """Start the default (or given) what-if in the background. Does not block."""
+        p = WHATIF_DEFAULTS
+        self._ensure_whatif_job(
+            p["horizon_s"] if horizon_s is None else horizon_s,
+            p["choke_frac"] if choke_frac is None else choke_frac,
+            p["interface_sp"] if interface_sp is None else interface_sp,
+            p["dt"] if dt is None else dt,
+        )
+
+    def whatif(self, horizon_s: float = 3 * 3600.0, choke_frac: float = 0.20,
+               interface_sp: float = 0.45, dt: float = 5.0) -> dict:
+        # Wait for a matching cache or in-flight job; start one if needed.
+        for _ in range(3):
+            status, key, payload = self._ensure_whatif_job(
+                horizon_s, choke_frac, interface_sp, dt)
+            if status == "cache":
+                return copy.deepcopy(payload)
+            job = payload
+            job["event"].wait()
+            if job["error"] is not None:
+                raise job["error"]
+            result = job["result"]
+            if result is not None and job["key"] == key:
+                return copy.deepcopy(result)
+        raise RuntimeError("What-if precompute did not produce a result for this plant time")
+
+    def _ensure_whatif_job(self, horizon_s, choke_frac, interface_sp, dt):
+        with self.lock:
+            t0, horizon_s, choke_frac, interface_sp, dt = self._clip_whatif(
+                horizon_s, choke_frac, interface_sp, dt)
+            key = self._whatif_key(t0, horizon_s, choke_frac, interface_sp, dt)
+            if self._wf_cache_key == key and self._wf_cache_result is not None:
+                return "cache", key, self._wf_cache_result
+            job = self._wf_job
+            if job is not None and job["key"] == key:
+                return "wait", key, job
+            live = self._plant_fingerprint()
+            saved_ml = self.twin.ml
+            self.twin.ml = None
+            try:
+                station0 = copy.deepcopy(self.station)
+                twin0 = copy.deepcopy(self.twin)
+            finally:
+                self.twin.ml = saved_ml
+            twin0.ml = saved_ml
+            if twin0.alarms is not None:
+                twin0.alarms.twin = twin0
+            gen = self._wf_gen
+            job = {
+                "key": key,
+                "event": threading.Event(),
+                "result": None,
+                "error": None,
+                "gen": gen,
+            }
+            self._wf_job = job
+
+        def run():
+            try:
+                cols = self._run_forks(
+                    station0, twin0, horizon_s, dt, choke_frac, interface_sp,
+                    stale=lambda: self._wf_gen != gen)
+                if cols is None:
+                    return
+                result = self._whatif_payload(
+                    t0, horizon_s, choke_frac, interface_sp, dt, cols)
+                with self.lock:
+                    if self._wf_gen != gen:
+                        return
+                    now = self._plant_fingerprint()
+                    # If the live clock did not step, every plant field must be unchanged.
+                    if now[0] == live[0] and now != live:
+                        raise RuntimeError("What-if changed the live plant; that is not allowed")
+                    self._wf_cache_key = key
+                    self._wf_cache_result = result
+                job["result"] = result
+            except Exception as exc:
+                job["error"] = exc
+            finally:
+                job["event"].set()
+
+        threading.Thread(target=run, name="septwin-whatif", daemon=True).start()
+        return "wait", key, job
+
+    def _run_forks(self, station0, twin0, horizon_s, dt, choke_frac, interface_sp, stale=None):
+        # Copy the plant and twin without the shared ML model, then reattach it.
+        saved_ml = twin0.ml
+        twin0.ml = None
+        try:
+            copies = [(copy.deepcopy(station0), copy.deepcopy(twin0)) for _ in range(3)]
+        finally:
+            twin0.ml = saved_ml
+        for _st, tw in copies:
+            tw.ml = saved_ml
+        specs = (
+            ("do_nothing", copies[0][0], copies[0][1], None, None),
+            ("choke", copies[1][0], copies[1][1], choke_frac, None),
+            ("lower_sp", copies[2][0], copies[2][1], None, interface_sp),
+        )
+        # Sequential: the three forks are CPU-bound Python, so threads were slower
+        # (GIL). Precompute-on-pause is what makes the button feel instant.
+        cols = {}
+        for name, st, tw, cf, isp in specs:
+            if stale is not None and stale():
+                return None
+            cols[name] = self._run_fork(st, tw, horizon_s, dt, cf, isp, stale)
+        if stale is not None and stale():
+            return None
+        if any(v is None for v in cols.values()):
+            return None
+        return cols
+
+    def _run_fork(self, station, twin, horizon_s, dt, choke_frac, interface_sp, stale=None):
         if choke_frac:
             station.inflow = ScaledInflow(station.inflow, 1.0 - float(choke_frac))
         if interface_sp is not None:
@@ -444,7 +576,11 @@ class DemoSession:
         last = t0
         # rebind alarms on the forked twin so evaluate does not touch the live engine
         twin.alarms = None
+        steps = 0
         while station.t < end - 1e-9:
+            if stale is not None and steps % 20 == 0 and stale():
+                return None
+            steps += 1
             step_dt = min(dt, end - station.t)
             # Station.step uses p.dt by default; plant.step accepts dt, but
             # controllers and inflow also use the same dt. Call with explicit dt.

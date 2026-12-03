@@ -7,6 +7,7 @@ local curl after opening the page still steps the same board.
 from __future__ import annotations
 
 import os
+import re
 import asyncio
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -256,6 +257,18 @@ def what_if(body: WhatIfBody, request: Request, response: Response):
     return result
 
 
+@app.post("/api/what-if/prefetch")
+def what_if_prefetch(body: WhatIfBody, request: Request, response: Response):
+    """Start the what-if in the background so a later /api/what-if can return at once."""
+    session = resolve_session(request, response)
+    session.prefetch_whatif(
+        horizon_s=body.horizon_s, choke_frac=body.choke_frac,
+        interface_sp=body.interface_sp, dt=body.dt)
+    st = session.whatif_precompute_state()
+    return {"ok": True, "simulated": True, "session_id": session.sid,
+            "cached": st["cached"], "inflight": st["inflight"], "t": st["t"]}
+
+
 
 def _grafana_status_payload():
     from septwin.addons.grafana.control import status as grafana_status
@@ -308,7 +321,144 @@ def addons_status():
     }
 
 
-def _evidence_html(title: str, body: str) -> HTMLResponse:
+def _md_inline(text: str) -> str:
+    """Render inline markdown: code spans and bold. Text is HTML-escaped first."""
+    parts = re.split(r"(`[^`]+`)", text)
+    out = []
+    for part in parts:
+        if len(part) >= 2 and part.startswith("`") and part.endswith("`"):
+            out.append("<code>" + html_escape(part[1:-1]) + "</code>")
+        else:
+            s = html_escape(part)
+            s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
+            out.append(s)
+    return "".join(out)
+
+
+def _md_table_sep(line: str) -> bool:
+    cells = [c.strip() for c in line.strip().strip("|").split("|")]
+    if not cells or not line.strip():
+        return False
+    return all(re.fullmatch(r":?-{3,}:?", c.replace(" ", "")) for c in cells)
+
+
+def _md_row(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def _md_list_marker(line: str):
+    m = re.match(r"^(\s*)(?:[-*]|\d+\.)\s+(.*)$", line)
+    if not m:
+        return None
+    indent = len(m.group(1).expandtabs(4))
+    kind = "ol" if re.match(r"^\s*\d+\.", line) else "ul"
+    return indent, kind, m.group(2)
+
+
+def _md_to_html(src: str) -> str:
+    """Small built-in converter: headings, bold, lists, tables, code spans and fences."""
+    lines = src.replace("\r\n", "\n").split("\n")
+    html: list[str] = []
+    i = 0
+    n = len(lines)
+
+    def starts_table(idx: int) -> bool:
+        return idx + 1 < n and "|" in lines[idx] and _md_table_sep(lines[idx + 1])
+
+    def is_new_block(idx: int) -> bool:
+        if idx >= n:
+            return True
+        nxt = lines[idx]
+        if not nxt.strip():
+            return True
+        if nxt.lstrip().startswith("#") or nxt.strip().startswith("```") or starts_table(idx):
+            return True
+        return False
+
+    def parse_list(min_indent: int) -> str:
+        nonlocal i
+        marker = _md_list_marker(lines[i])
+        if marker is None:
+            return ""
+        base_indent, kind, _ = marker
+        items: list[str] = []
+        while i < n:
+            marker = _md_list_marker(lines[i])
+            if marker is None or marker[0] < min_indent:
+                break
+            indent, item_kind, text = marker
+            if indent > base_indent:
+                if items:
+                    items[-1] += parse_list(indent)
+                else:
+                    break
+                continue
+            if indent < base_indent or item_kind != kind:
+                break
+            i += 1
+            cont = []
+            while i < n and lines[i].strip() and _md_list_marker(lines[i]) is None and not is_new_block(i):
+                # wrapped continuation of this item (usually indented)
+                cont.append(lines[i].strip())
+                i += 1
+            item = _md_inline(text if not cont else text + " " + " ".join(cont))
+            if i < n and _md_list_marker(lines[i]) is not None and _md_list_marker(lines[i])[0] > indent:
+                item += parse_list(_md_list_marker(lines[i])[0])
+            items.append(item)
+        tag = kind
+        return f"<{tag}>" + "".join(f"<li>{it}</li>" for it in items) + f"</{tag}>"
+
+    while i < n:
+        line = lines[i]
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            buf = []
+            i += 1
+            while i < n and not lines[i].strip().startswith("```"):
+                buf.append(lines[i])
+                i += 1
+            if i < n:
+                i += 1
+            html.append("<pre>" + html_escape("\n".join(buf)) + "</pre>")
+            continue
+        heading = re.match(r"^(#{1,4})\s+(.*)$", line)
+        if heading:
+            level = len(heading.group(1))
+            html.append(f"<h{level}>{_md_inline(heading.group(2))}</h{level}>")
+            i += 1
+            continue
+        if starts_table(i):
+            header = _md_row(line)
+            i += 2
+            body_rows = []
+            while i < n and "|" in lines[i] and lines[i].strip() and not _md_table_sep(lines[i]):
+                body_rows.append(_md_row(lines[i]))
+                i += 1
+            thead = "<thead><tr>" + "".join(f"<th>{_md_inline(c)}</th>" for c in header) + "</tr></thead>"
+            tbody = "<tbody>" + "".join(
+                "<tr>" + "".join(f"<td>{_md_inline(c)}</td>" for c in row) + "</tr>"
+                for row in body_rows
+            ) + "</tbody>"
+            html.append("<table>" + thead + tbody + "</table>")
+            continue
+        if _md_list_marker(line) is not None:
+            html.append(parse_list(_md_list_marker(line)[0]))
+            continue
+        if not stripped:
+            i += 1
+            continue
+        para = [line]
+        i += 1
+        while i < n and lines[i].strip() and _md_list_marker(lines[i]) is None and not is_new_block(i):
+            if lines[i].lstrip().startswith("#"):
+                break
+            para.append(lines[i])
+            i += 1
+        html.append("<p>" + _md_inline(" ".join(para)) + "</p>")
+    return "\n".join(html)
+
+
+def _evidence_html(title: str, inner_html: str) -> HTMLResponse:
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -319,19 +469,30 @@ def _evidence_html(title: str, body: str) -> HTMLResponse:
 html, body {{ margin: 0; padding: 0; background: #d2d2d2; color: #1a1a1a;
   font-family: "Liberation Sans", "Noto Sans", "DejaVu Sans", Arial, sans-serif;
   font-size: 18px; line-height: 1.4; overflow-x: hidden; }}
-main {{ max-width: 1100px; margin: 0 auto; padding: 16px 18px 32px; }}
-h1 {{ font-size: 28px; margin: 0 0 12px; }}
+main {{ max-width: min(1100px, 100%); margin: 0 auto; padding: 16px 18px 32px;
+  overflow-x: hidden; overflow-wrap: anywhere; word-break: break-word; }}
+h1 {{ font-size: 28px; margin: 0 0 12px; overflow-wrap: anywhere; }}
+h2 {{ font-size: 24px; margin: 18px 0 8px; overflow-wrap: anywhere; }}
+h3 {{ font-size: 20px; margin: 16px 0 8px; overflow-wrap: anywhere; }}
+h4 {{ font-size: 18px; margin: 14px 0 8px; overflow-wrap: anywhere; }}
+p, li {{ font-size: 18px; margin: 0 0 10px; overflow-wrap: anywhere; }}
 p.note {{ font-size: 18px; margin: 0 0 16px; }}
-pre {{ font-size: 18px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere;
+ul, ol {{ margin: 0 0 12px; padding-left: 1.3em; }}
+table {{ width: 100%; border-collapse: collapse; margin: 8px 0 14px; table-layout: auto; }}
+th, td {{ border: 1px solid #737373; padding: 6px 8px; text-align: left; vertical-align: top;
+  font-size: 18px; overflow-wrap: anywhere; word-break: break-word; }}
+th {{ background: #ececec; font-weight: 700; }}
+code {{ font-size: 17px; overflow-wrap: anywhere; word-break: break-word; }}
+pre {{ font-size: 16px; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere;
   word-break: break-word; background: #ececec; border: 1px solid #737373; padding: 14px;
-  max-width: 100%; overflow-x: hidden; }}
+  max-width: 100%; overflow-x: hidden; margin: 0 0 14px; }}
 </style>
 </head>
 <body>
 <main>
 <h1>{html_escape(title)}</h1>
 <p class="note">This is a read-only evidence page. It does not change the demo session. Close this tab to return to the demo.</p>
-<pre>{html_escape(body)}</pre>
+{inner_html}
 </main>
 </body>
 </html>
@@ -346,7 +507,7 @@ def evidence_dwsim():
         raise HTTPException(404, "DWSIM cross-check report is not in this copy of the repo")
     return _evidence_html(
         "DWSIM cross-check report (read only)",
-        path.read_text(encoding="utf-8"),
+        _md_to_html(path.read_text(encoding="utf-8")),
     )
 
 
@@ -381,21 +542,18 @@ def _python_excerpt(path: Path, def_name: str) -> str:
 def evidence_opcua():
     link_path = REPO / "septwin" / "addons" / "opcua" / "link.py"
     client_path = REPO / "septwin" / "addons" / "opcua" / "client.py"
-    parts = [
-        "Open Platform Communications Unified Architecture (OPC UA) read path.",
-        "SepTwin only publishes a packet, then reads it back. There is no write call.",
-        "",
-        f"From {link_path.relative_to(REPO)} (lock-step transfer):",
-        "",
-        _python_excerpt(link_path, "transfer"),
-        "",
-        f"From {client_path.relative_to(REPO)} (the Read service call):",
-        "",
-        _python_excerpt(client_path, "read_packet"),
-    ]
+    inner = (
+        "<p>Open Platform Communications Unified Architecture (OPC UA) is the standard "
+        "way plant systems publish readings. SepTwin only publishes a packet, then reads "
+        "it back. There is no write call.</p>"
+        f"<p>From <code>{html_escape(str(link_path.relative_to(REPO)))}</code> (lock-step transfer):</p>"
+        f"<pre>{html_escape(_python_excerpt(link_path, 'transfer'))}</pre>"
+        f"<p>From <code>{html_escape(str(client_path.relative_to(REPO)))}</code> (the Read service call):</p>"
+        f"<pre>{html_escape(_python_excerpt(client_path, 'read_packet'))}</pre>"
+    )
     return _evidence_html(
         "Open Platform Communications Unified Architecture (OPC UA) read path (read only)",
-        "\n".join(parts),
+        inner,
     )
 
 
