@@ -13,7 +13,7 @@ DEMO = [
   says=["Same night: Emeka, night shift, an older onshore flow station. 1:20 AM.",
         "This is his Overview, laid out to follow ISA-101, the standard for operator screens: grey when normal, colour only when something is wrong.",
         "On the left are his real instruments: pressure, temperature, total level and flows. Those are hard sensors. Total level: 1.40 metres.",
-        "The dashed line is the oil-water line, not on his control-room screen. SepTwin puts it at about 0.62 metres. This is a soft sensor: SepTwin calculates the line from the readings the station already has, pressure, level and flows, and shows how sure it is."],
+        "The dashed line is the oil-water line, that is normally not on the control room screen. SepTwin puts it at about 0.62 metres. This is a soft sensor: SepTwin calculates the line from the readings the station already has, pressure, level and flows, and shows how sure it is."],
   clicks=["Before you start: board paused at plant time 01:20:00, Overview, \"No active advisories\", status QUIET, Inflow surge, seed 2, 60x.",
           "On \"laid out to follow\", circle the grey Overview with the mouse.",
           "On \"his real instruments\", click Separator. Point at the measured tags on the left (PT-101, TT-101, LT-101, FT-101G, FT-101O, FT-101W).",
